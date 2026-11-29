@@ -1,6 +1,20 @@
 {
   "editions": [
     {
+      "date": "2026-11-29",
+      "title": {
+        "es": "College Board sufre una brecha, Bitcoin pierde los 60.000 dólares y Dead Age 2 entra en sus últimas horas gratis",
+        "en": "College Board suffers a breach, Bitcoin slips below $60,000 and Dead Age 2 enters its final free hours",
+        "val": "College Board patix una bretxa, Bitcoin perd els 60.000 dòlars i Dead Age 2 entra en les últimes hores gratis"
+      },
+      "intro": {
+        "es": "College Board ha confirmado accesos a sistemas de cuentas y solicitudes de ayuda financiera, mientras Bitcoin vuelve a cotizar por debajo de 60.000 dólares. La edición reúne además el choque judicial entre OpenAI y Apple, las señales de alivio para la memoria DRAM, el nuevo tráiler de The Eminence in Shadow y 43 juegos, contenidos y promociones que todavía se pueden reclamar.",
+        "en": "College Board has confirmed access to account and financial-aid application systems, while Bitcoin is trading below $60,000 again. This edition also covers the legal clash between OpenAI and Apple, signs of relief for DRAM supplies, the new The Eminence in Shadow trailer, and 43 games, add-ons and promotions that can still be claimed.",
+        "val": "College Board ha confirmat accessos a sistemes de comptes i sol·licituds d’ajuda financera, mentre Bitcoin torna a cotitzar per davall de 60.000 dòlars. L’edició reunix també el xoc judicial entre OpenAI i Apple, els senyals d’alleujament per a la memòria DRAM, el nou tràiler de The Eminence in Shadow i 43 jocs, continguts i promocions que encara es poden reclamar."
+      },
+      "file": "2026-11-29.json"
+    },
+    {
       "date": "2026-11-28",
       "title": {
         "es": "Una tormenta paraliza el festivo estadounidense, SAP investiga una intrusión y Bitcoin pelea por los 60.000 dólares",
