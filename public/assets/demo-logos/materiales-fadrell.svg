@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b2540"/><stop offset="100%" stop-color="#0d4a7c"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+  <g transform="translate(161 104)">
+    <rect width="91" height="91" rx="10" fill="#2ba9e0"/>
+    <rect x="99" width="91" height="91" rx="10" fill="#2ba9e0"/>
+    <rect y="99" width="91" height="91" rx="10" fill="#2f5f90"/>
+    <rect x="99" y="99" width="91" height="91" rx="10" fill="#2ba9e0"/>
+    <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 70V22l24 30 24-30v48"/>
+      <path d="M168 31a25 25 0 1 0 0 30"/>
+      <path d="M20 160l25-22 25 22M28 153v19h34v-19"/>
+      <path d="M126 170v-48h33M126 146h26"/>
+    </g>
+  </g>
+  <text x="256" y="420" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" fill="#eaf5fc">Materials Fadrell</text>
+</svg>

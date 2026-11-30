@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" data-tema="mosaico" data-portada="mosaico" data-color="corporativo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Materials Fadrell — Materiales de construcción en Castellón</title>
+    <meta
+      name="description"
+      content="Materials de Construcció Fadrell: materiales de construcción en el Polígono Industrial Fadrell de Castellón desde 1981. Cemento cola, sistema SATE, herramientas y ferretería, con reparto en camión grúa."
+    />
+    <!-- Maqueta de pruebas: que no la indexen los buscadores. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0874B9" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icono-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <script>
+      /* Pone el tema, la portada y el color elegidos antes de pintar, para que no se
+         vea un instante el predeterminado. Lee lo mismo que
+         src/features/panel/preferencias.js: el enlace manda sobre lo guardado.
+         Si cambia la clave 'fadrell-preferencias', hay que cambiarla en los dos. */
+      (function () {
+        var raiz = document.documentElement;
+        var elegido = {};
+        try {
+          elegido = JSON.parse(localStorage.getItem('fadrell-preferencias')) || {};
+        } catch (e) {}
+        try {
+          var enlace = new URLSearchParams(location.search);
+          ['tema', 'portada', 'color'].forEach(function (clave) {
+            if (enlace.get(clave)) elegido[clave] = enlace.get(clave);
+          });
+        } catch (e) {}
+        ['tema', 'portada', 'color'].forEach(function (clave) {
+          if (typeof elegido[clave] === 'string') raiz.setAttribute('data-' + clave, elegido[clave]);
+        });
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-BzUZGTth.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-OsrT9Hif.css">
+  </head>
+  <body>
+    <div id="raiz"></div>
+  </body>
+</html>
