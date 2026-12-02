@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "date": "2026-12-02",
+      "title": {
+        "es": "Muere Warren Buffett, Bitcoin recupera los 61.000 dólares y Nvidia endurece el rastreo de chips",
+        "en": "Warren Buffett dies, Bitcoin reclaims $61,000 and Nvidia tightens chip tracking",
+        "val": "Mor Warren Buffett, Bitcoin recupera els 61.000 dòlars i Nvidia endurix el rastreig de xips"
+      },
+      "file": "2026-12-02.json"
+    },
+    {
       "date": "2026-12-01",
       "title": {
         "es": "Anthropic frena su próximo modelo, PS Plus estrena diciembre y los mercados miran a la Fed",
