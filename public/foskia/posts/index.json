@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "date": "2026-12-03",
+      "title": {
+        "es": "La IA acelera la transición poscuántica, HPE corrige fallos críticos y Bitcoin pierde los 60.000 dólares",
+        "en": "AI accelerates the post-quantum shift, HPE fixes critical flaws and Bitcoin loses $60,000",
+        "val": "La IA accelera la transició postquàntica, HPE corregix fallades crítiques i Bitcoin perd els 60.000 dòlars"
+      },
+      "file": "2026-12-03.json"
+    },
+    {
       "date": "2026-12-02",
       "title": {
         "es": "Muere Warren Buffett, Bitcoin recupera los 61.000 dólares y Nvidia endurece el rastreo de chips",
