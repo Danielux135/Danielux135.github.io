@@ -16,34 +16,14 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://danielux.es/demos/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://danielux.es/demos/agencia/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://danielux.es/demos/dali-barber/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
-  </url>
-  <url>
-    <loc>https://danielux.es/demos/dali-barber/tienda/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
     <loc>https://danielux.es/demos/eclipse-festival/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://danielux.es/demos/materiales-fadrell/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://danielux.es/demos/meridian/</loc>
@@ -54,11 +34,6 @@
     <loc>https://danielux.es/demos/orbit-crm/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://danielux.es/demos/ricardo-peris/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://danielux.es/demos/restaurante/</loc>
