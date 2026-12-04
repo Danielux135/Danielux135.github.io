@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "date": "2026-12-04",
+      "title": {
+        "es": "Bitcoin se hunde hacia 52.000 dólares, la IA acelera el cifrado poscuántico y Epic estrena regalo",
+        "en": "Bitcoin plunges toward $52,000, AI speeds up post-quantum encryption and Epic refreshes its free game",
+        "val": "Bitcoin s’afona cap als 52.000 dòlars, la IA accelera el xifrat postquàntic i Epic estrena regal"
+      },
+      "file": "2026-12-04.json"
+    },
+    {
       "date": "2026-12-03",
       "title": {
         "es": "La IA acelera la transición poscuántica, HPE corrige fallos críticos y Bitcoin pierde los 60.000 dólares",

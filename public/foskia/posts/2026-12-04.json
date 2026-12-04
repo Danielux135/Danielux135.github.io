@@ -1,0 +1,2834 @@
+{
+  "date": "2026-12-04",
+  "title": {
+    "es": "Bitcoin se hunde hacia 52.000 dólares, la IA acelera el cifrado poscuántico y Epic estrena regalo",
+    "en": "Bitcoin plunges toward $52,000, AI speeds up post-quantum encryption and Epic refreshes its free game",
+    "val": "Bitcoin s’afona cap als 52.000 dòlars, la IA accelera el xifrat postquàntic i Epic estrena regal"
+  },
+  "intro": {
+    "es": "Bitcoin ha perdido cerca de un 12 % en una sesión y ronda los 52.000 dólares mientras las advertencias sobre criptografía disparan la aversión al riesgo. La edición también explica la transición poscuántica respaldada por ocho grandes tecnológicas, nuevas herramientas para desarrolladores, un fallo crítico de vBulletin y 35 juegos o contenidos disponibles ahora.",
+    "en": "Bitcoin has lost nearly 12% in one session and is hovering around $52,000 as cryptography warnings trigger a flight from risk. This edition also explains the post-quantum shift backed by eight major tech companies, new developer tools, a critical vBulletin flaw, and 35 games or add-ons available now.",
+    "val": "Bitcoin ha perdut prop d’un 12 % en una sessió i ronda els 52.000 dòlars mentre els avisos sobre criptografia disparen l’aversió al risc. L’edició també explica la transició postquàntica avalada per huit grans tecnològiques, noves ferramentes per a desenvolupadors, una fallada crítica de vBulletin i 35 jocs o continguts disponibles ara."
+  },
+  "sections": [
+    {
+      "category": "gaming",
+      "items": [
+        {
+          "title": {
+            "es": "GameStop subasta de una vez 33 años del archivo de Game Informer",
+            "en": "GameStop auctions 33 years of Game Informer history in one lot",
+            "val": "GameStop subhasta de colp 33 anys de l’arxiu de Game Informer"
+          },
+          "summary": {
+            "es": "El lote reúne 14.889 juegos, consolas, guías, estatuas y material promocional usado por la revista. <a href=\"https://qz.com/gamestop-game-informer-vault-ebay-auction-120326\">Antiguos responsables</a> critican que una colección creada con donaciones para preservar la historia del videojuego se venda entera a un único comprador.",
+            "en": "The lot contains 14,889 games, consoles, guides, statues and promotional items used by the magazine. <a href=\"https://qz.com/gamestop-game-informer-vault-ebay-auction-120326\">Former staff</a> criticize selling a preservation archive built partly from donations to a single buyer.",
+            "val": "El lot reunix 14.889 jocs, consoles, guies, estàtues i material promocional usat per la revista. <a href=\"https://qz.com/gamestop-game-informer-vault-ebay-auction-120326\">Antics responsables</a> critiquen que una col·lecció creada amb donacions per a preservar la història del videojoc es venga sencera a un únic comprador."
+          },
+          "source": "Quartz / NeoTeo / Tbreak",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://qz.com/gamestop-game-informer-vault-ebay-auction-120326"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.neoteo.com/en/gamestop-puts-the-game-informer-vault-up-for-auction-as-one-lot"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://tbreak.com/game-informer-vault-gamestop-auction/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Thief Remastered divide a la crítica entre preservación y controles anticuados",
+            "en": "Thief Remastered splits critics between preservation and dated controls",
+            "val": "Thief Remastered dividix la crítica entre preservació i controls antiquats"
+          },
+          "summary": {
+            "es": "La remasterización de Nightdive recupera el clásico de sigilo, sus misiones Gold y contenido nuevo. <a href=\"https://www.pcgamer.com/games/third-person-shooter/thief-the-dark-project-remastered-review/\">PC Gamer</a> la considera el mejor trabajo del estudio, mientras Nintendo Life elogia la conservación pero penaliza controles y errores propios de 1998.",
+            "en": "Nightdive’s remaster restores the stealth classic, its Gold missions and new content. <a href=\"https://www.pcgamer.com/games/third-person-shooter/thief-the-dark-project-remastered-review/\">PC Gamer</a> calls it the studio’s finest work, while Nintendo Life praises its preservation but criticizes 1998-era controls and glitches.",
+            "val": "La remasterització de Nightdive recupera el clàssic de sigil, les missions Gold i contingut nou. <a href=\"https://www.pcgamer.com/games/third-person-shooter/thief-the-dark-project-remastered-review/\">PC Gamer</a> la considera el millor treball de l’estudi, mentre Nintendo Life elogia la conservació però penalitza controls i errors propis de 1998."
+          },
+          "source": "PC Gamer / Nintendo Life / Digg",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.pcgamer.com/games/third-person-shooter/thief-the-dark-project-remastered-review/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.nintendolife.com/reviews/nintendo-switch-2/thief-the-dark-project-remastered-nintendo-switch-2-edition"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://digg.com/gaming/j8jvh7m8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "gratis",
+      "items": [
+        {
+          "title": {
+            "es": "Ba Bị — gratis en itch.io",
+            "en": "Ba Bị — free on itch.io",
+            "val": "Ba Bị — gratis en itch.io"
+          },
+          "summary": {
+            "es": "La aventura de terror vietnamita puede añadirse gratis a la biblioteca durante su promoción limitada. <a href=\"https://babi-electric.itch.io/ba-bi\">Abre la ficha exacta</a> y completa la compra a coste cero.",
+            "en": "The Vietnamese horror adventure can be added to your library for free during its limited promotion. <a href=\"https://babi-electric.itch.io/ba-bi\">Open the exact page</a> and complete the zero-cost purchase.",
+            "val": "L’aventura de terror vietnamita es pot afegir gratis a la biblioteca durant la promoció limitada. <a href=\"https://babi-electric.itch.io/ba-bi\">Obri la fitxa exacta</a> i completa la compra a cost zero."
+          },
+          "platform": "itch.io",
+          "until": {
+            "es": "Hasta el 4 de diciembre de 2026",
+            "en": "Until December 4, 2026",
+            "val": "Fins al 4 de desembre de 2026"
+          },
+          "urgent": true,
+          "url": "https://babi-electric.itch.io/ba-bi",
+          "source": "itch.io / Game Deal Radar / Juego Gratis",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://babi-electric.itch.io/ba-bi"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://gamedealradar.eu/en/free"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Fallout 76 — gratis en Steam",
+            "en": "Fallout 76 — free on Steam",
+            "val": "Fallout 76 — gratis en Steam"
+          },
+          "summary": {
+            "es": "Bethesda abre Appalachia durante una semana coincidiendo con la actualización World Pets. <a href=\"https://store.steampowered.com/app/1151340/Fallout_76/\">La ficha de Steam</a> confirma que es acceso temporal y que la partida se conserva, no una copia permanente.",
+            "en": "Bethesda is opening Appalachia for a week alongside the World Pets update. <a href=\"https://store.steampowered.com/app/1151340/Fallout_76/\">The Steam listing</a> confirms this is temporary access and progress carries over, not a permanent copy.",
+            "val": "Bethesda obri Appalachia durant una setmana coincidint amb l’actualització World Pets. <a href=\"https://store.steampowered.com/app/1151340/Fallout_76/\">La fitxa de Steam</a> confirma que és accés temporal i que la partida es conserva, no una còpia permanent."
+          },
+          "platform": "Steam",
+          "until": {
+            "es": "Hasta el 9 de diciembre de 2026 a las 10:00 UTC",
+            "en": "Until December 9, 2026 at 10:00 UTC",
+            "val": "Fins al 9 de desembre de 2026 a les 10:00 UTC"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/1151340/Fallout_76/",
+          "source": "store.steampowered.com / vandal.elespanol.com / clavecd.es",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/1151340/Fallout_76/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://vandal.elespanol.com/noticia/2026336013/fallout-76-recibe-una-actualizacion-gratuita-que-permite-viajar-con-mascotas-y-se-podra-jugar-gratis-una-semana/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.clavecd.es/fallout-76-gratis-9-diciembre-world-pets-news-d/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Squirrel with a Gun — gratis en Prime Gaming / Amazon Games App",
+            "en": "Squirrel with a Gun — free on Prime Gaming / Amazon Games App",
+            "val": "Squirrel with a Gun — gratis en Prime Gaming / Amazon Games App"
+          },
+          "summary": {
+            "es": "Amazon lo activó el 5 de noviembre para su aplicación de juegos, pero todavía no publica una fecha final ni una URL individual estable. <a href=\"https://luna.amazon.com/claims/home\">Abre la página oficial</a> antes del límite.",
+            "en": "Amazon activated it on November 5 for its games app, but has not yet published an end date or stable individual URL. <a href=\"https://luna.amazon.com/claims/home\">Open the official page</a> before the deadline.",
+            "val": "Amazon el va activar el 5 de novembre per a l'aplicació de jocs, però encara no publica una data final ni una URL individual estable. <a href=\"https://luna.amazon.com/claims/home\">Obri la pàgina oficial</a> abans del límit."
+          },
+          "source": "https://luna.amazon.com/claims/home / https://www.amazongamestudios.com/es-es/news/articles/luna-november-2026 / https://www.gamespress.com/es/Luna-November-Content-Update",
+          "links": [
+            {
+              "title": {
+                "es": "Ficha oficial",
+                "en": "Official listing",
+                "val": "Fitxa oficial"
+              },
+              "url": "https://luna.amazon.com/claims/squirrel-with-a-gun-aga/dp/amzn1.pg.item.70eff815-88f4-47f9-83e0-8a8d2837c7ad"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/home"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.amazongamestudios.com/es-es/news/articles/luna-november-2026"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamespress.com/es/Luna-November-Content-Update"
+            }
+          ],
+          "platform": "Prime Gaming / Amazon Games App",
+          "until": {
+            "es": "Hasta el 9 de diciembre de 2026",
+            "en": "Until December 9, 2026",
+            "val": "Fins al 9 de desembre de 2026"
+          },
+          "url": "https://luna.amazon.com/claims/squirrel-with-a-gun-aga/dp/amzn1.pg.item.70eff815-88f4-47f9-83e0-8a8d2837c7ad",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "WRC Generations — gratis en Prime Gaming / Epic Games Store",
+            "en": "WRC Generations — free on Prime Gaming / Epic Games Store",
+            "val": "WRC Generations — gratis en Prime Gaming / Epic Games Store"
+          },
+          "summary": {
+            "es": "Amazon lo activó el 5 de noviembre mediante un código para Epic, pero todavía no publica una fecha final ni una URL individual estable. <a href=\"https://luna.amazon.com/claims/home\">Abre la página oficial</a> antes del límite.",
+            "en": "Amazon activated it on November 5 via an Epic code, but has not yet published an end date or stable individual URL. <a href=\"https://luna.amazon.com/claims/home\">Open the official page</a> before the deadline.",
+            "val": "Amazon el va activar el 5 de novembre mitjançant un codi per a Epic, però encara no publica una data final ni una URL individual estable. <a href=\"https://luna.amazon.com/claims/home\">Obri la pàgina oficial</a> abans del límit."
+          },
+          "source": "https://luna.amazon.com/claims/home / https://www.amazongamestudios.com/es-es/news/articles/luna-november-2026 / https://www.gamespress.com/es/Luna-November-Content-Update",
+          "links": [
+            {
+              "title": {
+                "es": "Ficha oficial",
+                "en": "Official listing",
+                "val": "Fitxa oficial"
+              },
+              "url": "https://luna.amazon.com/claims/wrc-generations-epic/dp/amzn1.pg.item.59a0703f-be28-476e-9160-8e56e257dee5"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/home"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.amazongamestudios.com/es-es/news/articles/luna-november-2026"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamespress.com/es/Luna-November-Content-Update"
+            }
+          ],
+          "platform": "Prime Gaming / Epic Games Store",
+          "until": {
+            "es": "Hasta el 9 de diciembre de 2026",
+            "en": "Until December 9, 2026",
+            "val": "Fins al 9 de desembre de 2026"
+          },
+          "url": "https://luna.amazon.com/claims/wrc-generations-epic/dp/amzn1.pg.item.59a0703f-be28-476e-9160-8e56e257dee5",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Strange Antiquities — gratis en Epic Games Store",
+            "en": "Strange Antiquities — free on Epic Games Store",
+            "val": "Strange Antiquities — gratis en Epic Games Store"
+          },
+          "summary": {
+            "es": "La aventura de objetos ocultos y ocultismo sustituye la rotación anterior de Epic. <a href=\"https://store.epicgames.com/p/strange-antiquities-e37660\">Reclámala en su ficha exacta</a> antes del primer juego misterioso navideño.",
+            "en": "The occult hidden-object adventure replaces Epic’s previous rotation. <a href=\"https://store.epicgames.com/p/strange-antiquities-e37660\">Claim it from its exact listing</a> before the first holiday mystery game arrives.",
+            "val": "L’aventura d’objectes ocults i ocultisme substituïx la rotació anterior d’Epic. <a href=\"https://store.epicgames.com/p/strange-antiquities-e37660\">Reclama-la en la fitxa exacta</a> abans del primer joc misteriós nadalenc."
+          },
+          "platform": "Epic Games Store",
+          "until": {
+            "es": "Hasta el 10 de diciembre de 2026 a las 16:00 UTC",
+            "en": "Until December 10, 2026 at 16:00 UTC",
+            "val": "Fins al 10 de desembre de 2026 a les 16:00 UTC"
+          },
+          "urgent": false,
+          "url": "https://store.epicgames.com/p/strange-antiquities-e37660",
+          "source": "store.epicgames.com / notebookcheck.net / infobae.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.epicgames.com/p/strange-antiquities-e37660"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.notebookcheck.net/Epic-Games-Store-starts-countdown-to-first-mystery-free-game-of-2026-holiday-season.1467179.0.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infobae.com/tecno/2026/12/03/un-juego-de-mafiosos-mentiras-y-sospechas-llega-gratis-a-epic-games-store-este-fin-de-semana/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Caravan SandWitch — gratis con Prime Gaming",
+            "en": "Caravan SandWitch — free with Prime Gaming",
+            "val": "Caravan SandWitch — gratis amb Prime Gaming"
+          },
+          "summary": {
+            "es": "La aventura de exploración sin combates se canjea para la aplicación Amazon Games. <a href=\"https://luna.amazon.com/claims/caravan-sandwitch-aga/dp/amzn1.pg.item.98d2b591-efd2-420f-928c-e7a9b409f67a\">Reclámalo en la ficha exacta</a>; se conserva después de canjearlo.",
+            "en": "The combat-free exploration adventure redeems through the Amazon Games app. <a href=\"https://luna.amazon.com/claims/caravan-sandwitch-aga/dp/amzn1.pg.item.98d2b591-efd2-420f-928c-e7a9b409f67a\">Claim it on the exact listing</a>; it remains yours after redemption.",
+            "val": "L’aventura d’exploració sense combats es bescanvia per a l’aplicació Amazon Games. <a href=\"https://luna.amazon.com/claims/caravan-sandwitch-aga/dp/amzn1.pg.item.98d2b591-efd2-420f-928c-e7a9b409f67a\">Reclama’l en la fitxa exacta</a>; es conserva després de bescanviar-lo."
+          },
+          "source": "Prime Gaming / Amazon Luna / Vandal / official store",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/caravan-sandwitch-aga/dp/amzn1.pg.item.98d2b591-efd2-420f-928c-e7a9b409f67a"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.amazongamestudios.com/en-ca/news/articles/luna-october-2026"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://vandal.elespanol.com/noticia/2026288037/amazon-regala-hoy-2-nuevos-juegos-gratis-de-pc-a-todos-los-suscriptores-de-amazon-prime/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/1582650/Caravan_SandWitch/"
+            }
+          ],
+          "platform": "Prime Gaming / Amazon Games App",
+          "until": {
+            "es": "Hasta el 16 de diciembre de 2026",
+            "en": "Until December 16, 2026",
+            "val": "Fins al 16 de desembre de 2026"
+          },
+          "urgent": false,
+          "url": "https://luna.amazon.com/claims/caravan-sandwitch-aga/dp/amzn1.pg.item.98d2b591-efd2-420f-928c-e7a9b409f67a"
+        },
+        {
+          "title": {
+            "es": "Jurassic World Evolution 2 — gratis en Prime Gaming / Epic Games Store",
+            "en": "Jurassic World Evolution 2 — free on Prime Gaming / Epic Games Store",
+            "val": "Jurassic World Evolution 2 — gratis en Prime Gaming / Epic Games Store"
+          },
+          "summary": {
+            "es": "La licencia se conserva tras reclamarla dentro del plazo indicado. <a href=\"https://luna.amazon.com/claims/jurassic-world-evolution-2-epic/dp/amzn1.pg.item.208bb96b-9ae6-4538-a1ff-c1831794f1b5\">Abre la ficha oficial</a> antes del límite.",
+            "en": "The licence remains in your library after it is claimed within the stated window. <a href=\"https://luna.amazon.com/claims/jurassic-world-evolution-2-epic/dp/amzn1.pg.item.208bb96b-9ae6-4538-a1ff-c1831794f1b5\">Open the official listing</a> before the deadline.",
+            "val": "La llicència es conserva després de reclamar-la dins del termini indicat. <a href=\"https://luna.amazon.com/claims/jurassic-world-evolution-2-epic/dp/amzn1.pg.item.208bb96b-9ae6-4538-a1ff-c1831794f1b5\">Obri la fitxa oficial</a> abans del límit."
+          },
+          "source": "Prime Gaming / Epic Games Store",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/jurassic-world-evolution-2-epic/dp/amzn1.pg.item.208bb96b-9ae6-4538-a1ff-c1831794f1b5"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.videogameschronicle.com/news/amazon-primes-seven-free-games-for-november-include-jurassic-world-evolution-2/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freetokeep.gg/game/jurassic-world-evolution-2"
+            }
+          ],
+          "platform": "Prime Gaming / Epic Games Store",
+          "until": {
+            "es": "Hasta el 16 de diciembre de 2026 a las 18:00 UTC",
+            "en": "Until December 16, 2026 at 18:00 UTC",
+            "val": "Fins al 16 de desembre de 2026 a les 18:00 UTC"
+          },
+          "url": "https://luna.amazon.com/claims/jurassic-world-evolution-2-epic/dp/amzn1.pg.item.208bb96b-9ae6-4538-a1ff-c1831794f1b5",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Radiolight — gratis en Prime Gaming / Epic Games Store",
+            "en": "Radiolight — free on Prime Gaming / Epic Games Store",
+            "val": "Radiolight — gratis en Prime Gaming / Epic Games Store"
+          },
+          "summary": {
+            "es": "La licencia se conserva tras reclamarla dentro del plazo indicado. <a href=\"https://luna.amazon.com/claims/radiolight-epic/dp/amzn1.pg.item.828a67e3-e1ec-4968-9719-afa81008da16\">Abre la ficha oficial</a> antes del límite.",
+            "en": "The licence remains in your library after it is claimed within the stated window. <a href=\"https://luna.amazon.com/claims/radiolight-epic/dp/amzn1.pg.item.828a67e3-e1ec-4968-9719-afa81008da16\">Open the official listing</a> before the deadline.",
+            "val": "La llicència es conserva després de reclamar-la dins del termini indicat. <a href=\"https://luna.amazon.com/claims/radiolight-epic/dp/amzn1.pg.item.828a67e3-e1ec-4968-9719-afa81008da16\">Obri la fitxa oficial</a> abans del límit."
+          },
+          "source": "Prime Gaming / Epic Games Store",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/radiolight-epic/dp/amzn1.pg.item.828a67e3-e1ec-4968-9719-afa81008da16"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.videogameschronicle.com/news/amazon-primes-seven-free-games-for-november-include-jurassic-world-evolution-2/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freetokeep.gg/game/radiolight"
+            }
+          ],
+          "platform": "Prime Gaming / Epic Games Store",
+          "until": {
+            "es": "Hasta el 16 de diciembre de 2026 a las 18:00 UTC",
+            "en": "Until December 16, 2026 at 18:00 UTC",
+            "val": "Fins al 16 de desembre de 2026 a les 18:00 UTC"
+          },
+          "url": "https://luna.amazon.com/claims/radiolight-epic/dp/amzn1.pg.item.828a67e3-e1ec-4968-9719-afa81008da16",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "CLeM — gratis en Prime Gaming / Epic Games Store",
+            "en": "CLeM — free on Prime Gaming / Epic Games Store",
+            "val": "CLeM — gratis en Prime Gaming / Epic Games Store"
+          },
+          "summary": {
+            "es": "CLeM puede reclamarse sin coste y conservarse tras el fin de la promoción. <a href=\"https://luna.amazon.com/claims/clem-epic/dp/amzn1.pg.item.a5c7d537-4c60-4940-86b8-0d1c13db9163\">Abre la ficha exacta</a> y añádelo a tu cuenta antes del límite.",
+            "en": "CLeM can be claimed at no cost and kept after the promotion ends. <a href=\"https://luna.amazon.com/claims/clem-epic/dp/amzn1.pg.item.a5c7d537-4c60-4940-86b8-0d1c13db9163\">Open the exact listing</a> and add it to your account before the deadline.",
+            "val": "CLeM es pot reclamar sense cost i conservar després del final de la promoció. <a href=\"https://luna.amazon.com/claims/clem-epic/dp/amzn1.pg.item.a5c7d537-4c60-4940-86b8-0d1c13db9163\">Obri la fitxa exacta</a> i afig-lo al teu compte abans del límit."
+          },
+          "source": "Amazon Luna / FreeToKeep",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/clem-epic/dp/amzn1.pg.item.a5c7d537-4c60-4940-86b8-0d1c13db9163"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.amazongamestudios.com/en-gb/news/articles/luna-november-2026"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freetokeep.gg/game/clem"
+            }
+          ],
+          "platform": "Prime Gaming / Epic Games Store",
+          "until": {
+            "es": "Hasta el 23 de diciembre de 2026",
+            "en": "Until December 23, 2026",
+            "val": "Fins al 23 de desembre de 2026"
+          },
+          "url": "https://luna.amazon.com/claims/clem-epic/dp/amzn1.pg.item.a5c7d537-4c60-4940-86b8-0d1c13db9163",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Werewolf: The Apocalypse – Earthblood — gratis en Prime Gaming / Epic Games Store",
+            "en": "Werewolf: The Apocalypse – Earthblood — free on Prime Gaming / Epic Games Store",
+            "val": "Werewolf: The Apocalypse – Earthblood — gratis en Prime Gaming / Epic Games Store"
+          },
+          "summary": {
+            "es": "Werewolf: The Apocalypse – Earthblood puede reclamarse sin coste y conservarse tras el fin de la promoción. <a href=\"https://luna.amazon.com/claims/werewolf-the-apocalypse-earthblood-epic/dp/amzn1.pg.item.51cac85b-21fe-4e69-b048-3c70dfaf50d3\">Abre la ficha exacta</a> y añádelo a tu cuenta antes del límite.",
+            "en": "Werewolf: The Apocalypse – Earthblood can be claimed at no cost and kept after the promotion ends. <a href=\"https://luna.amazon.com/claims/werewolf-the-apocalypse-earthblood-epic/dp/amzn1.pg.item.51cac85b-21fe-4e69-b048-3c70dfaf50d3\">Open the exact listing</a> and add it to your account before the deadline.",
+            "val": "Werewolf: The Apocalypse – Earthblood es pot reclamar sense cost i conservar després del final de la promoció. <a href=\"https://luna.amazon.com/claims/werewolf-the-apocalypse-earthblood-epic/dp/amzn1.pg.item.51cac85b-21fe-4e69-b048-3c70dfaf50d3\">Obri la fitxa exacta</a> i afig-lo al teu compte abans del límit."
+          },
+          "source": "Amazon Luna / FreeToKeep",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/werewolf-the-apocalypse-earthblood-epic/dp/amzn1.pg.item.51cac85b-21fe-4e69-b048-3c70dfaf50d3"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.amazongamestudios.com/en-gb/news/articles/luna-november-2026"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freetokeep.gg/game/werewolf-the-apocalypse-earthblood"
+            }
+          ],
+          "platform": "Prime Gaming / Epic Games Store",
+          "until": {
+            "es": "Hasta el 23 de diciembre de 2026",
+            "en": "Until December 23, 2026",
+            "val": "Fins al 23 de desembre de 2026"
+          },
+          "url": "https://luna.amazon.com/claims/werewolf-the-apocalypse-earthblood-epic/dp/amzn1.pg.item.51cac85b-21fe-4e69-b048-3c70dfaf50d3",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Arcadia Fallen — gratis en Prime Gaming / Amazon Games App",
+            "en": "Arcadia Fallen — free on Prime Gaming / Amazon Games App",
+            "val": "Arcadia Fallen — gratis en Prime Gaming / Amazon Games App"
+          },
+          "summary": {
+            "es": "Arcadia Fallen se incorpora hoy a los juegos reclamables con Prime y se entrega en Amazon Games App. <a href=\"https://luna.amazon.com/claims/home\">Abre la página oficial de reclamaciones</a> y confirma en la tarjeta regional la fecha límite, que Amazon todavía no publica de forma general.",
+            "en": "Arcadia Fallen joins today’s Prime claims and is delivered through the Amazon Games App. <a href=\"https://luna.amazon.com/claims/home\">Open the official claims page</a> and check the regional card for its deadline, which Amazon has not published globally yet.",
+            "val": "Arcadia Fallen s’incorpora hui als jocs reclamables amb Prime i es lliura en Amazon Games App. <a href=\"https://luna.amazon.com/claims/home\">Obri la pàgina oficial de reclamacions</a> i confirma en la targeta regional la data límit, que Amazon encara no publica de manera general."
+          },
+          "source": "Amazon Luna / 9to5Amazon / TheClick",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://luna.amazon.com/claims/home"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://9to5amazon.com/amazon-luna-free-games-prime-november-2026-how-to-claim/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.theclick.gg/arcadia-fallen-free-with-prime-gaming/"
+            }
+          ],
+          "platform": "Prime Gaming / Amazon Games App",
+          "until": {
+            "es": "Hasta el 28 de diciembre de 2026",
+            "en": "Until December 28, 2026",
+            "val": "Fins al 28 de desembre de 2026"
+          },
+          "url": "https://luna.amazon.com/claims/home",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "DAVE THE DIVER - Godzilla Content Pack — DLC gratis en Steam",
+            "en": "DAVE THE DIVER - Godzilla Content Pack — free DLC on Steam",
+            "val": "DAVE THE DIVER - Godzilla Content Pack — DLC gratuït en Steam"
+          },
+          "summary": {
+            "es": "Steam permite añadir gratis y conservar el <a href=\"https://store.steampowered.com/app/2841140/DAVE_THE_DIVER__Godzilla_Content_Pack\">Godzilla Content Pack</a> hasta el 31 de diciembre de 2026; requiere el juego base DAVE THE DIVER. El contenido añade una línea argumental limitada con Godzilla, Ebirah y nuevas secuencias submarinas.",
+            "en": "Steam lets players claim and keep the <a href=\"https://store.steampowered.com/app/2841140/DAVE_THE_DIVER__Godzilla_Content_Pack\">Godzilla Content Pack</a> free until December 31, 2026; the base DAVE THE DIVER game is required. The limited add-on introduces a Godzilla storyline, Ebirah and new underwater sequences.",
+            "val": "Steam permet afegir gratis i conservar el <a href=\"https://store.steampowered.com/app/2841140/DAVE_THE_DIVER__Godzilla_Content_Pack\">Godzilla Content Pack</a> fins al 31 de desembre de 2026; requerix el joc base DAVE THE DIVER. El contingut incorpora una trama limitada amb Godzilla, Ebirah i noves seqüències submarines."
+          },
+          "source": "Steam / MINTROCKET / Freebies Radar",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/2841140/DAVE_THE_DIVER__Godzilla_Content_Pack"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://davethediver.net/en/news/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies-radar.wiki/offer/dave-the-diver-godzilla-content-pack"
+            }
+          ],
+          "platform": "Steam (DLC; requiere DAVE THE DIVER)",
+          "until": {
+            "es": "Hasta el 31 de diciembre de 2026",
+            "en": "Until December 31, 2026",
+            "val": "Fins al 31 de desembre de 2026"
+          },
+          "url": "https://store.steampowered.com/app/2841140/DAVE_THE_DIVER__Godzilla_Content_Pack",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Rulebound — gratis en itch.io",
+            "en": "Rulebound — free on itch.io",
+            "val": "Rulebound — gratis en itch.io"
+          },
+          "summary": {
+            "es": "El juego de cartas y estrategia de Garage Monke está disponible con un descuento del 100 % durante diciembre. <a href=\"https://garagemonke.itch.io/rulebound\">Añádelo desde su ficha exacta</a> para conservarlo.",
+            "en": "Garage Monke’s card strategy game is available at 100% off through December. <a href=\"https://garagemonke.itch.io/rulebound\">Add it from its exact page</a> to keep it.",
+            "val": "El joc de cartes i estratègia de Garage Monke està disponible amb un descompte del 100 % durant desembre. <a href=\"https://garagemonke.itch.io/rulebound\">Afig-lo des de la fitxa exacta</a> per a conservar-lo."
+          },
+          "platform": "itch.io",
+          "until": {
+            "es": "Hasta el 31 de diciembre de 2026 a las 23:59 UTC",
+            "en": "Until December 31, 2026 at 23:59 UTC",
+            "val": "Fins al 31 de desembre de 2026 a les 23:59 UTC"
+          },
+          "urgent": false,
+          "url": "https://garagemonke.itch.io/rulebound",
+          "source": "itch.io / GameScout / Juego Gratis",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://garagemonke.itch.io/rulebound"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerscout.io/giveaways"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Amnesia: The Bunker — gratis con PlayStation Plus Essential",
+            "en": "Amnesia: The Bunker — free with PlayStation Plus Essential",
+            "val": "Amnesia: The Bunker — gratis amb PlayStation Plus Essential"
+          },
+          "summary": {
+            "es": "Los suscriptores pueden añadir Amnesia: The Bunker a su biblioteca durante diciembre. <a href=\"https://store.playstation.com/es-es/concept/10007451\">Abre la ficha exacta</a> y reclámalo antes del cambio mensual.",
+            "en": "Subscribers can add Amnesia: The Bunker to their library during December. <a href=\"https://store.playstation.com/es-es/concept/10007451\">Open the exact store page</a> and claim it before the monthly rotation.",
+            "val": "Els subscriptors poden afegir Amnesia: The Bunker a la biblioteca durant desembre. <a href=\"https://store.playstation.com/es-es/concept/10007451\">Obri la fitxa exacta</a> i reclama’l abans del canvi mensual."
+          },
+          "platform": "PlayStation Plus Essential",
+          "until": {
+            "es": "Hasta el 4 de enero de 2027",
+            "en": "Until January 4, 2027",
+            "val": "Fins al 4 de gener de 2027"
+          },
+          "urgent": false,
+          "url": "https://store.playstation.com/es-es/concept/10007451",
+          "source": "PlayStation Blog / Gamereactor / JoyTicket",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://blog.playstation.com/2026/11/25/playstation-plus-monthly-games-for-december-tony-hawks-pro-skater-34-dragon-ball-xenoverse-2-amnesia-the-bunker/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamereactor.eu/ps-plus-december-2026-free-games-announced/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://joysticket.com/ps-plus-games-december-2026/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "DRAGON BALL XENOVERSE 2 — gratis con PlayStation Plus Essential",
+            "en": "DRAGON BALL XENOVERSE 2 — free with PlayStation Plus Essential",
+            "val": "DRAGON BALL XENOVERSE 2 — gratis amb PlayStation Plus Essential"
+          },
+          "summary": {
+            "es": "Los suscriptores pueden añadir DRAGON BALL XENOVERSE 2 a su biblioteca durante diciembre. <a href=\"https://store.playstation.com/es-es/product/EP0700-PPSA08586_00-DRAGONBALLXV2002\">Abre la ficha exacta</a> y reclámalo antes del cambio mensual.",
+            "en": "Subscribers can add DRAGON BALL XENOVERSE 2 to their library during December. <a href=\"https://store.playstation.com/es-es/product/EP0700-PPSA08586_00-DRAGONBALLXV2002\">Open the exact store page</a> and claim it before the monthly rotation.",
+            "val": "Els subscriptors poden afegir DRAGON BALL XENOVERSE 2 a la biblioteca durant desembre. <a href=\"https://store.playstation.com/es-es/product/EP0700-PPSA08586_00-DRAGONBALLXV2002\">Obri la fitxa exacta</a> i reclama’l abans del canvi mensual."
+          },
+          "platform": "PlayStation Plus Essential",
+          "until": {
+            "es": "Hasta el 4 de enero de 2027",
+            "en": "Until January 4, 2027",
+            "val": "Fins al 4 de gener de 2027"
+          },
+          "urgent": false,
+          "url": "https://store.playstation.com/es-es/product/EP0700-PPSA08586_00-DRAGONBALLXV2002",
+          "source": "PlayStation Blog / Gamereactor / JoyTicket",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://blog.playstation.com/2026/11/25/playstation-plus-monthly-games-for-december-tony-hawks-pro-skater-34-dragon-ball-xenoverse-2-amnesia-the-bunker/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamereactor.eu/ps-plus-december-2026-free-games-announced/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://joysticket.com/ps-plus-games-december-2026/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition — gratis con PlayStation Plus Essential",
+            "en": "Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition — free with PlayStation Plus Essential",
+            "val": "Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition — gratis amb PlayStation Plus Essential"
+          },
+          "summary": {
+            "es": "Los suscriptores pueden añadir Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition a su biblioteca durante diciembre. <a href=\"https://store.playstation.com/en-bg/concept/10009018\">Abre la ficha exacta</a> y reclámalo antes del cambio mensual.",
+            "en": "Subscribers can add Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition to their library during December. <a href=\"https://store.playstation.com/en-bg/concept/10009018\">Open the exact store page</a> and claim it before the monthly rotation.",
+            "val": "Els subscriptors poden afegir Tony Hawk's Pro Skater 3 + 4 - Cross-Gen Edition a la biblioteca durant desembre. <a href=\"https://store.playstation.com/en-bg/concept/10009018\">Obri la fitxa exacta</a> i reclama’l abans del canvi mensual."
+          },
+          "platform": "PlayStation Plus Essential",
+          "until": {
+            "es": "Hasta el 4 de enero de 2027",
+            "en": "Until January 4, 2027",
+            "val": "Fins al 4 de gener de 2027"
+          },
+          "urgent": false,
+          "url": "https://store.playstation.com/en-bg/concept/10009018",
+          "source": "PlayStation Blog / Gamereactor / JoyTicket",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://blog.playstation.com/2026/11/25/playstation-plus-monthly-games-for-december-tony-hawks-pro-skater-34-dragon-ball-xenoverse-2-amnesia-the-bunker/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamereactor.eu/ps-plus-december-2026-free-games-announced/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://joysticket.com/ps-plus-games-december-2026/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "WarBreeds — gratis en Prime Gaming / GOG",
+            "en": "WarBreeds — free on Prime Gaming / GOG",
+            "val": "WarBreeds — gratis en Prime Gaming / GOG"
+          },
+          "summary": {
+            "es": "Los suscriptores de Prime reciben un código GOG para conservar el clásico de estrategia en tiempo real. <a href=\"https://www.gog.com/en/game/warbreeds\">Abre la ficha exacta</a> y reclámalo.",
+            "en": "Prime subscribers receive a GOG code to keep the classic real-time strategy game. <a href=\"https://www.gog.com/en/game/warbreeds\">Open the exact listing</a> and claim it.",
+            "val": "Els subscriptors de Prime reben un codi de GOG per a conservar el clàssic d’estratègia en temps real. <a href=\"https://www.gog.com/en/game/warbreeds\">Obri la fitxa exacta</a> i reclama’l."
+          },
+          "source": "Amazon Luna / GOG / Notebookcheck",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gog.com/en/game/warbreeds"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.notebookcheck.net/Amazon-adds-two-new-free-games-to-Luna.1421624.0.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.videogameschronicle.com/news/amazon-primes-10-free-games-for-october-include-five-nights-at-freddys-into-the-pit-and-doom-2016/"
+            }
+          ],
+          "platform": "Prime Gaming / GOG",
+          "until": {
+            "es": "Hasta el 8 de enero de 2027",
+            "en": "Until January 8, 2027",
+            "val": "Fins al 8 de gener de 2027"
+          },
+          "urgent": false,
+          "url": "https://www.gog.com/en/game/warbreeds"
+        },
+        {
+          "title": {
+            "es": "ANCIENT EVIL — gratis en IndieGala",
+            "en": "ANCIENT EVIL — free on IndieGala",
+            "val": "ANCIENT EVIL — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "ANCIENT EVIL puede reclamarse sin coste y conservarse según las condiciones de la tienda. <a href=\"https://freebies.indiegala.com/ancient-evil\">Abre la ficha exacta</a> y comprueba los requisitos antes de la fecha límite.",
+            "en": "ANCIENT EVIL can be claimed at no cost and kept under the store's terms. <a href=\"https://freebies.indiegala.com/ancient-evil\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "ANCIENT EVIL es pot reclamar sense cost i conservar segons les condicions de la botiga. <a href=\"https://freebies.indiegala.com/ancient-evil\">Obri la fitxa exacta</a> i comprova els requisits abans de la data límit."
+          },
+          "source": "freebies.indiegala.com / juegosgratis.info",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/ancient-evil"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/pc"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre continue activa la campanya"
+          },
+          "url": "https://freebies.indiegala.com/ancient-evil",
+          "urgent": false
+        },
+        {
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/4126040/Aniimo/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://aniimo.com/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.pcgamer.com/games/rpg/aniimo-release-date-launch-times/"
+            }
+          ],
+          "source": "Steam / Pawprint Studio",
+          "summary": {
+            "es": "RPG de mundo abierto centrado en capturar criaturas y transformarse en ellas. <a href=\"https://store.steampowered.com/app/4126040/Aniimo/\">Jugar gratis</a>. Consulta la ficha oficial antes de descargarlo.",
+            "en": "An open-world RPG built around catching creatures and transforming into them. <a href=\"https://store.steampowered.com/app/4126040/Aniimo/\">Play free</a>. Check the official listing before downloading.",
+            "val": "RPG de món obert centrat a capturar criatures i transformar-s’hi. <a href=\"https://store.steampowered.com/app/4126040/Aniimo/\">Juga gratis</a>. Consulta la fitxa oficial abans de descarregar-lo."
+          },
+          "title": {
+            "es": "Aniimo — free-to-play en Steam",
+            "en": "Aniimo — free-to-play on Steam",
+            "val": "Aniimo — free-to-play en Steam"
+          },
+          "platform": "Steam (PC)",
+          "until": {
+            "es": "Sin caducidad: free-to-play permanente",
+            "en": "No expiry: permanent free-to-play",
+            "val": "Sense caducitat: free-to-play permanent"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/4126040/Aniimo/"
+        },
+        {
+          "title": {
+            "es": "Battle Ram — gratis en IndieGala",
+            "en": "Battle Ram — free on IndieGala",
+            "val": "Battle Ram — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "La descarga para PC puede conservarse sin DRM mientras dure la promoción. <a href=\"https://freebies.indiegala.com/battle-ram\">Abre la ficha exacta</a> y añádelo a tu biblioteca.",
+            "en": "The PC download can be kept DRM-free while the campaign lasts. <a href=\"https://freebies.indiegala.com/battle-ram\">Open the exact listing</a> and add it to your library.",
+            "val": "La descàrrega per a PC es pot conservar sense DRM mentre dure la promoció. <a href=\"https://freebies.indiegala.com/battle-ram\">Obri la fitxa exacta</a> i afig-lo a la teua biblioteca."
+          },
+          "source": "IndieGala / GamerPower / IsThereAnyDeal",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/battle-ram"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerpower.com/all/free-games"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://isthereanydeal.com/giveaways/"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/battle-ram"
+        },
+        {
+          "title": {
+            "es": "Best Plumber — gratis en IndieGala",
+            "en": "Best Plumber — free on IndieGala",
+            "val": "Best Plumber — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "IndieGala permite añadir esta descarga DRM-free a la biblioteca sin coste, sin publicar fecha de retirada. <a href=\"https://freebies.indiegala.com/best-plumber\">Reclamar Best Plumber</a> mientras siga disponible.",
+            "en": "IndieGala lets users add this DRM-free download to their library at no cost, with no removal date posted. <a href=\"https://freebies.indiegala.com/best-plumber\">Claim Best Plumber</a> while it remains available.",
+            "val": "IndieGala permet afegir esta descàrrega DRM-free a la biblioteca sense cost, sense publicar data de retirada. <a href=\"https://freebies.indiegala.com/best-plumber\">Reclama Best Plumber</a> mentre continue disponible."
+          },
+          "source": "IndieGala / TechARP / Pants Pants Revolution",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/best-plumber"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.techarp.com/gaming/best-plumber-free-game/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://pantspantsrevolution.com/september-26th-free-games-roundup/"
+            }
+          ],
+          "platform": "IndieGala (PC, DRM-free)",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/best-plumber"
+        },
+        {
+          "title": {
+            "es": "Dual Chroma: Academy Carols — gratis en itch.io",
+            "en": "Dual Chroma: Academy Carols — free on itch.io",
+            "val": "Dual Chroma: Academy Carols — gratis en itch.io"
+          },
+          "summary": {
+            "es": "Dual Chroma: Academy Carols puede reclamarse sin coste y conservarse según las condiciones de la tienda. <a href=\"https://galengames.itch.io/academy-carols\">Abre la ficha exacta</a> y comprueba los requisitos antes de la fecha límite.",
+            "en": "Dual Chroma: Academy Carols can be claimed at no cost and kept under the store's terms. <a href=\"https://galengames.itch.io/academy-carols\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "Dual Chroma: Academy Carols es pot reclamar sense cost i conservar segons les condicions de la botiga. <a href=\"https://galengames.itch.io/academy-carols\">Obri la fitxa exacta</a> i comprova els requisits abans de la data límit."
+          },
+          "source": "galengames.itch.io / juegosgratis.info / claimthatgame.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://galengames.itch.io/academy-carols"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/pc"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://claimthatgame.com/"
+            }
+          ],
+          "platform": "itch.io",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre continue activa la campanya"
+          },
+          "url": "https://galengames.itch.io/academy-carols",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Dwarven Realms — gratis en Alienware Arena / Steam",
+            "en": "Dwarven Realms — free on Alienware Arena / Steam",
+            "val": "Dwarven Realms — gratis en Alienware Arena / Steam"
+          },
+          "summary": {
+            "es": "Dwarven Realms puede reclamarse sin coste y conservarse según las condiciones de la tienda. <a href=\"https://store.steampowered.com/app/2015240/Dwarven_Realms/\">Abre la ficha exacta</a> y comprueba los requisitos antes de la fecha límite.",
+            "en": "Dwarven Realms can be claimed at no cost and kept under the store's terms. <a href=\"https://store.steampowered.com/app/2015240/Dwarven_Realms/\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "Dwarven Realms es pot reclamar sense cost i conservar segons les condicions de la botiga. <a href=\"https://store.steampowered.com/app/2015240/Dwarven_Realms/\">Obri la fitxa exacta</a> i comprova els requisits abans de la data límit."
+          },
+          "source": "de.alienwarearena.com / store.steampowered.com / gamesgratis.net",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/2015240/Dwarven_Realms/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://de.alienwarearena.com/ucf/show/2175676/boards/contest-and-giveaways-global/Giveaway/dwarven-realms-steam-game-key-giveaway"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://gamesgratis.net/"
+            }
+          ],
+          "platform": "Steam / Alienware Arena",
+          "until": {
+            "es": "Sin fecha pública; claves adicionales mientras queden existencias",
+            "en": "No public end date; extra keys while supplies last",
+            "val": "Sense data pública; claus addicionals mentre queden existències"
+          },
+          "url": "https://store.steampowered.com/app/2015240/Dwarven_Realms/",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "GigaBash — gratis en STOVE",
+            "en": "GigaBash — free on STOVE",
+            "val": "GigaBash — gratis en STOVE"
+          },
+          "summary": {
+            "es": "GigaBash puede reclamarse sin coste y conservarse según las condiciones de la tienda. <a href=\"https://store.onstove.com/en/games/3515\">Abre la ficha exacta</a> y comprueba los requisitos antes de la fecha límite.",
+            "en": "GigaBash can be claimed at no cost and kept under the store's terms. <a href=\"https://store.onstove.com/en/games/3515\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "GigaBash es pot reclamar sense cost i conservar segons les condicions de la botiga. <a href=\"https://store.onstove.com/en/games/3515\">Obri la fitxa exacta</a> i comprova els requisits abans de la data límit."
+          },
+          "source": "store.onstove.com / juegosgratis.info / thelootdrop.gg",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.onstove.com/en/games/3515"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/pc"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://thelootdrop.gg/free"
+            }
+          ],
+          "platform": "STOVE",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre continue activa la campanya"
+          },
+          "url": "https://store.onstove.com/en/games/3515",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Last Room — gratis en IndieGala",
+            "en": "Last Room — free on IndieGala",
+            "val": "Last Room — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "La descarga para PC puede conservarse sin DRM mientras dure la promoción. <a href=\"https://freebies.indiegala.com/last-room\">Abre la ficha exacta</a> y añádelo a tu biblioteca.",
+            "en": "The PC download can be kept DRM-free while the campaign lasts. <a href=\"https://freebies.indiegala.com/last-room\">Open the exact listing</a> and add it to your library.",
+            "val": "La descàrrega per a PC es pot conservar sense DRM mentre dure la promoció. <a href=\"https://freebies.indiegala.com/last-room\">Obri la fitxa exacta</a> i afig-lo a la teua biblioteca."
+          },
+          "source": "IndieGala / GamerPower / IsThereAnyDeal",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/last-room"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerpower.com/all/free-games"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://isthereanydeal.com/giveaways/"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/last-room"
+        },
+        {
+          "title": {
+            "es": "Leaper — gratis en IndieGala",
+            "en": "Leaper — free on IndieGala",
+            "val": "Leaper — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "La descarga para PC puede conservarse sin DRM mientras dure la promoción. <a href=\"https://freebies.indiegala.com/leaper\">Abre la ficha exacta</a> y añádelo a tu biblioteca.",
+            "en": "The PC download can be kept DRM-free while the campaign lasts. <a href=\"https://freebies.indiegala.com/leaper\">Open the exact listing</a> and add it to your library.",
+            "val": "La descàrrega per a PC es pot conservar sense DRM mentre dure la promoció. <a href=\"https://freebies.indiegala.com/leaper\">Obri la fitxa exacta</a> i afig-lo a la teua biblioteca."
+          },
+          "source": "IndieGala / GamerPower / IsThereAnyDeal",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/leaper"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerpower.com/all/free-games"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://isthereanydeal.com/giveaways/"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/leaper"
+        },
+        {
+          "title": {
+            "es": "My Darkest Witch — gratis en IndieGala",
+            "en": "My Darkest Witch — free on IndieGala",
+            "val": "My Darkest Witch — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "My Darkest Witch puede reclamarse sin coste y conservarse según las condiciones de la tienda. <a href=\"https://freebies.indiegala.com/my-darkest-witch\">Abre la ficha exacta</a> y comprueba los requisitos antes de la fecha límite.",
+            "en": "My Darkest Witch can be claimed at no cost and kept under the store's terms. <a href=\"https://freebies.indiegala.com/my-darkest-witch\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "My Darkest Witch es pot reclamar sense cost i conservar segons les condicions de la botiga. <a href=\"https://freebies.indiegala.com/my-darkest-witch\">Obri la fitxa exacta</a> i comprova els requisits abans de la data límit."
+          },
+          "source": "freebies.indiegala.com / juegosgratis.info",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/my-darkest-witch"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://juegosgratis.info/pc"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre continue activa la campanya"
+          },
+          "url": "https://freebies.indiegala.com/my-darkest-witch",
+          "urgent": false
+        },
+        {
+          "title": {
+            "es": "Mysterious House — gratis en IndieGala",
+            "en": "Mysterious House — free on IndieGala",
+            "val": "Mysterious House — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "El plataformas de lógica puede añadirse gratis a la biblioteca de IndieGala y conservarse. <a href=\"https://freebies.indiegala.com/mysterious-house\">Abre la ficha exacta</a>; la tienda no publica fecha final.",
+            "en": "The puzzle platformer can be added free to an IndieGala library and kept. <a href=\"https://freebies.indiegala.com/mysterious-house\">Open the exact page</a>; the store lists no end date.",
+            "val": "El plataformes de lògica es pot afegir gratis a la biblioteca d’IndieGala i conservar-se. <a href=\"https://freebies.indiegala.com/mysterious-house\">Obri la fitxa exacta</a>; la botiga no publica data final."
+          },
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; mientras siga activa la campaña",
+            "en": "No public deadline; while the campaign remains active",
+            "val": "Sense data pública; mentres continue activa la campanya"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/mysterious-house",
+          "source": "IndieGala / Freebies Radar / FreeGG",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/mysterious-house"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies-radar.wiki/offer/mysterious-house"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freegg.gg/free/mysterious-house/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Sausage Hunter — gratis en IndieGala",
+            "en": "Sausage Hunter — free on IndieGala",
+            "val": "Sausage Hunter — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "El plataformas puede reclamarse como descarga DRM-free y conservarse en la biblioteca de IndieGala. <a href=\"https://freebies.indiegala.com/sausage-hunter\">Añadir Sausage Hunter</a>; la tienda no indica una fecha límite.",
+            "en": "The platformer can be claimed as a DRM-free download and kept in the IndieGala library. <a href=\"https://freebies.indiegala.com/sausage-hunter\">Add Sausage Hunter</a>; the store lists no deadline.",
+            "val": "El joc de plataformes es pot reclamar com a descàrrega DRM-free i conservar-se en la biblioteca d’IndieGala. <a href=\"https://freebies.indiegala.com/sausage-hunter\">Afig Sausage Hunter</a>; la botiga no indica cap data límit."
+          },
+          "source": "IndieGala / GamerPower / IsThereAnyDeal",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/sausage-hunter"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerpower.com/giveaways/drm-free/free-games"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://isthereanydeal.com/giveaways/15486/"
+            }
+          ],
+          "platform": "IndieGala (PC, DRM-free)",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/sausage-hunter"
+        },
+        {
+          "title": {
+            "es": "Sharknado VR — gratis en Meta Quest / Oculus Rift",
+            "en": "Sharknado VR — free on Meta Quest / Oculus Rift",
+            "val": "Sharknado VR — gratis en Meta Quest / Oculus Rift"
+          },
+          "summary": {
+            "es": "Sharknado VR está disponible sin coste durante la promoción. <a href=\"https://www.meta.com/experiences/pcvr/sharknado-vr/2065958466801059/\">Abre la ficha exacta</a> y comprueba los requisitos antes del límite.",
+            "en": "Sharknado VR is available at no cost during the promotion. <a href=\"https://www.meta.com/experiences/pcvr/sharknado-vr/2065958466801059/\">Open the exact listing</a> and check the requirements before the deadline.",
+            "val": "Sharknado VR està disponible sense cost durant la promoció. <a href=\"https://www.meta.com/experiences/pcvr/sharknado-vr/2065958466801059/\">Obri la fitxa exacta</a> i comprova els requisits abans del límit."
+          },
+          "source": "www.meta.com / freegg.gg / gaming.lenovo.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.meta.com/experiences/pcvr/sharknado-vr/2065958466801059/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freegg.gg/free/sharknado-vr/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://gaming.lenovo.com/freebies/post/meta-store-game-sharknado-vr-free-P8vIDxpIodlmCFL"
+            }
+          ],
+          "platform": "Meta Quest / Oculus Rift",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public end date; available while the campaign remains live",
+            "val": "Sense data pública; disponible mentre continue activa la campanya"
+          },
+          "url": "https://www.meta.com/experiences/pcvr/sharknado-vr/2065958466801059/",
+          "urgent": false
+        },
+        {
+          "links": [
+            {
+              "title": {
+                "en": "Source and context",
+                "es": "Fuente y contexto",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/3749720/The_Division_Resurgence/"
+            },
+            {
+              "title": {
+                "en": "Source and context",
+                "es": "Fuente y contexto",
+                "val": "Font i context"
+              },
+              "url": "https://news.ubisoft.com/en-us/article/5FtgpT4eqjzL49ROhjC99c/the-division-resurgence-play-free-on-steam-august-5"
+            },
+            {
+              "title": {
+                "en": "Source and context",
+                "es": "Fuente y contexto",
+                "val": "Font i context"
+              },
+              "url": "https://www.gameshub.com/news/news/the-division-resurgence-release-times-2892602/"
+            }
+          ],
+          "platform": "Steam / Ubisoft Connect",
+          "source": "Steam / Ubisoft",
+          "summary": {
+            "en": "The Division Resurgence arrives on Steam today as a permanent free-to-play game. It can be installed at no cost from its <a href=\"https://store.steampowered.com/app/3749720/The_Division_Resurgence/\">exact Steam page</a> and supports cross-progression with mobile. Check the official listing before downloading.",
+            "es": "The Division Resurgence llega hoy a Steam como juego free-to-play permanente. Puede instalarse sin coste desde su <a href=\"https://store.steampowered.com/app/3749720/The_Division_Resurgence/\">ficha exacta de Steam</a> y mantiene progresión cruzada con móviles. Consulta la ficha oficial antes de descargarlo.",
+            "val": "The Division Resurgence arriba hui a Steam com a joc free-to-play permanent. Es pot instal·lar sense cost des de la seua <a href=\"https://store.steampowered.com/app/3749720/The_Division_Resurgence/\">fitxa exacta de Steam</a> i manté progressió creuada amb mòbils. Consulta la fitxa oficial abans de descarregar-lo."
+          },
+          "title": {
+            "en": "The Division Resurgence — free-to-play on Steam",
+            "es": "The Division Resurgence — free-to-play en Steam",
+            "val": "The Division Resurgence — free-to-play en Steam"
+          },
+          "until": {
+            "en": "No expiry: permanent free-to-play",
+            "es": "Sin fecha de caducidad: free-to-play permanente",
+            "val": "Sense data de caducitat: free-to-play permanent"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/3749720/The_Division_Resurgence/"
+        },
+        {
+          "title": {
+            "es": "Wordle — gratis en IndieGala",
+            "en": "Wordle — free on IndieGala",
+            "val": "Wordle — gratis en IndieGala"
+          },
+          "summary": {
+            "es": "La descarga para PC puede conservarse sin DRM mientras dure la promoción. <a href=\"https://freebies.indiegala.com/wordle\">Abre la ficha exacta</a> y añádelo a tu biblioteca.",
+            "en": "The PC download can be kept DRM-free while the campaign lasts. <a href=\"https://freebies.indiegala.com/wordle\">Open the exact listing</a> and add it to your library.",
+            "val": "La descàrrega per a PC es pot conservar sense DRM mentre dure la promoció. <a href=\"https://freebies.indiegala.com/wordle\">Obri la fitxa exacta</a> i afig-lo a la teua biblioteca."
+          },
+          "source": "IndieGala / GamerPower / IsThereAnyDeal",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://freebies.indiegala.com/wordle"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.gamerpower.com/all/free-games"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://isthereanydeal.com/giveaways/"
+            }
+          ],
+          "platform": "IndieGala",
+          "until": {
+            "es": "Sin fecha pública; disponible mientras siga activa la campaña",
+            "en": "No public deadline; available while the campaign remains active",
+            "val": "Sense data pública; disponible mentre la campanya continue activa"
+          },
+          "urgent": false,
+          "url": "https://freebies.indiegala.com/wordle"
+        },
+        {
+          "title": {
+            "es": "Left4Sol — gratis en Steam",
+            "en": "Left4Sol — free on Steam",
+            "val": "Left4Sol — gratis en Steam"
+          },
+          "summary": {
+            "es": "El shooter cooperativo ofrece doce capítulos, seis mapas de supervivencia y más de cien armas. <a href=\"https://store.steampowered.com/app/5115660\">Añádelo gratis</a> desde Steam.",
+            "en": "The co-op shooter offers twelve chapters, six survival maps and more than 100 weapons. <a href=\"https://store.steampowered.com/app/5115660\">Add it for free</a> from Steam.",
+            "val": "El shooter cooperatiu oferix dotze capítols, sis mapes de supervivència i més de cent armes. <a href=\"https://store.steampowered.com/app/5115660\">Afig-lo gratis</a> des de Steam."
+          },
+          "platform": "Steam",
+          "until": {
+            "es": "Gratis permanentemente; sin fecha límite anunciada",
+            "en": "Permanently free; no deadline announced",
+            "val": "Gratis permanentment; sense data límit anunciada"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/5115660",
+          "source": "store.steampowered.com / infobae.com / tecnologiageek.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/5115660"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infobae.com/tecno/2026/12/03/steam-ofrece-cuatro-juegos-gratis-este-fin-de-semana-zombis-puzles-fantasia-y-plataformas/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://tecnologiageek.com/codigos-de-free-fire-hoy-left4sol-gratis/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "QuadMerge — gratis en Steam",
+            "en": "QuadMerge — free on Steam",
+            "val": "QuadMerge — gratis en Steam"
+          },
+          "summary": {
+            "es": "Este puzle permite lanzar y combinar bloques desde los cuatro lados del tablero. <a href=\"https://store.steampowered.com/app/4293670\">La ficha oficial</a> lo ofrece gratis para Windows y macOS.",
+            "en": "This puzzle lets players launch and merge blocks from all four sides of the board. <a href=\"https://store.steampowered.com/app/4293670\">The official listing</a> offers it free on Windows and macOS.",
+            "val": "Este puzle permet llançar i combinar blocs des dels quatre costats del tauler. <a href=\"https://store.steampowered.com/app/4293670\">La fitxa oficial</a> l’oferix gratis per a Windows i macOS."
+          },
+          "platform": "Steam",
+          "until": {
+            "es": "Gratis permanentemente; sin fecha límite anunciada",
+            "en": "Permanently free; no deadline announced",
+            "val": "Gratis permanentment; sense data límit anunciada"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/4293670",
+          "source": "store.steampowered.com / infobae.com / tecnologiageek.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/4293670"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infobae.com/tecno/2026/12/03/steam-ofrece-cuatro-juegos-gratis-este-fin-de-semana-zombis-puzles-fantasia-y-plataformas/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://tecnologiageek.com/codigos-de-free-fire-hoy-left4sol-gratis/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Shards of Veyara — gratis en Steam",
+            "en": "Shards of Veyara — free on Steam",
+            "val": "Shards of Veyara — gratis en Steam"
+          },
+          "summary": {
+            "es": "La aventura combina islas flotantes, plataformas 3D, cultivos y pociones. <a href=\"https://store.steampowered.com/app/5373670\">Se descarga gratis</a>, aunque por ahora solo tiene interfaz en coreano.",
+            "en": "The adventure combines floating islands, 3D platforming, farming and potions. <a href=\"https://store.steampowered.com/app/5373670\">It is free to download</a>, although its interface currently supports Korean only.",
+            "val": "L’aventura combina illes flotants, plataformes 3D, cultius i pocions. <a href=\"https://store.steampowered.com/app/5373670\">Es descarrega gratis</a>, encara que ara com ara només té interfície en coreà."
+          },
+          "platform": "Steam",
+          "until": {
+            "es": "Gratis permanentemente; sin fecha límite anunciada",
+            "en": "Permanently free; no deadline announced",
+            "val": "Gratis permanentment; sense data límit anunciada"
+          },
+          "urgent": false,
+          "url": "https://store.steampowered.com/app/5373670",
+          "source": "store.steampowered.com / infobae.com / tecnologiageek.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://store.steampowered.com/app/5373670"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infobae.com/tecno/2026/12/03/steam-ofrece-cuatro-juegos-gratis-este-fin-de-semana-zombis-puzles-fantasia-y-plataformas/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://tecnologiageek.com/codigos-de-free-fire-hoy-left4sol-gratis/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "codigo",
+      "items": [
+        {
+          "title": {
+            "es": "Devframe permite definir una herramienta y llevarla a CLI, Vite o MCP",
+            "en": "Devframe defines a tool once and ships it to CLI, Vite or MCP",
+            "val": "Devframe permet definir una ferramenta i portar-la a CLI, Vite o MCP"
+          },
+          "summary": {
+            "es": "Anthony Fu ha publicado la versión 1.0 de una base neutral para DevTools, con estado, RPC, diagnósticos e interfaz para agentes. <a href=\"https://www.infoq.com/news/2026/12/devframe-dev-tools/\">La misma definición</a> puede convertirse en servidor, informe estático, plugin de Vite o servidor MCP, con funciones privadas para agentes salvo habilitación explícita.",
+            "en": "Anthony Fu has released version 1.0 of a framework-neutral DevTools foundation with state, RPC, diagnostics and an agent interface. <a href=\"https://www.infoq.com/news/2026/12/devframe-dev-tools/\">The same definition</a> can become a server, static report, Vite plugin or MCP server, while agent functions remain private unless explicitly exposed.",
+            "val": "Anthony Fu ha publicat la versió 1.0 d’una base neutral per a DevTools, amb estat, RPC, diagnòstics i interfície per a agents. <a href=\"https://www.infoq.com/news/2026/12/devframe-dev-tools/\">La mateixa definició</a> pot convertir-se en servidor, informe estàtic, plugin de Vite o servidor MCP, amb funcions privades per als agents excepte habilitació explícita."
+          },
+          "source": "InfoQ / Devframe / npm",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infoq.com/news/2026/12/devframe-dev-tools/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://devfra.me/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.npmjs.com/package/devframe"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "DigitalOcean lanza MicroVMs aisladas y reanudables para agentes",
+            "en": "DigitalOcean launches isolated, resumable MicroVMs for agents",
+            "val": "DigitalOcean llança MicroVMs aïllades i reprenibles per a agents"
+          },
+          "summary": {
+            "es": "Las máquinas basadas en Firecracker arrancan, pausan y reanudan en milisegundos, conservan estado y no facturan CPU mientras están paradas. <a href=\"https://www.infoq.com/news/2026/12/digitalocean-microvms/\">El servicio general</a> aísla código no fiable con kernel propio y evita exponer claves dentro de la VM.",
+            "en": "The Firecracker-based machines start, pause and resume in milliseconds, preserve state and incur no compute charges while paused. <a href=\"https://www.infoq.com/news/2026/12/digitalocean-microvms/\">The generally available service</a> isolates untrusted code with its own kernel and keeps keys out of the VM.",
+            "val": "Les màquines basades en Firecracker arranquen, pausen i es reprenen en mil·lisegons, conserven estat i no facturen CPU mentre estan parades. <a href=\"https://www.infoq.com/news/2026/12/digitalocean-microvms/\">El servici general</a> aïlla codi no fiable amb kernel propi i evita exposar claus dins de la VM."
+          },
+          "source": "InfoQ / DigitalOcean / LavX",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.infoq.com/news/2026/12/digitalocean-microvms/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://docs.digitalocean.com/reference/api/reference/microvms/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://news.lavx.hu/article/digitalocean-microvms-reach-general-availability-for-agentic-workloads"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "ciencia",
+      "items": [
+        {
+          "title": {
+            "es": "NASA abre un modelo fundacional para investigación médica",
+            "en": "NASA releases an open foundation model for medical research",
+            "val": "NASA obri un model fundacional per a investigació mèdica"
+          },
+          "summary": {
+            "es": "La agencia ha entrenado un modelo biológico con datos de transcripción genética para estudiar cómo responden células y tejidos al espacio y a enfermedades terrestres. <a href=\"https://science.nasa.gov/science-research/biological-foundation-model-open-source/\">El modelo abierto</a> pretende acelerar hipótesis, reutilizar experimentos y apoyar medicina de precisión.",
+            "en": "The agency trained a biological model on gene-transcription data to study how cells and tissues respond to spaceflight and terrestrial disease. <a href=\"https://science.nasa.gov/science-research/biological-foundation-model-open-source/\">The open model</a> aims to speed hypothesis generation, reuse experiments and support precision medicine.",
+            "val": "L’agència ha entrenat un model biològic amb dades de transcripció genètica per a estudiar com responen cèl·lules i teixits a l’espai i a malalties terrestres. <a href=\"https://science.nasa.gov/science-research/biological-foundation-model-open-source/\">El model obert</a> vol accelerar hipòtesis, reutilitzar experiments i donar suport a la medicina de precisió."
+          },
+          "source": "NASA / ScienceDaily / Phys.org",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://science.nasa.gov/science-research/biological-foundation-model-open-source/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.sciencedaily.com/news/computers_math/artificial_intelligence/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://phys.org/technology-news/machine-learning-ai/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Las proteínas modernas conservan huellas del oxígeno de la Tierra primitiva",
+            "en": "Modern proteins retain traces of Earth’s ancient oxygen",
+            "val": "Les proteïnes modernes conserven empremtes de l’oxigen de la Terra primitiva"
+          },
+          "summary": {
+            "es": "Un estudio financiado por NASA detecta cambios químicos en proteínas asociados a la Gran Oxidación de hace 2.400 millones de años y a otro aumento iniciado hace 800 millones. <a href=\"https://science.nasa.gov/blogs/science-news/2026/12/02/signs-of-earths-oxygen-history-in-proteins/\">Los autores</a> advierten que la temperatura también influyó, pero los genomas actuales guardan señales ambientales muy antiguas.",
+            "en": "A NASA-funded study finds chemical changes in proteins associated with the Great Oxidation Event 2.4 billion years ago and another rise beginning 800 million years ago. <a href=\"https://science.nasa.gov/blogs/science-news/2026/12/02/signs-of-earths-oxygen-history-in-proteins/\">The authors</a> caution that temperature also played a role, but modern genomes retain very ancient environmental signals.",
+            "val": "Un estudi finançat per NASA detecta canvis químics en proteïnes associats a la Gran Oxidació de fa 2.400 milions d’anys i a un altre augment iniciat fa 800 milions. <a href=\"https://science.nasa.gov/blogs/science-news/2026/12/02/signs-of-earths-oxygen-history-in-proteins/\">Els autors</a> advertixen que la temperatura també va influir, però els genomes actuals guarden senyals ambientals molt antics."
+          },
+          "source": "NASA / Nature Communications / Wisevoter",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://science.nasa.gov/blogs/science-news/2026/12/02/signs-of-earths-oxygen-history-in-proteins/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.nature.com/articles/s41467-026-78774-5_reference.pdf"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://wisevoter.com/world/2026/12/02/protein-chemistry-earth-ancient-oxygen-history"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "economia",
+      "items": [
+        {
+          "title": {
+            "es": "Wall Street termina mixto tras el interrogatorio a Jensen Huang",
+            "en": "Wall Street ends mixed after senators grill Jensen Huang",
+            "val": "Wall Street acaba mixt després de l’interrogatori a Jensen Huang"
+          },
+          "summary": {
+            "es": "El S&P 500 ganó un 0,06 % y el Nasdaq un 0,34 %, mientras el Dow cedió un 0,20 % en una sesión volátil. <a href=\"https://www.reuters.com/business/wall-st-futures-fall-investors-await-huangs-senate-hearing-2026-12-03/\">Nvidia cerró a la baja</a> tras la comparecencia de su consejero delegado y Salesforce cayó por una guía de ingresos débil.",
+            "en": "The S&P 500 gained 0.06% and the Nasdaq 0.34%, while the Dow slipped 0.20% in a volatile session. <a href=\"https://www.reuters.com/business/wall-st-futures-fall-investors-await-huangs-senate-hearing-2026-12-03/\">Nvidia closed lower</a> after its CEO’s hearing, while Salesforce fell on weak revenue guidance.",
+            "val": "L’S&P 500 va guanyar un 0,06 % i el Nasdaq un 0,34 %, mentre el Dow va cedir un 0,20 % en una sessió volàtil. <a href=\"https://www.reuters.com/business/wall-st-futures-fall-investors-await-huangs-senate-hearing-2026-12-03/\">Nvidia va tancar a la baixa</a> després de la compareixença del conseller delegat i Salesforce va caure per una guia d’ingressos dèbil."
+          },
+          "source": "Reuters / AP / Investing.com",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.reuters.com/business/wall-st-futures-fall-investors-await-huangs-senate-hearing-2026-12-03/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://apnews.com/article/0db2db40f8cd6c091c4a099bd5dea407"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://ca.investing.com/news/economy-news/wall-st-futures-fall-as-investors-await-nvidia-ceo-huangs-senate-hearing-4993242"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "El oro supera máximos de dos semanas al huir capital de cripto",
+            "en": "Gold hits a two-week high as money flees crypto",
+            "val": "L’or supera màxims de dos setmanes mentre el capital fuig de cripto"
+          },
+          "summary": {
+            "es": "El metal subió por encima de 3.700 dólares con el desplome de Bitcoin y una expectativa de tipos de la Reserva Federal algo menos agresiva. <a href=\"https://www.reuters.com/world/india/gold-eases-after-rally-focus-shifts-us-payrolls-report-2026-12-03/\">La búsqueda de refugio</a> coincidió con un dólar más fuerte y una caída del petróleo cercana al 3,6 %.",
+            "en": "The metal rose above $3,700 as Bitcoin plunged and expectations for Federal Reserve rates softened slightly. <a href=\"https://www.reuters.com/world/india/gold-eases-after-rally-focus-shifts-us-payrolls-report-2026-12-03/\">The flight to safety</a> coincided with a stronger dollar and an oil decline near 3.6%.",
+            "val": "El metall va pujar per damunt de 3.700 dòlars amb l’afonament de Bitcoin i una expectativa de tipus de la Reserva Federal un poc menys agressiva. <a href=\"https://www.reuters.com/world/india/gold-eases-after-rally-focus-shifts-us-payrolls-report-2026-12-03/\">La busca de refugi</a> va coincidir amb un dòlar més fort i una caiguda del petroli pròxima al 3,6 %."
+          },
+          "source": "Reuters / BabyPips / Eurasia Business News",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.reuters.com/world/india/gold-eases-after-rally-focus-shifts-us-payrolls-report-2026-12-03/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.babypips.com/news/daily-financial-forex-market-recap-2026-12-03"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://eurasiabusinessnews.com/2026/12/04/stock-market-today-december-3-2026-bitcoin-slides-12-on-fears-ai-could-crack-crypto-security-nasdaq-gains-0-3-gold-jumps-to-3733/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "cripto",
+      "items": [
+        {
+          "title": {
+            "es": "Bitcoin cae hacia 52.000 dólares y borra cerca de un 12 %",
+            "en": "Bitcoin falls toward $52,000 and wipes out nearly 12%",
+            "val": "Bitcoin cau cap als 52.000 dòlars i esborra prop d’un 12 %"
+          },
+          "summary": {
+            "es": "El temor a que avances de IA afecten antes de lo previsto a la criptografía llevó Bitcoin a mínimos de dos años y arrastró unos 170.000 millones de dólares del mercado cripto. <a href=\"https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/\">Las autoridades</a> descartan un peligro inmediato, pero la venta dejó BTC cerca de 52.000 dólares.",
+            "en": "Fear that AI advances could affect cryptography sooner than expected sent Bitcoin to a two-year low and erased roughly $170 billion from crypto markets. <a href=\"https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/\">Authorities</a> say there is no immediate threat, but the selloff left BTC near $52,000.",
+            "val": "El temor que avanços d’IA afecten abans del previst la criptografia va portar Bitcoin a mínims de dos anys i va arrossegar uns 170.000 milions de dòlars del mercat cripto. <a href=\"https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/\">Les autoritats</a> descarten un perill immediat, però la venda va deixar BTC prop de 52.000 dòlars."
+          },
+          "source": "Reuters / CoinDesk / ChartThread",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.reuters.com/legal/government/crypto-prices-sink-us-tech-companies-sound-quantum-security-alarm-2026-12-03/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.coindesk.com/markets/2026/12/03/bitcoin-sinks-to-lowest-since-2024-as-nsa-and-cloudflare-warnings-stoke-cryptography-fears"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://chartthread.com/support-and-resistance/2026-12-04/"
+            }
+          ],
+          "shortTerm": {
+            "es": "Soporte inmediato en 50.800–51.000 dólares; resistencia en 53.500 y 55.100.",
+            "en": "Immediate support sits at $50,800–$51,000; resistance at $53,500 and $55,100.",
+            "val": "Suport immediat en 50.800–51.000 dòlars; resistència en 53.500 i 55.100."
+          },
+          "longTerm": {
+            "es": "Recuperar 60.000 aliviaría el daño; perder 50.800 mantendría abierta una extensión bajista.",
+            "en": "Regaining $60,000 would ease the damage; losing $50,800 would keep a deeper decline in play.",
+            "val": "Recuperar 60.000 alleujaria el dany; perdre 50.800 mantindria oberta una extensió baixista."
+          }
+        },
+        {
+          "title": {
+            "es": "Ethereum defiende 1.585 dólares en sobreventa",
+            "en": "Ethereum defends $1,585 in oversold conditions",
+            "val": "Ethereum defensa els 1.585 dòlars en sobrevenda"
+          },
+          "summary": {
+            "es": "Ether ronda 1.586 dólares después de tocar 1.488 durante la sesión y mantiene un RSI diario próximo a 26. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">Los niveles técnicos</a> sitúan el siguiente soporte alrededor de 1.503 y la primera resistencia fuerte entre 1.694 y 1.724.",
+            "en": "Ether is near $1,586 after touching $1,488 during the session, with daily RSI around 26. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">Technical levels</a> put the next support near $1,503 and first major resistance between $1,694 and $1,724.",
+            "val": "Ether ronda els 1.586 dòlars després de tocar 1.488 durant la sessió i manté un RSI diari prop de 26. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">Els nivells tècnics</a> situen el suport següent al voltant de 1.503 i la primera resistència forta entre 1.694 i 1.724."
+          },
+          "source": "CoinDesk / ChartThread / RadarFlow",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.coindesk.com/markets/2026/12/03/bitcoin-sinks-to-lowest-since-2024-as-nsa-and-cloudflare-warnings-stoke-cryptography-fears"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://chartthread.com/support-and-resistance/2026-12-04/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://radar-flow.app/today"
+            }
+          ],
+          "shortTerm": {
+            "es": "Soporte en 1.503–1.550 dólares; resistencia en 1.694–1.724.",
+            "en": "Support sits at $1,503–$1,550; resistance at $1,694–$1,724.",
+            "val": "Suport en 1.503–1.550 dòlars; resistència en 1.694–1.724."
+          },
+          "longTerm": {
+            "es": "Cerrar sobre 1.777 invalidaría el sesgo bajista inmediato; perder 1.500 abriría 1.395.",
+            "en": "A close above $1,777 would invalidate the immediate bearish bias; losing $1,500 would expose $1,395.",
+            "val": "Tancar sobre 1.777 invalidaria el biaix baixista immediat; perdre 1.500 obriria 1.395."
+          }
+        },
+        {
+          "title": {
+            "es": "Solana oscila cerca de 68 dólares tras marcar 62,61",
+            "en": "Solana trades near $68 after touching $62.61",
+            "val": "Solana oscil·la prop dels 68 dòlars després de marcar 62,61"
+          },
+          "summary": {
+            "es": "SOL ronda 67,8 dólares, con una caída diaria cercana al 4,6 % y un mínimo intradía de 62,61. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">El cierre técnico</a> deja soporte en 65,9 y resistencia en 72,8.",
+            "en": "SOL is near $67.80, down about 4.6% on the day after an intraday low of $62.61. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">Technical levels</a> place support at $65.90 and resistance at $72.80.",
+            "val": "SOL ronda els 67,8 dòlars, amb una caiguda diària pròxima al 4,6 % i un mínim intradia de 62,61. <a href=\"https://chartthread.com/support-and-resistance/2026-12-04/\">El tancament tècnic</a> deixa suport en 65,9 i resistència en 72,8."
+          },
+          "source": "CoinDesk / ChartThread / RadarFlow",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.coindesk.com/markets/2026/12/03/bitcoin-sinks-to-lowest-since-2024-as-nsa-and-cloudflare-warnings-stoke-cryptography-fears"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://chartthread.com/support-and-resistance/2026-12-04/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://radar-flow.app/today"
+            }
+          ],
+          "shortTerm": {
+            "es": "Soporte en 65,9 y 62,6 dólares; resistencia en 72,8.",
+            "en": "Support sits at $65.90 and $62.60; resistance at $72.80.",
+            "val": "Suport en 65,9 i 62,6 dòlars; resistència en 72,8."
+          },
+          "longTerm": {
+            "es": "Recuperar 80 dólares estabilizaría la estructura; perder 62,6 reactivaría la tendencia bajista.",
+            "en": "Regaining $80 would stabilize the structure; losing $62.60 would revive the downtrend.",
+            "val": "Recuperar 80 dòlars estabilitzaria l’estructura; perdre 62,6 reactivaria la tendència baixista."
+          }
+        }
+      ]
+    },
+    {
+      "category": "radar",
+      "items": [
+        {
+          "title": {
+            "es": "Las lluvias inundan 20.000 tiendas y hospitales en Gaza",
+            "en": "Rain floods 20,000 tents and hospitals in Gaza",
+            "val": "Les pluges inunden 20.000 tendes i hospitals a Gaza"
+          },
+          "summary": {
+            "es": "Las lluvias y el viento han anegado o dañado unas 20.000 tiendas de desplazados y varias dependencias hospitalarias. <a href=\"https://www.reuters.com/business/environment/heavy-rain-floods-tents-hospitals-war-battered-gaza-2026-12-02/\">La emergencia</a> se agrava por el drenaje destruido y las restricciones a la entrada de refugios y material de invierno.",
+            "en": "Rain and strong winds have flooded or damaged about 20,000 tents sheltering displaced people and several hospital departments. <a href=\"https://www.reuters.com/business/environment/heavy-rain-floods-tents-hospitals-war-battered-gaza-2026-12-02/\">The emergency</a> is worsened by destroyed drainage and restrictions on winter shelters and supplies.",
+            "val": "Les pluges i el vent han inundat o danyat unes 20.000 tendes de desplaçats i diverses dependències hospitalàries. <a href=\"https://www.reuters.com/business/environment/heavy-rain-floods-tents-hospitals-war-battered-gaza-2026-12-02/\">L’emergència</a> s’agreuja pel drenatge destruït i les restriccions a l’entrada de refugis i material d’hivern."
+          },
+          "source": "Reuters / Middle East Monitor / TRT World",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.reuters.com/business/environment/heavy-rain-floods-tents-hospitals-war-battered-gaza-2026-12-02/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.middleeastmonitor.com/20261202-gaza-storm-floods-20000-tents-sheltering-displaced-palestinians/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.trtworld.com/article/d44d86751682"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "ia",
+      "items": [
+        {
+          "title": {
+            "es": "Ocho gigantes tecnológicos piden acelerar ya el cifrado poscuántico",
+            "en": "Eight tech giants call for an immediate post-quantum encryption push",
+            "val": "Huit gegants tecnològics demanen accelerar ja el xifrat postquàntic"
+          },
+          "summary": {
+            "es": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI y Oracle respaldan la recomendación estadounidense de migrar cuanto antes a estándares resistentes. <a href=\"https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf\">La evaluación oficial</a> dice que no hay una amenaza inmediata y generalizada, pero que los datos cifrados ya se almacenan para intentar descifrarlos más tarde.",
+            "en": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle back US guidance to migrate to resistant standards as soon as possible. <a href=\"https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf\">The official assessment</a> says there is no immediate, widespread threat, but encrypted data is already being collected for later decryption attempts.",
+            "val": "Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI i Oracle avalen la recomanació nord-americana de migrar com més prompte millor a estàndards resistents. <a href=\"https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf\">L’avaluació oficial</a> diu que no hi ha una amenaça immediata i generalitzada, però que les dades xifrades ja s’emmagatzemen per a intentar desxifrar-les més tard."
+          },
+          "source": "AP / The Guardian / NSA",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://apnews.com/article/a3b2a091e71e6ab8c166fe07f1cbe0cf"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.theguardian.com/technology/2026/dec/03/microsoft-google-apple-anthropic-open-ai-joint-statement-urge-to-switch-to-advanced-encryption"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Google lanza MedGemma 2 para flujos clínicos y dispositivos sin conexión",
+            "en": "Google releases MedGemma 2 for clinical workflows and offline devices",
+            "val": "Google llança MedGemma 2 per a fluxos clínics i dispositius sense connexió"
+          },
+          "summary": {
+            "es": "La familia abierta añade uso nativo de herramientas médicas, respuestas ancladas en fuentes y versiones para servidores o equipos locales. <a href=\"https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/\">Google advierte</a> que las salidas y el código deben validarse y que los modelos no son un producto clínico terminado.",
+            "en": "The open family adds native medical tool use, source-grounded answers and versions for servers or local devices. <a href=\"https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/\">Google warns</a> that outputs and code require validation and that the models are not a finished clinical product.",
+            "val": "La família oberta afig ús natiu de ferramentes mèdiques, respostes ancorades en fonts i versions per a servidors o equips locals. <a href=\"https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/\">Google advertix</a> que les eixides i el codi s’han de validar i que els models no són un producte clínic acabat."
+          },
+          "source": "Google Research / Google Developers / The Decoder",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://developers.google.com/health-ai-developer-foundations/medgemma/model-card"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://the-decoder.com/google-releases-medgemma-2-as-an-open-healthcare-ai-that-runs-offline-on-phones-and-local-computers/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "hardware",
+      "items": [
+        {
+          "title": {
+            "es": "DirectX 12 añade operaciones matriciales portátiles para gráficos con IA",
+            "en": "DirectX 12 adds portable matrix operations for AI graphics",
+            "val": "DirectX 12 afig operacions matricials portàtils per a gràfics amb IA"
+          },
+          "summary": {
+            "es": "Shader Model 6.10 incorpora álgebra lineal cooperativa para que AMD, Intel y Nvidia ejecuten cargas de inferencia en shaders sin extensiones propietarias. <a href=\"https://hothardware.com/news/microsoft-agility-sdk-1-621-shader-model-6-10\">La actualización</a> busca acelerar reescalado, generación de fotogramas y otros efectos neurales.",
+            "en": "Shader Model 6.10 adds cooperative linear algebra so AMD, Intel and Nvidia can run inference workloads in shaders without proprietary extensions. <a href=\"https://hothardware.com/news/microsoft-agility-sdk-1-621-shader-model-6-10\">The update</a> targets faster upscaling, frame generation and other neural effects.",
+            "val": "Shader Model 6.10 incorpora àlgebra lineal cooperativa perquè AMD, Intel i Nvidia executen càrregues d’inferència en shaders sense extensions propietàries. <a href=\"https://hothardware.com/news/microsoft-agility-sdk-1-621-shader-model-6-10\">L’actualització</a> busca accelerar el reescalat, la generació de fotogrames i altres efectes neuronals."
+          },
+          "source": "Microsoft / HotHardware / DirectX Developer Blog",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://devblogs.microsoft.com/directx/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://hothardware.com/news/microsoft-agility-sdk-1-621-shader-model-6-10"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d12/directx-12-programming-guide"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Intel confirma que Nova Lake será Core Ultra Series 4",
+            "en": "Intel confirms Nova Lake as Core Ultra Series 4",
+            "val": "Intel confirma que Nova Lake serà Core Ultra Series 4"
+          },
+          "summary": {
+            "es": "Intel ha publicado un adelanto que vincula oficialmente Nova Lake con la marca Core Ultra Series 4 y promete su llegada pronto. <a href=\"https://www.pcgamer.com/hardware/processors/finally-some-cpu-action-intel-drops-core-ultra-series-4-teaser-for-nova-lake-cpus-more-to-come-at-ces-27/\">La compañía</a> no ha dado especificaciones ni fecha, pero prepara un evento el 5 de enero durante CES 2027.",
+            "en": "Intel has released a teaser officially linking Nova Lake to the Core Ultra Series 4 brand and promising it is coming soon. <a href=\"https://www.pcgamer.com/hardware/processors/finally-some-cpu-action-intel-drops-core-ultra-series-4-teaser-for-nova-lake-cpus-more-to-come-at-ces-27/\">The company</a> gave no specifications or date, but has an event planned for January 5 during CES 2027.",
+            "val": "Intel ha publicat un avanç que vincula oficialment Nova Lake amb la marca Core Ultra Series 4 i promet l’arribada prompte. <a href=\"https://www.pcgamer.com/hardware/processors/finally-some-cpu-action-intel-drops-core-ultra-series-4-teaser-for-nova-lake-cpus-more-to-come-at-ces-27/\">La companyia</a> no ha donat especificacions ni data, però prepara un esdeveniment el 5 de gener durant CES 2027."
+          },
+          "source": "PC Gamer / Club386 / TechPowerUp",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.pcgamer.com/hardware/processors/finally-some-cpu-action-intel-drops-core-ultra-series-4-teaser-for-nova-lake-cpus-more-to-come-at-ces-27/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.club386.com/intel-core-ultra-series-4-confirmed-coming-soon/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.techpowerup.com/355383/intel-posts-first-teaser-video-of-core-ultra-series-4-processors"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "security",
+      "items": [
+        {
+          "title": {
+            "es": "vBulletin2Shell permite ejecutar comandos sin iniciar sesión",
+            "en": "vBulletin2Shell runs commands without a login",
+            "val": "vBulletin2Shell permet executar ordres sense iniciar sessió"
+          },
+          "summary": {
+            "es": "CVE-2026-137330 explota deserialización insegura y ya tiene una prueba de concepto pública; afecta ramas anteriores a 6.2.2, 6.2.3 y 6.2.4 Patch Level 1. <a href=\"https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/\">Los administradores</a> deben parchear de inmediato; todavía no consta explotación activa.",
+            "en": "CVE-2026-137330 exploits unsafe deserialization and now has a public proof of concept; it affects branches before 6.2.2, 6.2.3 and 6.2.4 Patch Level 1. <a href=\"https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/\">Administrators</a> should patch immediately; active exploitation has not yet been reported.",
+            "val": "CVE-2026-137330 explota deserialització insegura i ja té una prova de concepte pública; afecta branques anteriors a 6.2.2, 6.2.3 i 6.2.4 Patch Level 1. <a href=\"https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/\">Els administradors</a> han d’apedaçar immediatament; encara no consta explotació activa."
+          },
+          "source": "BleepingComputer / The Hacker News / Cloudflare Radar",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.bleepingcomputer.com/news/security/critical-vbulletin-flaw-lets-attackers-run-commands-without-logging-in/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://thehackernews.com/2026/12/critical-vbulletin-flaw-gets-public.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://radar.cloudflare.com/zero-wire/cves/CVE-2026-137330"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "HPE corrige dos fallos críticos con puntuación 10",
+            "en": "HPE fixes two critical flaws rated 10.0",
+            "val": "HPE corregix dos fallades crítiques amb puntuació 10"
+          },
+          "summary": {
+            "es": "CVE-2026-137285 y CVE-2026-137286 usan credenciales codificadas y permiten tomar el control o leer y modificar datos en Networking Central On-Premises. <a href=\"https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html\">HPE recomienda</a> actualizar de inmediato a la versión 2.5.8.13; no consta explotación activa.",
+            "en": "CVE-2026-137285 and CVE-2026-137286 involve hard-coded credentials and allow control or access to sensitive data in Networking Central On-Premises. <a href=\"https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html\">HPE recommends</a> immediately updating to version 2.5.8.13; no active exploitation is known.",
+            "val": "CVE-2026-137285 i CVE-2026-137286 usen credencials codificades i permeten prendre el control o llegir i modificar dades en Networking Central On-Premises. <a href=\"https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html\">HPE recomana</a> actualitzar immediatament a la versió 2.5.8.13; no consta explotació activa."
+          },
+          "source": "The Hacker News / CSO Online / CyberStack",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.csoonline.com/article/4255949/hpe-patches-multiple-critical-severity-network-security-vulnerabilities.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://cyberstack.org/n/hpe-networking-cop-hpesbnw05189-hardcoded-credentials-cvss10-20261201"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "entretenimiento",
+      "items": [
+        {
+          "title": {
+            "es": "AFI elige sus diez películas y series de 2026",
+            "en": "AFI names its ten films and television programs of 2026",
+            "val": "AFI tria les deu pel·lícules i sèries de 2026"
+          },
+          "summary": {
+            "es": "Dune: Part Three, The Odyssey, Disclosure Day y The Further Mis-Adventures of Cliff Booth figuran entre las películas reconocidas; The Pitt, Hacks y The Diplomat aparecen en televisión. <a href=\"https://awardswatch.com/2026-afi-top-10-cliff-booth-elsinore-i-play-rocky-for-film-the-diplomat-east-of-eden-widows-bay-for-tv/\">La selección</a> se celebrará el 8 de enero y concede premios especiales a La Bola Negra y You Can See Everything.",
+            "en": "Dune: Part Three, The Odyssey, Disclosure Day and The Further Mis-Adventures of Cliff Booth are among the films honored; The Pitt, Hacks and The Diplomat appear on the TV list. <a href=\"https://awardswatch.com/2026-afi-top-10-cliff-booth-elsinore-i-play-rocky-for-film-the-diplomat-east-of-eden-widows-bay-for-tv/\">The selections</a> will be celebrated January 8, with special awards for La Bola Negra and You Can See Everything.",
+            "val": "Dune: Part Three, The Odyssey, Disclosure Day i The Further Mis-Adventures of Cliff Booth figuren entre les pel·lícules reconegudes; The Pitt, Hacks i The Diplomat apareixen en televisió. <a href=\"https://awardswatch.com/2026-afi-top-10-cliff-booth-elsinore-i-play-rocky-for-film-the-diplomat-east-of-eden-widows-bay-for-tv/\">La selecció</a> se celebrarà el 8 de gener i concedix premis especials a La Bola Negra i You Can See Everything."
+          },
+          "source": "AwardsWatch / Rotten Tomatoes / Screen Daily",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://awardswatch.com/2026-afi-top-10-cliff-booth-elsinore-i-play-rocky-for-film-the-diplomat-east-of-eden-widows-bay-for-tv/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://editorial.rottentomatoes.com/article/2026-afi-winners/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.screendaily.com/news/afi-films-of-2026-include-disclosure-day-dune-part-three-the-invite-elsinore/5223063.article"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Star Wars: Starfighter presenta su primer tráiler",
+            "en": "Star Wars: Starfighter unveils its first trailer",
+            "val": "Star Wars: Starfighter presenta el primer tràiler"
+          },
+          "summary": {
+            "es": "Lucasfilm ha mostrado el primer avance de la película de Shawn Levy protagonizada por Ryan Gosling como Kade Auberon. <a href=\"https://www.starwars.com/news/star-wars-starfighter-trailer\">El estreno</a> está fijado para el 28 de mayo de 2027, coincidiendo con el 50.º aniversario de Star Wars.",
+            "en": "Lucasfilm has released the first look at Shawn Levy’s film starring Ryan Gosling as Kade Auberon. <a href=\"https://www.starwars.com/news/star-wars-starfighter-trailer\">The release</a> is scheduled for May 28, 2027, during Star Wars’ 50th anniversary.",
+            "val": "Lucasfilm ha mostrat el primer avanç de la pel·lícula de Shawn Levy protagonitzada per Ryan Gosling com a Kade Auberon. <a href=\"https://www.starwars.com/news/star-wars-starfighter-trailer\">L’estrena</a> està fixada per al 28 de maig de 2027, coincidint amb el 50é aniversari de Star Wars."
+          },
+          "source": "StarWars.com / Disney / Variety",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.starwars.com/news/star-wars-starfighter-trailer"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://press.disney.co.uk/news/star-wars-starfighter-teaser-trailer-and-poster-available-now"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://au.variety.com/2026/film/news/star-wars-starfighter-trailer-ryan-gosling-2-43039/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "curiosidades",
+      "items": [
+        {
+          "title": {
+            "es": "Una cueva turística ocultaba 280 grabados paleolíticos a plena vista",
+            "en": "A tourist cave hid 280 Paleolithic engravings in plain sight",
+            "val": "Una cova turística ocultava 280 gravats paleolítics a plena vista"
+          },
+          "summary": {
+            "es": "La cueva de la Font Major, visitable desde 1957, contiene el tercer mayor conjunto de grabados glaciares del Mediterráneo ibérico: unas 280 figuras de hace 26.000 años. <a href=\"https://dailygalaxy.com/2026/12/ice-age-engravings-hidden-cave-plain-sight/\">La sorpresa</a> es que siglos de visitantes pasaron junto a ellos sin reconocerlos.",
+            "en": "Font Major cave, open to tourists since 1957, contains the third-largest collection of Ice Age engravings in Mediterranean Iberia: about 280 figures made 26,000 years ago. <a href=\"https://dailygalaxy.com/2026/12/ice-age-engravings-hidden-cave-plain-sight/\">The surprise</a> is that centuries of visitors walked past them without recognizing them.",
+            "val": "La cova de la Font Major, visitable des de 1957, conté el tercer conjunt més gran de gravats glacials del Mediterrani ibèric: unes 280 figures de fa 26.000 anys. <a href=\"https://dailygalaxy.com/2026/12/ice-age-engravings-hidden-cave-plain-sight/\">La sorpresa</a> és que segles de visitants van passar al costat sense reconéixer-los."
+          },
+          "source": "Daily Galaxy / IPHES / Smithsonian",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://dailygalaxy.com/2026/12/ice-age-engravings-hidden-cave-plain-sight/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.heritagedaily.com/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.smithsonianmag.com/category/archaeology/"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Una espada y una flecha incrustada revelan violencia en la Edad del Bronce",
+            "en": "A sword and an embedded arrow reveal Bronze Age violence",
+            "val": "Una espasa i una fletxa incrustada revelen violència en l’Edat del Bronze"
+          },
+          "summary": {
+            "es": "Excavaciones en Turingia han recuperado una espada de unos 3.600 años y el esqueleto de un hombre con una punta de flecha alojada entre las costillas. <a href=\"https://www.livescience.com/archaeology/3-600-year-old-skeleton-with-arrowhead-lodged-in-ribs-is-a-highly-remarkable-and-rare-bronze-age-burial-archaeologists-say\">El conjunto</a> ofrece una rara evidencia directa de violencia y estatus en la región.",
+            "en": "Excavations in Thuringia have recovered a roughly 3,600-year-old sword and the skeleton of a man with an arrowhead lodged between his ribs. <a href=\"https://www.livescience.com/archaeology/3-600-year-old-skeleton-with-arrowhead-lodged-in-ribs-is-a-highly-remarkable-and-rare-bronze-age-burial-archaeologists-say\">The finds</a> provide rare direct evidence of violence and status in the region.",
+            "val": "Excavacions a Turíngia han recuperat una espasa d’uns 3.600 anys i l’esquelet d’un home amb una punta de fletxa allotjada entre les costelles. <a href=\"https://www.livescience.com/archaeology/3-600-year-old-skeleton-with-arrowhead-lodged-in-ribs-is-a-highly-remarkable-and-rare-bronze-age-burial-archaeologists-say\">El conjunt</a> oferix una prova directa poc habitual de violència i estatus a la regió."
+          },
+          "source": "HeritageDaily / Live Science",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.heritagedaily.com/2026/12/rare-bronze-age-sword-among-spectacular-treasures-excavated-in-thuringia/160234"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.livescience.com/archaeology/3-600-year-old-skeleton-with-arrowhead-lodged-in-ribs-is-a-highly-remarkable-and-rare-bronze-age-burial-archaeologists-say"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.heritagedaily.com/page/764"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "ofertas",
+      "items": [
+        {
+          "market": "es",
+          "title": {
+            "es": "ASUS Vivobook 15 Core 7 por 549,99 €",
+            "en": "",
+            "val": ""
+          },
+          "summary": {
+            "es": "PcComponentes marca mínimo histórico o una rebaja de 38% para esta configuración con Intel Core 7 350, 8 GB de RAM y SSD de 512 GB. <a href=\"https://www.pccomponentes.com/portatil-asus-vivobook-15-f1504ma-bq635-156-intel-core-7-350-8gb-512gb-ssd-intel-graphics-sin-sistema-operativo\">Comprueba la ficha exacta</a> y el precio final.",
+            "en": "",
+            "val": ""
+          },
+          "price": "549,99 €",
+          "oldPrice": "899,99 €",
+          "discount": "-38%",
+          "source": "PcComponentes",
+          "urgent": true,
+          "url": "https://www.pccomponentes.com/portatil-asus-vivobook-15-f1504ma-bq635-156-intel-core-7-350-8gb-512gb-ssd-intel-graphics-sin-sistema-operativo"
+        },
+        {
+          "market": "val",
+          "title": {
+            "es": "",
+            "en": "",
+            "val": "ASUS Vivobook 15 Core 7 per 549,99 €"
+          },
+          "summary": {
+            "es": "",
+            "en": "",
+            "val": "PcComponentes marca mínim històric o una rebaixa del 38% per a esta configuració amb Intel Core 7 350, 8 GB de RAM y SSD de 512 GB. <a href=\"https://www.pccomponentes.com/portatil-asus-vivobook-15-f1504ma-bq635-156-intel-core-7-350-8gb-512gb-ssd-intel-graphics-sin-sistema-operativo\">Comprova la fitxa exacta</a> i el preu final."
+          },
+          "price": "549,99 €",
+          "oldPrice": "899,99 €",
+          "discount": "-38%",
+          "source": "PcComponentes",
+          "urgent": true,
+          "url": "https://www.pccomponentes.com/portatil-asus-vivobook-15-f1504ma-bq635-156-intel-core-7-350-8gb-512gb-ssd-intel-graphics-sin-sistema-operativo"
+        },
+        {
+          "market": "es",
+          "title": {
+            "es": "ASUS V16 con RTX 4050 por 849 €",
+            "en": "",
+            "val": ""
+          },
+          "summary": {
+            "es": "PcComponentes marca mínimo histórico o una rebaja de 29% para esta configuración con Core 5 210H, 16 GB de RAM, SSD de 512 GB y RTX 4050. <a href=\"https://www.pccomponentes.com/portatil-asus-v16-v3607vu-rp191-16-intel-core-5-210h-16gb-512gb-ssd-rtx-4050-sin-sistema-operativo\">Comprueba la ficha exacta</a> y el precio final.",
+            "en": "",
+            "val": ""
+          },
+          "price": "849 €",
+          "oldPrice": "1.199,99 €",
+          "discount": "-29%",
+          "source": "PcComponentes",
+          "urgent": true,
+          "url": "https://www.pccomponentes.com/portatil-asus-v16-v3607vu-rp191-16-intel-core-5-210h-16gb-512gb-ssd-rtx-4050-sin-sistema-operativo"
+        },
+        {
+          "market": "val",
+          "title": {
+            "es": "",
+            "en": "",
+            "val": "ASUS V16 amb RTX 4050 per 849 €"
+          },
+          "summary": {
+            "es": "",
+            "en": "",
+            "val": "PcComponentes marca mínim històric o una rebaixa del 29% per a esta configuració amb Core 5 210H, 16 GB de RAM, SSD de 512 GB y RTX 4050. <a href=\"https://www.pccomponentes.com/portatil-asus-v16-v3607vu-rp191-16-intel-core-5-210h-16gb-512gb-ssd-rtx-4050-sin-sistema-operativo\">Comprova la fitxa exacta</a> i el preu final."
+          },
+          "price": "849 €",
+          "oldPrice": "1.199,99 €",
+          "discount": "-29%",
+          "source": "PcComponentes",
+          "urgent": true,
+          "url": "https://www.pccomponentes.com/portatil-asus-v16-v3607vu-rp191-16-intel-core-5-210h-16gb-512gb-ssd-rtx-4050-sin-sistema-operativo"
+        },
+        {
+          "market": "en",
+          "title": {
+            "es": "",
+            "en": "Bose QuietComfort headphones for $169",
+            "val": ""
+          },
+          "summary": {
+            "es": "",
+            "en": "Best Buy cuts these noise-cancelling over-ear headphones from $359 to $169, a 53% saving. <a href=\"https://www.bestbuy.com/site/searchpage.jsp?st=Bose+QuietComfort+Twilight+Blue\">Check the live listing</a> before the timed Cyber Week deal ends.",
+            "val": ""
+          },
+          "price": "$169",
+          "oldPrice": "$359",
+          "discount": "-53%",
+          "source": "Best Buy",
+          "urgent": true,
+          "url": "https://www.bestbuy.com/site/searchpage.jsp?st=Bose+QuietComfort+Twilight+Blue"
+        },
+        {
+          "market": "en",
+          "title": {
+            "es": "",
+            "en": "Powerbeats Pro 2 earbuds for $169.99",
+            "val": ""
+          },
+          "summary": {
+            "es": "",
+            "en": "Best Buy discounts the ANC sports earbuds by $80 from their $249.99 comparable value. <a href=\"https://www.bestbuy.com/site/searchpage.jsp?st=Powerbeats+Pro+2\">Check the exact offer</a> while the limited Cyber Week price remains active.",
+            "val": ""
+          },
+          "price": "$169.99",
+          "oldPrice": "$249.99",
+          "discount": "-32%",
+          "source": "Best Buy",
+          "urgent": true,
+          "url": "https://www.bestbuy.com/site/searchpage.jsp?st=Powerbeats+Pro+2"
+        }
+      ]
+    },
+    {
+      "category": "anime",
+      "items": [
+        {
+          "title": {
+            "es": "THE ONE PIECE se estrena mundialmente el 4 de febrero",
+            "en": "THE ONE PIECE premieres worldwide on February 4",
+            "val": "THE ONE PIECE s’estrena mundialment el 4 de febrer"
+          },
+          "summary": {
+            "es": "Netflix lanzará de una vez los siete episodios de la primera temporada del remake de WIT Studio, centrada en East Blue. <a href=\"https://www.netflix.com/tudum/articles/the-one-piece-release-date?inapp=true%2F\">El nuevo tráiler</a> confirma también el reparto inglés y el regreso de las voces japonesas principales.",
+            "en": "Netflix will release all seven episodes of WIT Studio’s first remake season at once, covering East Blue. <a href=\"https://www.netflix.com/tudum/articles/the-one-piece-release-date?inapp=true%2F\">The new trailer</a> also confirms the English cast and the return of the main Japanese voices.",
+            "val": "Netflix llançarà de colp els set episodis de la primera temporada del remake de WIT Studio, centrada en East Blue. <a href=\"https://www.netflix.com/tudum/articles/the-one-piece-release-date?inapp=true%2F\">El nou tràiler</a> confirma també el repartiment anglés i el retorn de les veus japoneses principals."
+          },
+          "source": "Netflix / ONE PIECE.com / Animation World Network",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.netflix.com/tudum/articles/the-one-piece-release-date?inapp=true%2F"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://one-piece.com/news/83709/index.html"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.awn.com/news/wit-studios-one-piece-sets-sail-netflix-february-4"
+            }
+          ]
+        },
+        {
+          "title": {
+            "es": "Esper Mami regresa con Madhouse cuarenta años después",
+            "en": "Esper Mami returns with Madhouse forty years later",
+            "val": "Esper Mami torna amb Madhouse quaranta anys després"
+          },
+          "summary": {
+            "es": "NHK prepara para otoño de 2027 una nueva adaptación del manga de Fujiko F. Fujio, coincidiendo con su 50.º aniversario. <a href=\"https://www.tokyoweekender.com/entertainment/anime-and-manga/esper-mami-anime-2027-madhouse/\">Madhouse</a> producirá el regreso cuatro décadas después de la serie televisiva original.",
+            "en": "NHK is preparing a new adaptation of Fujiko F. Fujio’s manga for fall 2027, timed to its 50th anniversary. <a href=\"https://www.tokyoweekender.com/entertainment/anime-and-manga/esper-mami-anime-2027-madhouse/\">Madhouse</a> will produce the return four decades after the original television series.",
+            "val": "NHK prepara per a la tardor de 2027 una nova adaptació del manga de Fujiko F. Fujio, coincidint amb el 50é aniversari. <a href=\"https://www.tokyoweekender.com/entertainment/anime-and-manga/esper-mami-anime-2027-madhouse/\">Madhouse</a> produirà el retorn quatre dècades després de la sèrie televisiva original."
+          },
+          "source": "NHK / Tokyo Weekender / AnimeDex",
+          "links": [
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.tokyoweekender.com/entertainment/anime-and-manga/esper-mami-anime-2027-madhouse/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://www.nhk.jp/"
+            },
+            {
+              "title": {
+                "es": "Fuente y contexto",
+                "en": "Source and context",
+                "val": "Font i context"
+              },
+              "url": "https://animedex.net/news/anime"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
