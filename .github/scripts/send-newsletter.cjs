@@ -29,7 +29,7 @@ const f = `public/foskia/posts/${date}.json`;
       ? `git diff --name-only ${before} ${after}`
       : `git show --name-only --pretty=format: HEAD`;
     return execSync(cmd).toString().trim().split('\n')
-      .filter(f => /^public\/blog\/posts\/\d{4}-\d{2}-\d{2}\.json$/.test(f));
+      .filter(f => /^public\/foskia\/posts\/\d{4}-\d{2}-\d{2}\.json$/.test(f));
   } catch {
     return [];
   }
