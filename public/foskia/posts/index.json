@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "date": "2026-12-05",
+      "title": {
+        "es": "Bitcoin prueba los 50.000 dólares, Ethereum prioriza la seguridad poscuántica y Xbox abre ocho juegos",
+        "en": "Bitcoin tests $50,000, Ethereum prioritizes post-quantum security and Xbox opens eight games",
+        "val": "Bitcoin prova els 50.000 dòlars, Ethereum prioritza la seguretat postquàntica i Xbox obri huit jocs"
+      },
+      "file": "2026-12-05.json"
+    },
+    {
       "date": "2026-12-04",
       "title": {
         "es": "Bitcoin se hunde hacia 52.000 dólares, la IA acelera el cifrado poscuántico y Epic estrena regalo",
