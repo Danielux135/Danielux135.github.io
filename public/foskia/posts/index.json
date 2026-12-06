@@ -1,6 +1,15 @@
 {
   "editions": [
     {
+      "date": "2026-12-06",
+      "title": {
+        "es": "OpenAI y Anthropic hallan debilidades criptográficas, Bitcoin cae a 44.000 dólares y Fortnite se reinventa",
+        "en": "OpenAI and Anthropic find cryptographic weaknesses, Bitcoin falls to $44,000 and Fortnite reinvents itself",
+        "val": "OpenAI i Anthropic troben debilitats criptogràfiques, Bitcoin cau a 44.000 dòlars i Fortnite es reinventa"
+      },
+      "file": "2026-12-06.json"
+    },
+    {
       "date": "2026-12-05",
       "title": {
         "es": "Bitcoin prueba los 50.000 dólares, Ethereum prioriza la seguridad poscuántica y Xbox abre ocho juegos",
