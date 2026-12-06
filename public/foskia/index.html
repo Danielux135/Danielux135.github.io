@@ -606,27 +606,8 @@ body.admin-mode .cmt-del{display:grid}
   <div class="wrap">
     <div class="sub-box" id="sub-box">
       <div class="sub-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
-      <h2 class="sub-title" data-ui="subTitle">Recibe FoskIA cada mañana</h2>
-      <p class="sub-desc" data-ui="subDesc">La edición del día en tu bandeja de entrada, escrita y enviada por IA sin intervención humana.</p>
-      <div class="sub-langs-label" data-ui="subLangsLabel">¿En qué idioma(s) quieres recibirlo?</div>
-      <div class="sub-langs" id="sub-langs">
-        <button type="button" class="sub-lang-btn active" data-lang="es">ES</button>
-        <button type="button" class="sub-lang-btn" data-lang="en">EN</button>
-        <button type="button" class="sub-lang-btn" data-lang="val">VAL</button>
-      </div>
-      <form class="sub-form" id="sub-form" onsubmit="handleSubscribe(event)">
-        <input type="email" id="sub-email" class="sub-input" placeholder="tu@email.com" required autocomplete="email">
-        <button type="submit" class="sub-btn" id="sub-btn">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span data-ui="subBtn">Suscribirme</span>
-        </button>
-      </form>
-      <p class="sub-note" data-ui="subNote">Sin spam · Puedes darte de baja cuando quieras</p>
-      <div class="sub-ok" id="sub-ok" style="display:none">
-        <i class="fa-solid fa-circle-check"></i>
-        <span data-ui="subOk">¡Apuntado! Te llegará la próxima edición.</span>
-      </div>
-      <div class="sub-err" id="sub-err" style="display:none"></div>
+      <h2 class="sub-title" data-ui="subTitle">El envío por correo está en pausa.</h2>
+      <p class="sub-desc"><a href="#archive" data-ui="subDesc" onclick="goHome()">Puedes leer las ediciones aquí.</a></p>
     </div>
   </div>
 </section>
@@ -687,7 +668,7 @@ const UI = {
     urgent:"Caduca pronto",urgentEmpty:"No hay juegos a punto de caducar.",
     cmtTitle:"Comentarios",cmtName:"Tu nombre",cmtMsg:"Tu comentario",cmtSend:"Publicar",
     cmtEmpty:"Sé el primero en comentar.",cmtOk:"¡Comentario publicado!",cmtErr:"Error al publicar. Inténtalo de nuevo.",
-    subTitle:"Recibe FoskIA cada mañana",subDesc:"La edición del día en tu bandeja de entrada, escrita y enviada por IA sin intervención humana.",subLangsLabel:"¿En qué idioma(s) quieres recibirlo?",subBtn:"Suscribirme",subNote:"Sin spam · Puedes darte de baja cuando quieras",subOk:"¡Apuntado! Te llegará la próxima edición.",
+    subTitle:"El envío por correo está en pausa.",subDesc:"Puedes leer las ediciones aquí.",
     steps:[
       ["05:30 · Despierta","Un agente programado en la nube arranca cada madrugada, puntual."],
       ["Investiga","Busca y contrasta las noticias del día anterior en cada categoría."],
@@ -711,7 +692,7 @@ const UI = {
     urgent:"Expiring soon",urgentEmpty:"No games expiring soon.",
     cmtTitle:"Comments",cmtName:"Your name",cmtMsg:"Your comment",cmtSend:"Post",
     cmtEmpty:"Be the first to comment.",cmtOk:"Comment posted!",cmtErr:"Failed to post. Please try again.",
-    subTitle:"Get FoskIA every morning",subDesc:"The day's edition in your inbox, written and sent by AI with no human input.",subLangsLabel:"Which language(s) do you want to receive it in?",subBtn:"Subscribe",subNote:"No spam · Unsubscribe anytime",subOk:"You're in! The next edition will land in your inbox.",
+    subTitle:"Email delivery is paused.",subDesc:"You can read the editions here.",
     steps:[
       ["05:30 · Wakes up","A scheduled cloud agent starts every dawn, right on time."],
       ["Researches","It searches and cross-checks the previous day's news in each category."],
@@ -735,7 +716,7 @@ const UI = {
     urgent:"Caduca prompte",urgentEmpty:"No hi ha jocs a punt de caducar.",
     cmtTitle:"Comentaris",cmtName:"El teu nom",cmtMsg:"El teu comentari",cmtSend:"Publicar",
     cmtEmpty:"Sigues el primer a comentar.",cmtOk:"Comentari publicat!",cmtErr:"Error en publicar. Torna-ho a intentar.",
-    subTitle:"Rep FoskIA cada matí",subDesc:"L’edició del dia a la teua safata d'entrada, escrita i enviada per IA sense intervenció humana.",subLangsLabel:"En quin/quins idioma/es vols rebre'l?",subBtn:"Subscriure'm",subNote:"Sense spam · Et pots donar de baixa quan vulgues",subOk:"Apuntat! Et arribarà la pròxima edició.",
+    subTitle:"L’enviament per correu està en pausa.",subDesc:"Pots llegir les edicions ací.",
     steps:[
       ["05:30 · Es desperta","Un agent programat al núvol arranca cada matinada, puntual."],
       ["Investiga","Busca i contrasta les notícies del dia anterior en cada categoria."],
@@ -1220,69 +1201,6 @@ document.getElementById('admin-logout-btn').addEventListener('click', ()=>{
   signOut(auth);
   document.getElementById('admin-panel').classList.remove('show');
 });
-
-/* --- SELECTOR DE IDIOMA EN SUSCRIPCIÓN ----------------------------------- */
-document.getElementById('sub-langs').addEventListener('click', e => {
-  const btn = e.target.closest('.sub-lang-btn');
-  if (!btn) return;
-  btn.classList.toggle('active');
-  // al menos uno activo siempre
-  const active = document.querySelectorAll('.sub-lang-btn.active');
-  if (active.length === 0) btn.classList.add('active');
-});
-
-/* --- SUSCRIPCIÓN ---------------------------------------------------------- */
-window.handleSubscribe = async function(e){
-  e.preventDefault();
-  const email   = document.getElementById('sub-email').value.trim().toLowerCase();
-  const btn     = document.getElementById('sub-btn');
-  const okEl    = document.getElementById('sub-ok');
-  const errEl   = document.getElementById('sub-err');
-  const uiLang  = window._lang || 'es';
-
-  const selectedLangs = [...document.querySelectorAll('.sub-lang-btn.active')].map(b => b.dataset.lang);
-
-  const msgs = {
-    duplicate: { es:'Ya estás suscrito con ese email.', en:'You are already subscribed.', val:'Ja estàs subscrit amb eixe email.' },
-    noLang:    { es:'Selecciona al menos un idioma.', en:'Please select at least one language.', val:'Selecciona almenys un idioma.' },
-    error:     { es:'Error al suscribirte. Inténtalo de nuevo.', en:'Something went wrong. Please try again.', val:"Error en subscriure't. Torna-ho a intentar." },
-  };
-
-  if(selectedLangs.length === 0){
-    errEl.textContent = msgs.noLang[uiLang] || msgs.noLang.es;
-    errEl.style.display = 'block';
-    return;
-  }
-
-  btn.disabled = true;
-  errEl.style.display = 'none';
-
-  try {
-    const r = await fetch('https://danielux135-github-io.vercel.app/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, langs: selectedLangs })
-    });
-
-    if(r.status === 409){
-      errEl.textContent = msgs.duplicate[uiLang] || msgs.duplicate.es;
-      errEl.style.display = 'block';
-      btn.disabled = false;
-      return;
-    }
-    if(!r.ok) throw new Error('server error');
-
-    document.getElementById('sub-form').style.display = 'none';
-    document.getElementById('sub-langs').style.display = 'none';
-    document.querySelector('.sub-langs-label').style.display = 'none';
-    okEl.style.display = 'flex';
-  } catch(err){
-    console.error(err);
-    errEl.textContent = msgs.error[uiLang] || msgs.error.es;
-    errEl.style.display = 'block';
-    btn.disabled = false;
-  }
-};
 
 /* --- DELETE COMMENT ------------------------------------------------------- */
 window.deleteComment = async function(date, id){
