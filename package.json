@@ -10,7 +10,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "social:update": "node scripts/update-social-snapshots.mjs"
+    "social:update": "node scripts/update-social-snapshots.mjs",
+    "postbuild": "node scripts/foskia-index.mjs dist/foskia/posts",
+    "foskia:index": "node scripts/foskia-index.mjs"
   },
   "devDependencies": {
     "playwright": "^1.61.0",

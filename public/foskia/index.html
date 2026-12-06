@@ -607,7 +607,7 @@ body.admin-mode .cmt-del{display:grid}
     <div class="sub-box" id="sub-box">
       <div class="sub-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
       <h2 class="sub-title" data-ui="subTitle">El envío por correo está en pausa.</h2>
-      <p class="sub-desc"><a href="#archive" data-ui="subDesc" onclick="goHome()">Puedes leer las ediciones aquí.</a></p>
+      <p class="sub-desc"><a href="#archive" data-ui="subDesc" onclick="if(currentEd) goHome()">Puedes leer las ediciones aquí.</a></p>
     </div>
   </div>
 </section>
@@ -656,7 +656,7 @@ const UI = {
     live:"EN VIVO",kicker:"Boletín diario · autónomo",h1a:"El mundo del día, en un",h1em:"latido",h1b:".",
     lead:"Cada madrugada, una inteligencia artificial recopila, filtra y resume lo esencial de las últimas 24 horas. Gaming, código, ciencia, economía y un radar de lo que de verdad importa. Sin redacción, sin intermediarios.",
     stEditions:"Ediciones",stMorning:"Cada mañana",stSections:"Secciones",stAuto:"Automático",
-    all:"Todo",recent:"Ediciones recientes",read:"Leer",edS:"edición",edP:"ediciones",newsS:"noticia",newsP:"noticias",
+    feedMore:"Cargar más",all:"Todo",recent:"Ediciones recientes",read:"Leer",edS:"edición",edP:"ediciones",newsS:"noticia",newsP:"noticias",
     allEditions:"Todas las ediciones",empty:"Nada por aquí todavía.",loadErr:"No se pudieron cargar las ediciones.",
     openErr:"No se pudo abrir esta edición.",loading:"Cargando ediciones…",opening:"Abriendo edición…",back:"Volver",source:"Fuente",
     freeUntil:"Gratis hasta",shortTerm:"Corto plazo",longTerm:"Largo plazo",getFree:"Conseguir gratis",urgentBadge:"¡Se acaba pronto!",getOffer:"Ver oferta",dealUntil:"Oferta hasta",dealBadge:"¡Chollazo!",originalPrice:"Precio original",salePrice:"Precio oferta",
@@ -680,7 +680,7 @@ const UI = {
     live:"LIVE",kicker:"Daily briefing · autonomous",h1a:"The day's world, in a single",h1em:"pulse",h1b:".",
     lead:"Every dawn, an artificial intelligence gathers, filters and summarizes what matters from the last 24 hours. Gaming, code, science, economy and a radar for what truly counts. No newsroom, no middlemen.",
     stEditions:"Editions",stMorning:"Every morning",stSections:"Sections",stAuto:"Automated",
-    all:"All",recent:"Recent editions",read:"Read",edS:"edition",edP:"editions",newsS:"story",newsP:"stories",
+    feedMore:"Load more",all:"All",recent:"Recent editions",read:"Read",edS:"edition",edP:"editions",newsS:"story",newsP:"stories",
     allEditions:"All editions",empty:"Nothing here yet.",loadErr:"Couldn't load the editions.",
     openErr:"Couldn't open this edition.",loading:"Loading editions…",opening:"Opening edition…",back:"Back",source:"Source",
     freeUntil:"Free until",shortTerm:"Short term",longTerm:"Long term",getFree:"Get it free",urgentBadge:"Ending soon!",getOffer:"See deal",dealUntil:"Deal until",dealBadge:"Hot deal!",originalPrice:"Original price",salePrice:"Sale price",
@@ -704,7 +704,7 @@ const UI = {
     live:"EN DIRECTE",kicker:"Butlletí diari · autònom",h1a:"El món del dia, en un",h1em:"batec",h1b:".",
     lead:"Cada matinada, una intel·ligència artificial recopila, filtra i resumix l'essencial de les últimes 24 hores. Gaming, codi, ciència, economia i un radar del que de veritat importa. Sense redacció, sense intermediaris.",
     stEditions:"Edicions",stMorning:"Cada matí",stSections:"Seccions",stAuto:"Automàtic",
-    all:"Tot",recent:"Edicions recents",read:"Llegir",edS:"edició",edP:"edicions",newsS:"notícia",newsP:"notícies",
+    feedMore:"Carregar-ne més",all:"Tot",recent:"Edicions recents",read:"Llegir",edS:"edició",edP:"edicions",newsS:"notícia",newsP:"notícies",
     allEditions:"Totes les edicions",empty:"Encara no hi ha res.",loadErr:"No s'han pogut carregar les edicions.",
     openErr:"No s'ha pogut obrir esta edició.",loading:"Carregant edicions…",opening:"Obrint edició",back:"Tornar",source:"Font",
     freeUntil:"Gratis fins a",shortTerm:"Curt termini",longTerm:"Llarg termini",getFree:"Aconseguir gratis",urgentBadge:"S'acaba prompte!",getOffer:"Veure oferta",dealUntil:"Oferta fins a",dealBadge:"Ganga!",originalPrice:"Preu original",salePrice:"Preu oferta",
@@ -838,7 +838,7 @@ async function init(){
     EDITIONS=(data.editions||[]).sort((a,b)=>b.date.localeCompare(a.date));
     document.getElementById("stat-eds").textContent=EDITIONS.length;
     renderChips(); renderList();
-    if(location.hash.length>1) openEdition(location.hash.slice(1));
+    if(/^#\d{4}-\d{2}-\d{2}$/.test(location.hash)) openEdition(location.hash.slice(1));
   }catch(e){
     document.getElementById("ed-list").innerHTML=`<div class="state"><i class="fa-solid fa-cloud-bolt"></i>${u("loadErr")}</div>`;
   }
@@ -860,7 +860,7 @@ function renderChips(){
   });
 }
 
-function renderList(){ if(filter==="todo") renderArchive(); else if(filter==="urgente") renderUrgent(); else renderFeed(); }
+function renderList(){ feedVersion++; if(filter==="todo") renderArchive(); else if(filter==="urgente") renderUrgent(); else renderFeed(); }
 
 /* --- URGENTES ------------------------------------------------------------- */
 async function renderUrgent(){
@@ -903,27 +903,49 @@ function renderArchive(){
 }
 
 /* --- FEED POR CATEGOR�A --------------------------------------------------- */
+let feedVersion=0;
 async function renderFeed(){
-  const cat=filter;
-  const box=document.getElementById("ed-list");
-  box.innerHTML=`<div class="state"><div class="spinner"></div>${u("loading")}</div>`;
+  const cat=filter, market=lang, version=++feedVersion;
+  const isCurrent=()=>filter===cat && lang===market && version===feedVersion;
+  const box=document.getElementById("ed-list"), count=document.getElementById("count");
   const eds=EDITIONS.filter(e=>editionTags(e).includes(cat));
-  const posts=await Promise.all(eds.map(e=>getPost(e.date)));
-  if(filter!==cat) return;
-  let items="",n=0;
-  posts.forEach((p,i)=>{
-    if(!p) return;
-    const sec=(p.sections||[]).find(s=>s.category===cat);
-    if(!sec||!sec.items) return;
-    sec.items.forEach(it=>{ items+=renderItem(it,eds[i].date); n++; });
-  });
-  document.getElementById("count").textContent=`${n} ${n===1?u("newsS"):u("newsP")}`;
-  if(!n){box.innerHTML=`<div class="state"><i class="fa-regular fa-folder-open"></i>${u("empty")}</div>`;return;}
-  box.innerHTML=`<div class="section cat-${cat}">
-    <div class="sec-label"><span class="sec-tag"><i class="fa-solid ${CATS[cat].icon}"></i> ${catLabel(cat)}</span><span class="sec-rule"></span></div>
-    ${cat==="cripto"?`<div class="disclaimer"><i class="fa-solid fa-triangle-exclamation"></i>${u("cryptoDisclaimer")}</div>`:""}
-    ${items}
-  </div>`;
+  box.innerHTML=`<div class="state"><div class="spinner"></div>${u("loading")}</div>`;
+  count.textContent="";
+  let offset=0, n=0, content, more;
+  async function loadMore(){
+    if(more) more.disabled=true;
+    const batch=eds.slice(offset,offset+7);
+    const posts=await Promise.all(batch.map(e=>getPost(e.date)));
+    if(!isCurrent()) return;
+    offset+=batch.length;
+    let items="";
+    posts.forEach((post,i)=>{
+      const sec=(post?.sections||[]).find(s=>s.category===cat);
+      for(const item of sec?.items||[]){
+        if(item.market && item.market!==market && item.market!=="all") continue;
+        items+=renderItem(item,batch[i].date);
+        n++;
+      }
+    });
+    if(!content){
+      box.innerHTML=`<div class="section cat-${cat}">
+        <div class="sec-label"><span class="sec-tag"><i class="fa-solid ${CATS[cat].icon}"></i> ${catLabel(cat)}</span><span class="sec-rule"></span></div>
+        ${cat==="cripto"?`<div class="disclaimer"><i class="fa-solid fa-triangle-exclamation"></i>${u("cryptoDisclaimer")}</div>`:""}
+        <div class="feed-items"></div>
+        <button type="button" class="chip feed-more" style="margin-top:16px">${u("feedMore")}</button>
+      </div>`;
+      content=box.querySelector(".feed-items");
+      more=box.querySelector(".feed-more");
+      more.addEventListener("click",loadMore);
+    }
+    content.insertAdjacentHTML("beforeend",items);
+    count.textContent=`${n} ${n===1?u("newsS"):u("newsP")}`;
+    if(offset>=eds.length){
+      if(n) more.remove();
+      else box.innerHTML=`<div class="state"><i class="fa-regular fa-folder-open"></i>${u("empty")}</div>`;
+    } else more.disabled=false;
+  }
+  await loadMore();
 }
 
 /* --- ABRIR EDICI�N -------------------------------------------------------- */
