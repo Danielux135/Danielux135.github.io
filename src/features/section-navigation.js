@@ -1,7 +1,6 @@
 import { navbar } from './site-ui.js';
 
 // navegación entre secciones: scroll suave, activación del enlace activo y botones prev/next
-const sections = document.querySelectorAll('section[id], footer[id]');
 const navAnchors = document.querySelectorAll('.nav-links a');
 const hashAnchors = document.querySelectorAll('a[href^="#"]');
 // marca como activo el enlace de navegación que apunta al id dado
@@ -61,15 +60,34 @@ hashAnchors.forEach((anchor) => {
         history.replaceState(null, '', targetId);
     });
 });
-// observa las secciones y actualiza el enlace activo del navbar al entrar en pantalla
-const sectionObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const id = entry.target.getAttribute('id');
-        setActiveNav(id === 'footer' ? 'contacto' : id);
+// marca en el navbar la sección que pasa por la línea del 35 % de la pantalla.
+// No vale un IntersectionObserver con umbral: una sección más alta que la
+// pantalla nunca llega a verse en esa proporción, y Música no se marcaba.
+const navSections = Array.from(navAnchors)
+    .map((anchor) => document.querySelector(anchor.getAttribute('href')))
+    .filter(Boolean);
+function updateActiveNav() {
+    const pivot = window.scrollY + (window.innerHeight * 0.35);
+    let current = null;
+    navSections.forEach((section) => {
+        if (pivot >= section.offsetTop) current = section;
     });
-}, { threshold: 0.45 });
-sections.forEach((section) => sectionObserver.observe(section));
+    // al final de la página manda la última sección aunque no llegue a la línea
+    const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    if (atBottom && navSections.length) current = navSections[navSections.length - 1];
+    setActiveNav(current ? current.id : null);
+}
+let navFrame = 0;
+function scheduleActiveNav() {
+    if (navFrame) return;
+    navFrame = requestAnimationFrame(() => {
+        navFrame = 0;
+        updateActiveNav();
+    });
+}
+window.addEventListener('scroll', scheduleActiveNav, { passive: true });
+window.addEventListener('resize', scheduleActiveNav, { passive: true });
+updateActiveNav();
 // botones prev/next para navegar entre secciones
 const orderedSections = Array.from(document.querySelectorAll('section[id]'));
 const sectionPrev = document.getElementById('sectionPrev');
