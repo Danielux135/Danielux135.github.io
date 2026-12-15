@@ -157,7 +157,10 @@ function _buildColors() {
 function _bindPower() {
     _el.querySelector('#osmShutdown')?.addEventListener('click', () => {
         hide();
-        import('./index.js').then(m => m.unmount());
+        // Apagar es volver al tema principal y guardarlo: si solo se desmonta
+        // el escritorio, el tema 'os' sigue guardado y vuelve al recargar.
+        // index.js escucha el cambio de tema y desmonta el OS.
+        applyStyleTheme(null);
     });
     _el.querySelector('#osmRestart')?.addEventListener('click', () => {
         hide();

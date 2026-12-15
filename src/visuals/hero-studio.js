@@ -345,6 +345,13 @@ function initStudio() {
             });
             themeGrid.appendChild(btn);
         });
+        // El tema también cambia desde fuera de este panel (el menú inicio del
+        // OS, su botón de apagar): el botón activo tiene que seguirlo.
+        document.addEventListener('stylethemechange', e => {
+            const id = e.detail.theme || '';
+            themeGrid.querySelectorAll('.studio-bg-btn').forEach(b =>
+                b.classList.toggle('active', b.dataset.styleId === id));
+        });
     }
 
     // presets de clima en el panel de clima
