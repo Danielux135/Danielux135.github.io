@@ -141,7 +141,6 @@ html.theme-developer h3::before {
 
 /* ── cards ────────────────────────────────────────────────────── */
 html.theme-developer .project-card,
-html.theme-developer .demo-card,
 html.theme-developer .about-card {
     background: var(--dev-surface);
     border: 1px solid var(--dev-border);
@@ -151,14 +150,12 @@ html.theme-developer .about-card {
     transition: box-shadow 0.14s, border-left-color 0.14s;
 }
 
-html.theme-developer .project-card:hover,
-html.theme-developer .demo-card:hover {
+html.theme-developer .project-card:hover {
     border-left-color: var(--dev-type);
     box-shadow: 0 6px 24px rgba(0,0,0,0.4);
 }
 
 html.theme-developer .project-tag,
-html.theme-developer .demo-tag,
 html.theme-developer [class*="tag"] {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.6875rem;
@@ -465,3 +462,33 @@ html.dev-inspect-active #dev-inspect-fab:hover {
 .sy-value    { color: var(--dev-string); }
 .sy-selector { color: var(--dev-type); }
 .sy-at       { color: var(--dev-keyword); }
+
+/* ── demo hub: como un panel del editor ───────────────────────── */
+html.theme-developer .dh { --dh-accent: var(--dev-keyword); }
+html.theme-developer .dh-browser {
+    background: var(--dev-surface);
+    border: 1px solid var(--dev-border);
+    border-left: 3px solid var(--dev-keyword);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+}
+html.theme-developer .dh-bar { background: var(--dev-bg); }
+html.theme-developer .dh-url {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    color: var(--dev-string);
+}
+html.theme-developer .dh-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--dev-comment);
+}
+html.theme-developer .dh-group-title::before { content: '// '; }
+html.theme-developer .dh-item-text span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+}
+html.theme-developer .dh-item[aria-pressed="true"]::before {
+    border-radius: 0;
+    background: var(--dev-type);
+}

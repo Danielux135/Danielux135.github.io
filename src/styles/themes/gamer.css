@@ -1123,3 +1123,47 @@ html.theme-light.theme-gamer .ai-chat-input {
     background: rgb(var(--accent-1-rgb) / 0.03);
 }
 html.theme-light.theme-gamer .ai-chat-input::placeholder { color: rgba(10, 10, 32, 0.4); }
+
+/* ── demo hub: marco con esquina cortada y borde neon ─────────── */
+html.theme-gamer .dh { --dh-accent: var(--accent-1); }
+html.theme-gamer .dh-browser {
+    border: 1px solid rgb(var(--accent-1-rgb) / calc(0.25 + var(--beat-alpha, 0) * 0.4));
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    box-shadow: inset 0 0 40px rgb(var(--accent-1-rgb) / 0.06);
+}
+html.theme-gamer .dh-bar { background: linear-gradient(90deg, rgb(var(--accent-1-rgb) / 0.1), transparent 70%); }
+html.theme-gamer .dh-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 0;
+    background: rgb(var(--accent-1-rgb) / 0.55);
+    transform: rotate(45deg);
+}
+html.theme-gamer .dh-group-title {
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-1);
+}
+html.theme-gamer .dh-item-text strong {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+html.theme-gamer .dh-item { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+html.theme-gamer .dh-item[aria-pressed="true"] { background: rgb(var(--accent-1-rgb) / 0.08); }
+html.theme-gamer .dh-item[aria-pressed="true"]::before {
+    border-radius: 0;
+    box-shadow: 0 0 10px var(--accent-1);
+}
+html.theme-gamer .dh-device {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+html.theme-gamer .dh-device[aria-pressed="true"] {
+    background: rgb(var(--accent-1-rgb) / 0.14);
+    color: var(--accent-1);
+    box-shadow: inset 0 0 0 1px rgb(var(--accent-1-rgb) / 0.4);
+}
+html.theme-gamer .dh-name { font-size: 1.05rem; }

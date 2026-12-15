@@ -269,7 +269,6 @@ html.theme-abyss .section-tag {
 
 /* ── cards: cristal líquido + ficha de escaneo ───────────────── */
 html.theme-abyss .project-card,
-html.theme-abyss .demo-card,
 html.theme-abyss .about-card,
 html.theme-abyss .eduardo-card,
 html.theme-abyss .legacy-card,
@@ -289,7 +288,6 @@ html.theme-abyss .platform-card {
     overflow: visible;
 }
 html.theme-abyss .project-card:hover,
-html.theme-abyss .demo-card:hover,
 html.theme-abyss .about-card:hover,
 html.theme-abyss .eduardo-card:hover,
 html.theme-abyss .legacy-card:hover,
@@ -412,6 +410,25 @@ html.theme-abyss ::selection {
 @media (prefers-reduced-motion: reduce) {
     html.theme-abyss body::after { animation: none; }
     html.theme-abyss #typewriter::after { animation: none; }
-    html.theme-abyss .project-card:hover::before,
-    html.theme-abyss .demo-card:hover::before { animation: none; }
+    html.theme-abyss .project-card:hover::before { animation: none; }
+}
+
+/* ── demo hub: cristal líquido, como las cards ───────────────── */
+html.theme-abyss .dh { --dh-accent: rgb(var(--accent-1-rgb)); }
+html.theme-abyss .dh-browser {
+    background: var(--abyss-card);
+    backdrop-filter: blur(16px) saturate(120%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.04),
+        0 28px 70px -30px rgb(var(--accent-1-rgb) / 0.45);
+}
+html.theme-abyss .dh-bar { background: rgb(0 245 212 / 0.03); }
+html.theme-abyss .dh-url {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.74rem;
+}
+html.theme-abyss .dh-name { font-weight: 600; }
+html.theme-abyss .dh-item[aria-pressed="true"]::before {
+    background: var(--abyss-acid);
+    box-shadow: 0 0 10px rgb(184 255 92 / 0.6);
 }

@@ -598,3 +598,36 @@ html.theme-light.theme-retro .ai-chat-input {
     background: rgb(var(--accent-1-rgb) / 0.04);
 }
 html.theme-light.theme-retro .ai-chat-input::placeholder { color: rgba(58, 40, 0, 0.45); }
+
+/* ── demo hub: marco de terminal con sombra pixel ─────────────── */
+/* paleta de fósforo: el color de cada demo no tiñe el marco */
+html.theme-retro .dh { --dh-accent: rgb(var(--accent-1-rgb)); }
+html.theme-retro .dh-browser {
+    border: 2px solid rgb(var(--accent-1-rgb) / calc(0.35 + var(--beat-alpha, 0) * 0.4));
+    box-shadow: 6px 6px 0 rgb(var(--accent-1-rgb) / 0.18);
+}
+html.theme-retro .dh-bar { border-bottom: 2px solid rgb(var(--accent-1-rgb) / 0.35); }
+html.theme-retro .dh-dots span {
+    border-radius: 0;
+    background: rgb(var(--accent-1-rgb) / 0.4);
+}
+html.theme-retro .dh-group-title,
+html.theme-retro .dh-name { text-shadow: none; }
+html.theme-retro .dh-group-title { font-size: 0.55rem; line-height: 1.8; }
+html.theme-retro .dh-item-text strong { font-size: 0.6rem; line-height: 1.9; }
+html.theme-retro .dh-name { font-size: 0.95rem; line-height: 1.6; }
+html.theme-retro .dh-url,
+html.theme-retro .dh-device,
+html.theme-retro .dh-item-text span,
+html.theme-retro .dh-type,
+html.theme-retro .dh-bestfor,
+html.theme-retro .dh-loader { font-family: 'VT323', monospace; font-size: 1.15rem; }
+html.theme-retro .dh-summary { font-size: 1.3rem; line-height: 1.35; }
+html.theme-retro .dh-item[aria-pressed="true"] { background: rgb(var(--accent-1-rgb) / 0.12); }
+html.theme-retro .dh-item[aria-pressed="true"]::before { border-radius: 0; }
+html.theme-retro .dh-device[aria-pressed="true"] {
+    background: rgb(var(--accent-1-rgb));
+    color: var(--bg);
+    box-shadow: none;
+}
+html.theme-retro .dh.is-loading .dh-loader img { animation-timing-function: steps(2); }

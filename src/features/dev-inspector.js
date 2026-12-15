@@ -497,39 +497,24 @@ function tick() {
 }`,
     },
     {
-        test: el => el.closest('.demo-card, .demo-hub'),
-        title: 'Tarjeta de demo web',
-        file: 'src/features/demo-hub.js',
+        test: el => el.closest('.demo-hub'),
+        title: 'Demo Hub',
+        file: 'src/features/demo-hub/controller.js',
         lang: 'js',
-        desc: 'El hub de demos carga las tarjetas dinámicamente desde un array de datos. Cada demo tiene una miniatura generada a partir de un screenshot estático en public/demos/. Al hacer clic, abre la demo en un iframe o nueva pestaña.',
-        code: `// cada demo se define como un objeto
-const demos = [
-  {
-    id: 'restaurante',
-    title: 'Web de restaurante',
-    tags: ['HTML', 'CSS', 'JS'],
-    thumb: '/demos/restaurante/thumb.jpg',
-    url: '/demos/restaurante/',
-  },
-  // ...
-];
+        desc: 'La lista sale de src/data/demo-hub/projects.js. La preview es la demo real en un iframe: se pinta al ancho del dispositivo (390 o 1280 px) y se escala con transform para caber en el marco. Solo se descarga cuando la sección está cerca de verse.',
+        code: `// escala el iframe: ancho real del dispositivo, reducido para caber
+function layout() {
+  const width = DEVICE_WIDTH[state.device];   // 390 o 1280
+  const scale = Math.min(1, stage.clientWidth / width);
+  viewport.style.width = \`\${width}px\`;
+  viewport.style.height = \`\${stage.clientHeight / scale}px\`;
+  viewport.style.transform = \`scale(\${scale})\`;
+}
 
-// genera las tarjetas en el DOM
-demos.forEach(demo => {
-  const card = document.createElement('article');
-  card.className = 'demo-card';
-  card.innerHTML = \`
-    <img src="\${demo.thumb}" alt="\${demo.title}">
-    <div class="demo-card-body">
-      <h3>\${demo.title}</h3>
-      <div class="demo-tags">
-        \${demo.tags.map(t =>
-          \`<span class="tag">\${t}</span>\`
-        ).join('')}
-      </div>
-    </div>\`;
-  grid.appendChild(card);
-});`,
+// la demo solo se carga cuando la sección está cerca
+new IntersectionObserver(([entry]) => {
+  if (entry.isIntersecting) frame.src = activeDemo().url;
+}, { rootMargin: '400px 0px' }).observe(root);`,
     },
     // ── arcade ────────────────────────────────────────────────────────────────
     {

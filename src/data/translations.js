@@ -199,7 +199,7 @@ export const translations = {
         },
         webs: {
             title: 'Demo Hub',
-            desc: 'Encuentra qué tipo de web necesitas: demos reales, responsive lab, transformación por sector, auditoría inteligente y propuesta lista para contactar.',
+            desc: 'Webs para negocios reales y demos de concepto. Elige una y pruébala aquí mismo, sin salir de la página.',
             view: 'Ver demo',
             restaurant: { tag: 'Restaurante · Reservas', desc: 'Web para restaurante con carta interactiva por categorías, galería y formulario de reserva.' },
             shop: { tag: 'E-commerce · Tienda', desc: 'Tienda online de mobiliario con catálogo dinámico, carrito funcional y lista de deseos.' },
@@ -504,7 +504,7 @@ export const translations = {
         },
         webs: {
             title: 'Demo Hub',
-            desc: 'Find the kind of website you need: real demos, responsive lab, sector transformation, smart audit and a proposal ready to send.',
+            desc: 'Websites for real businesses and concept demos. Pick one and try it right here, without leaving the page.',
             view: 'View demo',
             restaurant: { tag: 'Restaurant · Bookings', desc: 'Restaurant website with an interactive menu by category, gallery and a booking form.' },
             shop: { tag: 'E-commerce · Shop', desc: 'Online furniture store with a dynamic catalog, working cart and wishlist.' },
@@ -809,7 +809,7 @@ export const translations = {
         },
         webs: {
             title: 'Demo Hub',
-            desc: 'Troba quin tipus de web necessites: demos reals, responsive lab, transformació per sector, auditoria intel·ligent i proposta llesta per contactar.',
+            desc: 'Webs per a negocis reals i demos de concepte. Tria’n una i prova-la ací mateix, sense eixir de la pàgina.',
             view: 'Veure demo',
             restaurant: { tag: 'Restaurant · Reserves', desc: 'Web per a restaurant amb carta interactiva per categories, galeria i formulari de reserva.' },
             shop: { tag: 'E-commerce · Botiga', desc: 'Botiga online de mobiliari amb catàleg dinàmic, cistella funcional i llista de desitjos.' },
