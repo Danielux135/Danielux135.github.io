@@ -12,9 +12,9 @@ window.AUDIO = (() => {
   const colores = {melodia:'#00dcff', coros:'#b273ff', arpegio:'#ffad37', bajo:'#3cfa9e',
     piano:'#ff769a', acordes:'#bbc5eb', teclas:'#fff478'};
   const estado = {
-    sonido: 'cola', vozDisco: 'lead', volumen: 78, original: 82, filtro: 97, reverb: 28, eco: 12, chorus: 8,
+    sonido: 'cola', vozDisco: 'cola', volumen: 78, original: 82, filtro: 97, reverb: 28, eco: 9, chorus: 0,
     afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 123.78, swing: 0,
-    teclas: 88, melodia: 100, piano: 72, coros: 80, arpegio: 76, acordes: 62, bajo: 83, bateria: 76, pads: 88
+    teclas: 88, melodia: 100, piano: 72, coros: 88, arpegio: 76, acordes: 62, bajo: 83, bateria: 76, pads: 88
   };
   const rango = {
     afinacion: [-50, 50], tono: [-12, 12], octava: [-2, 2], bend: [-200, 200],
@@ -31,19 +31,23 @@ window.AUDIO = (() => {
   const patron = Array.from({length: 8}, () => Array(16).fill(false));
   const evento = (tipo, detail) => dispatchEvent(new CustomEvent(tipo, {detail}));
   let ac, motor, salida, filtro, mezcla, reverb, eco, chorus, delay, analizador, datos;
-  let tono, rueda, acento, buses = {}, pistasDisco, siseo, sonando = false;
+  let tono, rueda, acento, buses = {}, pistasDisco, automatizacion, siseo, sonando = false;
   const esBorrowed = id => id === 'original' || id === 'borrowed';
   const archivo = 'https://danielux.es/assets/music/Borrowed%20Colors.mp3';
-  let disco = 'original', cancion, paso, siguiente, reloj, sesion = 0, anterior, ritmo = 0;
+  let disco = 'original', cancion, paso, siguiente, reloj, sesion = 0, ritmo = 0;
   let entrada = 0, pista, ultimoPaso = -1, segundoActual = 0;
-  let revision=0;
+  let revision=0, nivelSolista;
   let mensaje = '', pausa = false, posicion = 0, relojPaso = 0, resto = 0;
   let cargando = false;
   function preparaPiano() {
-    if (cargando || !inicia() || motor.muestras === motor.totalMuestras) return;
-    cargando = true;
+    if (cargando || !inicia() || motor.muestras === motor.totalMuestras) return cargando;
     const aviso = () => evento('muestras',motor.muestras);
-    motor.precarga(aviso).finally(() => { cargando = false; aviso(); });
+    cargando = motor.precarga(aviso).finally(() => { cargando = false; aviso(); });
+    return cargando;
+  }
+  function preparaDisco() {
+    if (!inicia()) return;
+    return Promise.all([estado.vozDisco==='cola' && preparaPiano(),motor.preparaCoros()]);
   }
   const manos = new Map(), silencios = new Set();
   const ganancia = (v, destino) => {
@@ -65,8 +69,8 @@ window.AUDIO = (() => {
     analizador.fftSize = 256; analizador.smoothingTimeConstant = .68;
     datos = new Uint8Array(analizador.frequencyBinCount);
     const comp = ac.createDynamicsCompressor();
-    comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 5;
-    comp.attack.value = .004; comp.release.value = .18;
+    comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 4;
+    comp.attack.value = .003; comp.release.value = .105;
     salida = ganancia(0, analizador); analizador.connect(ac.destination);
     // El máster ya está mezclado. Lo único común con el instrumento
     // es el volumen general y el analizador que anima la habitación.
@@ -87,7 +91,7 @@ window.AUDIO = (() => {
     for (const lado of [-1,1]) {
       const rebote=ac.createDelay(.1), pan=ac.createStereoPanner();
       const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=460;
-      for (const [k,v] of [['melodia',.17],['arpegio',.18],['coros',.27]]) {
+      for (const [k,v] of [['melodia',.065],['arpegio',.18],['coros',.23]]) {
         buses[k].connect(ganancia(v,hp));
       }
       rebote.delayTime.value=lado<0?.023:.038;
@@ -98,15 +102,23 @@ window.AUDIO = (() => {
     acento = ganancia(1); rueda.connect(acento); tono.connect(acento);
     // Respuesta impulsional estéreo con reflexiones tempranas y cola difusa.
     const sala = ac.createConvolver(), sr = ac.sampleRate;
-    const ir = ac.createBuffer(2, Math.floor(2.6 * sr), sr);
+    const ir = ac.createBuffer(2, Math.floor(3.2 * sr), sr);
     for (let ch = 0; ch < 2; ch++) {
       const c = ir.getChannelData(ch);
       for (let i = Math.floor(sr * .022); i < c.length; i++) {
-        c[i] = (Math.random() * 2 - 1) * Math.exp(-i / (.42 * sr));
+        c[i] = (Math.random() * 2 - 1) * Math.exp(-i / (.58 * sr));
       }
       for (const t of [.014,.023,.039,.061]) c[Math.floor(sr * (t + ch * .002))] += 5;
     }
     sala.buffer = ir; reverb = ganancia(0, filtro); grave.connect(sala); sala.connect(reverb);
+    // Reflexiones más largas en la cola del piano y en las voces de apoyo.
+    const distancia=ac.createDelay(.1), difuso=ac.createBiquadFilter();
+    distancia.delayTime.value=.044;
+    difuso.type='highpass'; difuso.frequency.value=285;
+    for (const [k,v] of [['melodia',.93],['arpegio',1.14],['coros',1.28],['piano',.5]]) {
+      buses[k].connect(ganancia(v,distancia));
+    }
+    distancia.connect(difuso); difuso.connect(sala);
     delay = ac.createDelay(2);
     const repite = ac.createBiquadFilter(); repite.type = 'lowpass'; repite.frequency.value = 3200;
     eco = ganancia(0, filtro); grave.connect(delay); delay.connect(repite);
@@ -133,6 +145,7 @@ window.AUDIO = (() => {
     }
     if (k === 'tono' || k === 'afinacion') fija(tono.offset, estado.tono * 100 + estado.afinacion);
     if (k === 'bend') fija(rueda.offset, v);
+    if (k === 'vozDisco' && nivelSolista) fija(nivelSolista, v==='cola'?1.56:1);
   }
   function ajusta(k, valor) {
     if (!Object.hasOwn(estado, k)) return;
@@ -183,7 +196,7 @@ window.AUDIO = (() => {
     }
   }
   const capas = {
-    melodia: ['lead', 1.08], coros: ['rhodes', 1.13], arpegio: ['pluck', 1], acordes: ['pad', .81],
+    melodia: ['cola', 1], coros: ['coro', 1], arpegio: ['pluck', 1], acordes: ['pad', .81],
     piano: ['rhodes', .78], bajo: ['bajo', .76]
   };
   // Con la base de baile el metal necesita más armónicos para atravesar el bajo.
@@ -195,7 +208,7 @@ window.AUDIO = (() => {
     const por = Array.from({length:d.pasos}, () => []);
     for (const k of Object.keys(capas)) {
       for (const [j,[s,n,l,v = .8,delta = 0]] of (d[k] || []).entries()) {
-        const curva = k === 'melodia' ? d.expresion?.[j] : undefined;
+        const curva = k === 'coros' ? d.envolventesCoros?.[j] : undefined;
         por[Math.floor(s)]?.push({k,n,l,v,curva,delta:delta+s%1});
       }
     }
@@ -212,26 +225,64 @@ window.AUDIO = (() => {
       const i = Math.min(d.pasos-1,Math.floor(p));
       return tiempos[i] + (p-i) * largo(i);
     }
-    return {titulo:d.titulo, bpm:d.bpm, pasos:d.pasos, por, largo, segundo, nombres:new Map(d.nombres)};
+    // Las curvas vienen en centésimas de la toma. Interpolarlas en la rejilla
+    // conserva los cambios de intensidad al alterar el tempo o al buscar.
+    const dinamica = {};
+    for (const [k,puntos] of Object.entries(d.dinamica || {})) {
+      if (!puntos.length || !Object.hasOwn(pistas,k)) continue;
+      let j=0;
+      dinamica[k] = Float32Array.from({length:d.pasos+1},(_,s) => {
+        const cs = segundo(s)*100;
+        while (j+1<puntos.length && puntos[j+1][0]<=cs) j++;
+        const [x,y] = puntos[j], fin = puntos[j+1];
+        return !fin || cs<=x ? y : y+(fin[1]-y)*(cs-x)/(fin[0]-x);
+      });
+    }
+    return {titulo:d.titulo, bpm:d.bpm, pasos:d.pasos, por, largo, segundo, dinamica, nombres:new Map(d.nombres)};
+  }
+  function creaCanales() {
+    automatizacion = {};
+    pistasDisco = {};
+    for (const k of Object.keys(pistas)) {
+      let destino=buses[k];
+      if (disco==='borrowed') {
+        // Separar automatización, atenuación por bombo y fader del usuario.
+        if (k==='melodia') {
+          destino=ganancia(estado.vozDisco==='cola'?1.56:1,destino);
+          nivelSolista=destino.gain;
+        }
+        if (cancion.dinamica[k]) {
+          destino=ganancia(1,destino);
+          automatizacion[k]=destino.gain;
+        }
+      }
+      pistasDisco[k]=ganancia(1,destino);
+    }
+  }
+  function interpreta(ev,s,inicio,dur,fraccion=0) {
+    const {k,n,v,curva} = ev;
+    const [timbre, amp] = capas[k], notas = Array.isArray(n) ? n : [n];
+    const tipo = k==='melodia' ? estado.vozDisco : k==='piano' && s>=2048 ? 'coda' : timbre;
+    const nivel = k === 'melodia' && tipo === 'bajo' ? .59 : amp;
+    for (const m of notas) {
+      motor.nota(pistasDisco[k],tipo,m,inicio,intensidad(k,s,v)*nivel,dur,tono,curva,fraccion);
+    }
+    if (!silencios.has(k)) avisa({pista:k, notas, dur:Math.max(.06,dur)},inicio);
   }
   function programaCancion(s, t, semi, desde=0) {
     const nombre = cancion.nombres.get(s);
     if (nombre && !desde) avisa({acorde:nombre},t);
-    if (!s) anterior = null;
-    for (const {k,n,l,v,delta,i,curva} of cancion.por[s]) {
-      if ((delta || 0)<desde) continue;
+    for (const [k,param] of Object.entries(automatizacion)) {
+      const curva=cancion.dinamica[k];
+      param.setValueAtTime(curva[s]+desde*(curva[s+1]-curva[s]),t+desde*semi);
+      param.linearRampToValueAtTime(curva[s+1],t+semi);
+    }
+    for (const ev of cancion.por[s]) {
+      const {l,v,delta=0,i}=ev;
+      if (delta<desde) continue;
       if (i !== undefined) { golpe(i,t,v); continue; }
-      const [timbre, amp] = capas[k], notas = Array.isArray(n) ? n : [n];
-      const tipo = k === 'melodia' ? estado.vozDisco : timbre;
-      const inicio = t + delta * semi;
       const dur = Math.max(.035, (cancion.segundo(s+delta+l) - cancion.segundo(s+delta))*cancion.bpm/estado.bpm);
-      for (const m of notas) {
-        const previa = k === 'melodia' && anterior && Math.abs(inicio - anterior.fin) < .085 ? anterior.m : undefined;
-        const nivel = k === 'melodia' && tipo === 'bajo' ? .59 : amp;
-        motor.nota(pistasDisco[k], tipo, m, inicio, intensidad(k,s,v) * nivel, dur, tono, previa, curva);
-        if (k === 'melodia') anterior = {m, fin:inicio+dur};
-      }
-      if (!silencios.has(k)) avisa({pista:k, notas, dur:Math.max(.09,dur*.92)},inicio);
+      interpreta(ev,s,t+delta*semi,dur);
     }
   }
   const acordes = [[53,57,60,64],[53,57,59,64],[52,55,59,62],[55,59,60,64]];
@@ -329,7 +380,8 @@ window.AUDIO = (() => {
     mensaje = ''; evento('avisoAudio','');
     sonando = true; pausa=false; sesion++;
     if (disco==='original') { reproduceOriginal(); return; }
-    pistasDisco = Object.fromEntries(Object.keys(pistas).map(k => [k, ganancia(1,buses[k])]));
+    if (disco==='borrowed') preparaDisco();
+    creaCanales();
     if (disco === 'lofi') {
       siseo = ac.createBufferSource();
       siseo.buffer = ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
@@ -340,20 +392,17 @@ window.AUDIO = (() => {
     }
     paso = disco==='borrowed' ? pasoEn(entrada) : posicion;
     segundoActual = entrada; entrada = 0; siguiente = ac.currentTime + .045;
-    posicion = paso; relojPaso = siguiente; anterior = null;
+    posicion = paso; relojPaso = siguiente;
     if (disco==='borrowed' && segundoActual>0) {
       // Recupera las notas largas y la fracción de paso al buscar o reanudar.
       const offset = (segundoActual-cancion.segundo(paso))/cancion.largo(paso);
       const escala = cancion.bpm/estado.bpm;
       for (let s=Math.max(0,paso-64);s<=paso;s++) {
-        for (const {k,n,l,v,delta,curva} of cancion.por[s]) {
+        for (const ev of cancion.por[s]) {
+          const {k,l,delta}=ev;
           if (!k || s+delta>=paso+offset || s+delta+l<=paso+offset) continue;
-          const [tipo,amp] = capas[k], dur = (cancion.segundo(s+delta+l)-segundoActual)*escala;
-          const notas=Array.isArray(n)?n:[n], fraccion=(paso+offset-s-delta)/l;
-          const cola=curva?.flatMap((pos,i) => i%3 || pos<fraccion*255 ? [] :
-            [(pos-fraccion*255)/(1-fraccion),curva[i+1],curva[i+2]]);
-          for (const m of notas) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,intensidad(k,s,v)*amp,dur,tono,undefined,cola);
-          if (!silencios.has(k)) avisa({pista:k,notas,dur},siguiente);
+          const dur=(cancion.segundo(s+delta+l)-segundoActual)*escala;
+          interpreta(ev,s,siguiente,dur,(paso+offset-s-delta)/l);
         }
       }
       if (offset>0) {
@@ -388,6 +437,7 @@ window.AUDIO = (() => {
     else if (sonando) {
       if (siseo) { siseo.stop(); siseo=null; }
       const viejas = Object.values(pistasDisco);
+      nivelSolista=null;
       for (const n of viejas) {
         n.gain.cancelScheduledValues(ac.currentTime);
         suave(n.gain,0,.009);
@@ -417,10 +467,10 @@ window.AUDIO = (() => {
   }
   cargaRitmo(0);
   return {
-    sonidos, pads, pistas, colores, estado, pausar, preparaPiano, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
+    sonidos, pads, pistas, colores, estado, pausar, preparaPiano, preparaDisco, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
     alternar() { sonando ? pausar() : play(); },
     get pausado() { return pausa; }, get segundo() { return ahora(); },
-    get muestras() { return motor?.muestras || 0; }, get cargando() { return cargando; },
+    get muestras() { return motor?.muestras || 0; }, get cargando() { return !!cargando; },
     get duracion() { return cancion?.segundo(cancion.pasos) || pista?.duration || 268.92; },
     get aviso() { return mensaje; },
     get esCancion() { return esBorrowed(disco); },

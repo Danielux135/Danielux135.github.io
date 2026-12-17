@@ -117,7 +117,7 @@ window.SINTE = (() => {
       <p><kbd>Tab</kbd> Recorrer controles · <kbd>← →</kbd> Ajustar</p>
       <p><kbd>Espacio</kbd> Pausa / reanudar · <kbd>0</kbd> Parar y volver al inicio</p>
       <p><kbd>Intro</kbd> Activar control · <kbd>Esc</kbd> Volver</p>
-      <p>Piano de cola · Salamander Grand Piano de Alexander Holm (CC BY 3.0). Muestras de Tone.js adaptadas a la altura y dinámica de cada nota.</p>
+      <p>Piano de cola · Salamander Grand Piano de Alexander Holm, vía Tone.js. Coros · FluidR3 GM de Frank Wen, vía <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">MIDI.js Soundfonts</a>. Grabaciones ajustadas en tono, duración y dinámica bajo <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">CC BY 3.0</a>.</p>
     </div>`;
   document.body.append(pantalla);
   const $ = sel => pantalla.querySelector(sel);
@@ -528,7 +528,7 @@ window.SINTE = (() => {
     else { a.ponDisco('ritmo'); a.play(); }
   };
   $('#s-reset').onclick=()=>{
-    for(const [k,v] of Object.entries({filtro:97,reverb:28,eco:12,chorus:8,afinacion:0,tono:0})) a.ajusta(k,v);
+    for(const [k,v] of Object.entries({filtro:97,reverb:28,eco:9,chorus:0,afinacion:0,tono:0})) a.ajusta(k,v);
     status('Efectos restablecidos');
   };
   modo.onchange=()=>{rotulaPads(); status('Pads · '+modo.selectedOptions[0].textContent)};
