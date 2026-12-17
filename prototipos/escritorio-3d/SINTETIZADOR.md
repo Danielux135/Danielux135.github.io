@@ -19,56 +19,62 @@ en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los 
 - Melodía en los compases 2 y 4.
 
 ### Borrowed Colors (`discos/borrowed-colors.json`)
-- 123,8 bpm (la rejilla sigue al tempo real de la canción, que se mueve un poco).
-  Suno dice 122 en la descripción, pero el bombo marca 123,8 de media.
-- Sol# menor. Bucle principal: Sol#m · Si · Fa# · Do#; en los estribillos salen
-  Sol#maj7 · Re#maj7 · Do#maj7 · Simaj7 · Fa#maj7.
-- 140 compases (2.240 semicorcheas). Capas: melodía 692 notas, piano 804,
-  arpegio 1.718, bajo 774, 74 acordes, bombo 340, palmas 199, charles 554.
-- Batería de deep house: bombo a negras, palmas en 2 y 4, charles a contratiempo.
-- `borrowed-colors.mid`: lo mismo en MIDI multipista (melodía, piano, arpegio,
-  acordes, bajo y batería en el canal 10), a tempo fijo 123,78.
+
+La versión del tocadiscos es un arreglo instrumental de la mezcla estéreo
+`public/assets/music/Borrowed Colors.mp3`. La melodía se escribió por frases a
+partir de la escucha y del espectro de la mezcla. El sinte interpreta esa línea
+en lugar de reproducir la voz grabada. La web solo necesita los datos del disco.
+
+- La entrada del metal cae a los 2,146 s. Alterna Si3 y Sol#2, con dos respuestas
+  cortas en torno a 5,34 y 5,70 s. El filtro se abre con la intensidad.
+- La estrofa gira sobre Sol#m · Si · Fa# · Do#. En los estribillos se distingue
+  la tercera menor de Sol#m y Re#m. Los redobles se detienen antes del ataque
+  vocal y el primer bombo del estribillo entra a los 64,574 s.
+- La rejilla de 139 compases cubre 268,92 s incluida la coda. La referencia de
+  tempo del control es 123,78 bpm. Los intervalos entre golpes cambian siguiendo
+  la grabación. El control de tempo escala esos intervalos proporcionalmente.
+- La versión incluye 484 notas de melodía, 377 de metal, 109 de piano, 321 de
+  bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 306 charles
+  y 68 golpes de redoble.
+
+#### Regenerar el disco y el MIDI
+
+Desde `prototipos/escritorio-3d/`, con el MP3 original disponible en el repo
+y Python con `numpy`, `soundfile` y `mido`, ejecutar `python partitura_borrowed.py`.
+El script actualiza `discos/borrowed-colors.json` y `borrowed-colors.mid`.
+
+1. Las anclas del pulso se tomaron del metal, el aro y el bombo en la mezcla.
+   Entre anclas se interpola la rejilla de semicorcheas.
+2. En `voz` cada frase indica el compás de referencia y grupos
+   `paso/nota MIDI/duración`. Los pasos negativos son anacrusas. Para ajustar
+   la entrada y la intensidad de cada nota se mide la energía de sus cuatro
+   primeros parciales en el centro estéreo. La afinación y las duraciones
+   musicales se conservan sin fragmentar las sílabas por ecos o vibrato.
+3. `mapa`, `acompanamiento` y `percusion` describen la armonía por secciones,
+   los patrones, los silencios, la dinámica y los cambios de registro.
+4. El MIDI lleva un mapa de tempo y seis pistas musicales, con batería en el
+   canal 10. Los programas General MIDI son aproximaciones a los timbres web.
+   Para contrastar el resultado, comparar la entrada, las subidas y las
+   respuestas del estribillo con un render Web Audio al tempo original.
+
+Los scripts anteriores `transcribe.py` y `compara.py` siguen disponibles para
+estudiar pistas separadas de otras canciones. No intervienen en esta versión.
 
 ## Formato de un disco (`.json`)
 
-Las posiciones van en semicorcheas (pasos de 1/16) desde el principio.
-
-```
-{
-  "titulo": "Borrowed Colors", "autor": "Danielux", "bpm": 123.78, "pasos": 2240,
-  "melodia": [[paso, nota_midi, duracion_en_pasos], ...],   // dentro del teclado (52-72)
-  "piano":   [[paso, nota_midi, duracion, intensidad_0_a_1], ...],  // 48-72, hasta 4 a la vez
-  "arpegio": [[paso, nota_midi, duracion], ...],            // 55-79, hasta 2 a la vez
-  "acordes": [[paso, [notas_midi], duracion], ...],
-  "nombres": [[paso, "Fa#maj7"], ...],                      // para el OLED
-  "bajo":    [[paso, nota_midi, duracion], ...],
-  "bombo": [pasos], "caja": [pasos], "charles": [pasos],
-  "energia": [0..1 por compás],
-  "transporte_melodia": 0                                    // octavas movidas para que quepa
-}
-```
-
-## Cómo se sacó (para repetirlo con otra canción)
-
-1. Stems de Suno: «Obtener stems» → separación automática → descargar en WAV con
-   «Seguir cambios de tempo» (así cuadran con el mp3). Gasta una descarga del plan.
-2. `python transcribe.py cancion.mp3 carpeta_stems salida "Título"`
-   (necesita `librosa`, `mido`, `basic-pitch` con su modelo ONNX y, para la
-   comparación, `demucs`). También vale con stems de Demucs (`vocals/drums/bass/other.wav`).
-   - Pulso: seguimiento de golpes sobre batería + bajo, y la semicorchea se saca
-     partiendo cada pulso en 4 (si no, la rejilla se descuadra con el tempo de Suno).
-   - Melodía, bajo, piano y arpegio: Basic Pitch (Spotify) sobre cada stem.
-   - Acordes: croma por pulso + Viterbi (cambiar de acorde penaliza).
-   - Batería: picos por bandas; la palma necesita ganarle al clic del bombo.
-3. `compara.py` compara los stems de Suno con los de Demucs.
-
-### Suno o Demucs (comparado el 16/12/2026)
-- Suma de stems contra la canción: Suno +9,7 dB, Demucs −3 dB (en parte por
-  desfase del mp3 al leerlo).
-- Batería igual de limpia en los dos (parte armónica 1 % frente a 1,4 %).
-- Voz: 95,5 % de notas en la escala con Suno, 93,7 % con Demucs; además Suno
-  separa voz principal y coros.
-- Lo que más aporta Suno: pistas separadas de teclado, sinte, cuerdas y percusión.
+- `titulo`, `autor`, `bpm` y `pasos` identifican la canción y el número total
+  de semicorcheas. `tiempos` contiene los segundos del comienzo de cada paso y
+  un último valor con el final. Si falta, se usa un tempo uniforme.
+- `melodia`, `piano`, `arpegio` y `bajo` contienen entradas
+  `[paso, nota MIDI, duración, intensidad, desfase]`. En `acordes`, la nota
+  se sustituye por una lista de notas MIDI. La duración admite fracciones
+  de paso. Intensidad de 0 a 1 y desfase de 0 a menos de 1 paso son opcionales.
+  Se pliega la octava solo al iluminar el teclado de 25 teclas.
+- `nombres` asocia `[paso, símbolo de acorde]` para la pantalla.
+- `bombo`, `caja`, `aro` y `charles` son listas de pasos. `redoble` contiene
+  parejas `[paso, intensidad]` que disparan la caja, en lugar de las palmas.
+- `energia` guarda la intensidad RMS relativa por compás. El campo heredado
+  `transporte_melodia` vale 0 en esta versión.
 
 ## Ideas para el sintetizador
 
