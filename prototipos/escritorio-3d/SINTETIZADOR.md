@@ -1,17 +1,15 @@
 # Sintetizador del escritorio 3D
 
-Aquí se guardan los sonidos, ritmos y discos que va teniendo el teclado MIDI del
-prototipo «Escritorio de Daniel» (artifact privado en claude.ai:
-https://claude.ai/artifact/6RWCiTDtGjFwSvkjmXrPdn). El objetivo es que acabe
-siendo un sintetizador de verdad: elegir sonido, poner ritmos, cambiar de tono, etc.
-La copia local de la demo es el `index.html` de esta carpeta (ver `AGENTS.md`).
+Pulsa el teclado 3D o la etiqueta «Sintetizador» para abrir el instrumento a pantalla completa.
+Esc o «Escritorio» permite volver sin interrumpir el disco. En el panel Música hay otro acceso.
+La vista de dos dimensiones también permite tocar si el dispositivo carece de WebGL.
 
 Todo suena con Web Audio. `voces.js` sintetiza los instrumentos y la percusión
 en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los efectos.
 
 ## Ritmos y discos
 
-### Lo-fi (en el código, `programa`)
+### Lo-fi (función `lofi`)
 - 84 bpm, swing del 18 % en las semicorcheas pares.
 - Bucle de 4 compases sobre ii–V–I–vi en Do: Rem9 · Sol13 · Domaj9 · Lam11
   (acordes `[53,57,60,64] [53,57,59,64] [52,55,59,62] [55,59,60,64]`, bajos `38 43 36 45`).
@@ -76,14 +74,20 @@ estudiar pistas separadas de otras canciones. No intervienen en esta versión.
 - `energia` guarda la intensidad RMS relativa por compás. El campo heredado
   `transporte_melodia` vale 0 en esta versión.
 
-## Ideas para el sintetizador
+## Tocar y editar
 
-- Selector de sonido para las teclas: piano lo-fi, lead, pluck, pad, bajo.
-- Transportar (cambiar de tono) con dos botones: todo lo que suena sube o baja.
-- Tempo con una de las ruedas del teclado.
-- Silenciar capas del disco (melodía, piano, arpegio, batería) desde los pads.
-- Secuenciador de pads: 16 pasos por pad, editable.
-- Grabar lo que se toca encima del disco.
+- Las teclas blancas y negras envían notas MIDI 48–72. Se pueden mantener, hacer acordes o deslizar los dedos y el puntero entre notas. Las letras sobre las teclas corresponden al teclado del ordenador. Mayús + 1–8 elige un sonido y los signos menos y más cambian la octava.
+- Los números 1–8 corresponden a los pads. El selector Pads asigna percusión, sonidos, patrones de ritmo o silencios de la mezcla. En modo Ritmos los dos últimos pads alternan y detienen el transporte.
+- Pulsa la pantalla OLED para pasar a la siguiente sección. Los cuatro botones bajo los pads abren Sonidos, Ritmos, Mezcla y Efectos. Usa Tab y las flechas en pestañas y deslizadores. «Atajos» muestra las combinaciones.
+- Arrastra los mandos de volumen, filtro, reverb o eco en vertical o usa la rueda del ratón. La semirrueda mueve las notas tocadas hasta dos semitonos y vuelve al centro al soltarla. En Efectos se puede afinar hasta ±50 cents y transportar hasta ±12 semitonos todos los instrumentos tonales. La octava solo afecta a las teclas manuales.
+- Acompañamiento selecciona el disco o el ritmo programado. La barra del disco salta a una posición de la grabación de referencia y arranca desde la semicorchea correspondiente.
+- Ritmos incluye House, Lo-fi, Funk, Pop y Bossa, además de un patrón vacío. Elige la pista de percusión y activa pasos del 1 al 16. Cada patrón ocupa un compás en 4/4. Cambiar de patrón sustituye las ediciones. El ritmo se puede personalizar de 45 a 200 bpm y aplicar swing de 0 a 60 %.
+- Mezcla ajusta y silencia teclado, melodía, piano, arpegio, fondo, bajo, batería y pads. «Melodía del disco» sustituye el instrumento de la voz de Borrowed Colors a partir de la próxima nota.
+- Los valores se mantienen al salir y volver a entrar mientras la página siga abierta.
+
+## Procesamiento
+
+El audio pasa por buses de ganancia independientes. Las pistas melódicas alimentan un paso alto a 190 Hz antes de los envíos a reverb de convolución estéreo, eco filtrado a corchea con puntillo y chorus de retardo modulado. La salida completa pasa por un filtro paso bajo, compresor, volumen general y analizador. La programación de notas se adelanta 120 ms al reloj de audio. Los eventos visuales se invalidan al detener o mover el disco.
 
 ## Instrumentos y percusión
 

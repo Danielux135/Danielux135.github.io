@@ -21,26 +21,21 @@ Vite reescribe el HTML y la demo no está probada con él.
 
 ## Archivos
 
-- `index.html` contiene la demo completa (2.544 líneas).
-  - El CSS ocupa las líneas 13–104 y la interfaz HTML llega hasta la 155.
-  - El primer `<script>` (líneas 156–389) contiene el sintetizador Web Audio y los paneles.
-    - `AUDIO` (línea 159) genera los sonidos `nota` (piano lo-fi), `ruido`, `bajo`, `lead`, `pluck`, `pad` y los 8 `PADS`.
-    - `programa` toca el lo-fi de 84 bpm. `preparaCancion` y `programaCancion` interpretan un disco JSON. `bucle` programa con 0,12 s de anticipación.
-    - Los paneles usan `P`, `abrir`, `cerrar` y `pintaMusica`.
-  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2542.
-    - `fusiona()` (486) combina geometrías estáticas por material en el sistema local de cada objeto. Se ejecuta antes de `registra()`. Excluye de la fusión los nodos animados.
-    - `montaHabitacion()` (808) reconstruye la sala al cambiar de distribución. `aplicaLayout()` (2062) coloca los objetos y actualiza sus sombras.
-    - `portatil()` (1026) y `movil()` (1154) comparten aluminio y vidrio.
-    - `teclado()` (1278) crea 25 teclas MIDI 48–72 y 8 pads. `agrupaControles()` (1213) usa una instancia por control. `prueba()` recupera la tecla o el pad por `instanceId`. `pintaOled()` está en la línea 1389.
-    - `tocadiscos()` (1447) separa el plato y el brazo de la base. `etiquetaVinilo()` (1399) actualiza la etiqueta sin regenerar los surcos.
-    - `lampara()` (1544) y `arcade()` (1611) conservan sus luces y materiales reactivos.
-    - `ajustaResolucion()` (2206) mantiene la densidad del lienzo entre 1 y 2 píxeles por eje por cada píxel CSS. Con densidad inferior a 1,5 emplea MSAA si está disponible. `frame()` (2355) anima la escena.
+- `index.html` contiene la interfaz de la portada, los paneles, el importmap de Three 0.170.0 y el módulo 3D. Busca las funciones por nombre.
+  - `fusiona()` combina mallas estáticas. Excluye las piezas móviles, incluidas las marcas de los mandos y la rueda de tono.
+  - `montaHabitacion()` reconstruye la sala. `aplicaLayout()` coloca los objetos y sus sombras.
+  - `portatil()`, `movil()`, `teclado()`, `tocadiscos()`, `lampara()` y `arcade()` crean los modelos. `agrupaControles()` instancia las teclas y pads. `prueba()` recupera el control por `instanceId`.
+  - `pintaOled()` muestra la sección del sinte o el disco. `etiquetaVinilo()` pinta la etiqueta.
+  - `calculaRegion()` encuadra el teclado en la zona libre del diálogo. `ajustaResolucion()` mantiene la densidad del lienzo entre 1 y 2 píxeles por eje por cada píxel CSS. Con densidad inferior a 1,5 emplea MSAA si está disponible.
+- `voces.js` sintetiza ocho timbres y ocho pads. `audio.js` contiene AUDIO, el planificador, los buses de mezcla, la afinación, los ritmos y los efectos.
+- `sinte.js` y `sinte.css` gestionan el diálogo completo, controles, puntero, atajos y accesibilidad. `SINTE.coloca()` proyecta las zonas interactivas sobre los objetos del teclado.
 - `capturas/index.html` permite comparar las vistas con el deslizador o las flechas. Funciona incluso sin servidor.
 - `capturas/antes/` y `capturas/despues/` guardan las comparaciones de Playwright en escritorio (1440 × 900), móvil (390 × 844) y primeros planos. `movil.png` muestra el encuadre vertical. `telefono.png` es el primer plano del dispositivo.
 - `discos/borrowed-colors.json`: «Borrowed Colors», la canción de Daniel pasada a notas (formato en `SINTETIZADOR.md`).
 - `discos/borrowed-colors.jpg`: la portada que sale en la etiqueta del vinilo.
 - `borrowed-colors.mid`: la misma canción en MIDI multipista, para un DAW.
 - `SINTETIZADOR.md`: catálogo de sonidos, ritmos y discos. **Cada sonido, ritmo o disco nuevo se apunta ahí.**
+- `partitura_borrowed.py` regenera la partitura y el MIDI desde las frases y la mezcla original. Consulta `SINTETIZADOR.md`.
 - `transcribe.py`, `compara.py`: scripts de Python que sacaron el disco a partir de los stems de Suno.
 
 ## Cómo se comunican el audio y la escena
@@ -61,16 +56,11 @@ En las vistas generales de Playwright, carga la página tal cual y espera al men
 
 En 390 × 844 activa la emulación táctil además de cambiar el tamaño. Prueba las teclas blancas del extremo derecho y las dos filas de pads. Las etiquetas de la funda y la libreta van por debajo de sus objetos en vertical para dejar libre el teclado.
 
-## Hacia dónde va
+## Pruebas del instrumento
 
-Daniel quiere que el teclado acabe siendo un sintetizador pequeño pero de verdad:
+Abre la etiqueta Sintetizador y prueba las cuatro pestañas, las teclas sostenidas, los pads, las cuatro ruedas, el retorno a cero del pitch bend y la barra de posición del disco. Verifica en horizontal y vertical que el puntero coincide con el modelo. Esc debe cerrar el diálogo, restaurar la cámara y conservar la reproducción.
 
-- elegir el sonido de las teclas;
-- transportar (cambiar de tono);
-- tempo, ritmos y un secuenciador de pads;
-- silenciar capas del disco.
-
-Las ideas están al final de `SINTETIZADOR.md`.
+La copia para publicar en `public/escritorio/` incluye el HTML con noindex, los tres JS, sinte.css, fosky.png, el JSON y el JPG del disco. Conserva la ruta fuera de navegación y sitemap.
 
 ## Cuidado
 
