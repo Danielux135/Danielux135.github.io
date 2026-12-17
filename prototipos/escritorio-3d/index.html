@@ -2072,10 +2072,10 @@ function aplicaLayout(n) {
     o.visible = !!p; if (!p) continue;
     const y = ['portatil', 'movil', 'teclado', 'tocadiscos', 'libreta', 'boli', 'sobre', 'funda', 'taza', 'planta', 'nota'].includes(id) && inAlfombra(p[0], p[1]) ? .03 : 0;
     if (id === 'movil') o.userData.ancla.position.x = n === 'v' ? -.41 : 0;
-    if (id === 'libreta') o.userData.ancla.position.set(n === 'v' ? -.18 : -.67, .27, n === 'v' ? -.7 : -.98);
+    if (id === 'libreta') o.userData.ancla.position.set(n === 'v' ? -.18 : -.67, .27, n === 'v' ? 1.72 : -.98);
     if (id === 'lampara') o.userData.ancla.position.z = n === 'v' ? .55 : 0;
-    if (id === 'funda') o.userData.ancla.position.z = n === 'v' ? -.92 : -1.1;
-    if (id === 'sobre') o.userData.ancla.position.z = n === 'v' ? -.1 : -.7;
+    if (id === 'funda') o.userData.ancla.position.z = n === 'v' ? 1.33 : -1.1;
+    if (id === 'sobre') o.userData.ancla.position.z = n === 'v' ? -.49 : -.7;
     o.position.set(p[0], y + (id === 'nota' ? .003 : 0), p[1]); o.rotation.y = p[2]; o.userData.y0 = o.position.y;
   }
   // la lámpara apunta a su zona de luz
@@ -2516,7 +2516,9 @@ function frame() {
     o.userData.ancla.getWorldPosition(v3b).project(camera);
     const x = margenX + (v3b.x * .5 + .5) * (W - margenX);
     const y = margenY + (-v3b.y * .5 + .5) * (H - margenY);
-    e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+    // Deja el borde del teclado libre también para el área táctil de las etiquetas.
+    const debajo = disposicion === 'v' && (e.id === 'libreta' || e.id === 'funda');
+    e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${debajo ? 0 : -100}%)`;
   }
 
   composer.render();

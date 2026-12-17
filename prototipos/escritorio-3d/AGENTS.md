@@ -21,13 +21,13 @@ Vite reescribe el HTML y la demo no está probada con él.
 
 ## Archivos
 
-- `index.html` contiene la demo completa (2.532 líneas).
+- `index.html` contiene la demo completa (2.534 líneas).
   - El CSS ocupa las líneas 13–104 y la interfaz HTML llega hasta la 155.
   - El primer `<script>` (líneas 156–389) contiene el sintetizador Web Audio y los paneles.
     - `AUDIO` (línea 159) genera los sonidos `nota` (piano lo-fi), `ruido`, `bajo`, `lead`, `pluck`, `pad` y los 8 `PADS`.
     - `programa` toca el lo-fi de 84 bpm. `preparaCancion` y `programaCancion` interpretan un disco JSON. `bucle` programa con 0,12 s de anticipación.
     - Los paneles usan `P`, `abrir`, `cerrar` y `pintaMusica`.
-  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2530.
+  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2532.
     - `fusiona()` (486) combina geometrías estáticas por material en el sistema local de cada objeto. Se ejecuta antes de `registra()`. Excluye de la fusión los nodos animados.
     - `montaHabitacion()` (808) reconstruye la sala al cambiar de distribución. `aplicaLayout()` (2062) coloca los objetos y actualiza sus sombras.
     - `portatil()` (1026) y `movil()` (1154) comparten aluminio y vidrio.
@@ -52,6 +52,12 @@ Vite reescribe el HTML y la demo no está probada con él.
 - `disco` al cambiar de disco: repinta la etiqueta del vinilo y el panel de Música.
 
 API pública: `AUDIO.play()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `ponDisco('borrowed'|'lofi')`, `cargaCancion(json)`, y `on`, `disco`, `nombreDisco`, `hayCancion`.
+
+## Comprobaciones de la escena
+
+Para medir un fotograma completo en Playwright, desactiva temporalmente `renderer.info.autoReset`, ejecuta `renderer.info.reset()` justo antes de `composer.render()` y lee `renderer.info.render` justo después. El reinicio automático solo deja visible la última pasada. Mide los fps con los tiempos entre fotogramas, una vez terminada la entrada. Anota también `renderer.getPixelRatio()` y distingue los fotogramas que recalculan las sombras.
+
+En 390 × 844 activa la emulación táctil además de cambiar el tamaño. Prueba las teclas blancas del extremo derecho y las dos filas de pads. Las etiquetas de la funda y la libreta van por debajo de sus objetos en vertical para dejar libre el teclado.
 
 ## Hacia dónde va
 
