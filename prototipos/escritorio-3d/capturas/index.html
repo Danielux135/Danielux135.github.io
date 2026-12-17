@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Danielux · Comparar el escritorio 3D</title>
+<link rel="icon" href="../fosky.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:20px clamp(12px,3vw,48px);max-width:1640px;background:#080d1a;color:#dde4f0;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(19px,3vw,27px);letter-spacing:-.04em;margin:0 auto 0 0}
+a{color:#7de0fc;text-underline-offset:4px}
+a:hover{color:white}
+nav{margin:16px 0;gap:6px}
+button,select{font:inherit;font-weight:600;background:#141c2e;border:1px solid #29334b;border-radius:10px;padding:8px 13px;color:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#00c8ff}
+button[aria-pressed=true]{background:#75e1ff;color:#04121c}
+select{max-width:100%;margin-left:auto}
+figure{margin:0 auto;position:relative;max-width:min(100%,calc((100svh - 200px) * 1.6));aspect-ratio:1440/900;overflow:hidden;border-radius:12px;background:#101729;box-shadow:0 0 0 1px #343c54;--corte:50%}
+figure.vertical{max-width:min(100%,calc((100svh - 200px) * .462));aspect-ratio:390/844}
+img,input{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0}
+#antes{clip-path:inset(0 calc(100% - var(--corte)) 0 0)}
+input{cursor:ew-resize;opacity:0}
+figure:focus-within{outline:3px solid #00c8ff;outline-offset:3px}
+i{pointer-events:none;position:absolute;inset:0 auto 0 var(--corte);width:2px;background:#fff;box-shadow:0 0 4px #071422}
+i:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f4f9ff;color:#161c30;border-radius:50%;font:700 22px/40px system-ui;width:40px;text-align:center;box-shadow:0 2px 14px #0005}
+footer{justify-content:center;margin-top:16px;color:#aab8d2;font-size:14px}
+[hidden]{display:none}
+@media(max-width:850px){figure.vertical{max-width:min(100%,calc((100svh - 300px) * .462))}select{margin-left:0}button,select{font-size:14px;min-height:44px}footer{gap:8px}footer span{width:100%;order:1;text-align:center}}
+@media(max-height:550px){figure,figure.vertical{max-width:100%}figure.vertical{max-width:320px}}
+</style>
+</head>
+<body>
+<header><h1>Danielux · Escritorio 3D</h1><a href="../" id="demo">Abrir demo</a></header>
+<nav aria-label="Vistas">
+  <select id="detalles" aria-label="Más primeros planos"><option value="">Más primeros planos</option></select>
+</nav>
+<figure>
+  <img id="despues" alt="">
+  <img id="antes" alt="">
+  <i aria-hidden="true"></i>
+  <input type="range" min="0" max="100" value="50" aria-label="Porcentaje de la imagen anterior">
+</figure>
+<footer>
+  <a id="original">Antes</a>
+  <span>Desliza la línea o usa las flechas para comparar</span>
+  <a id="final">Después</a>
+</footer>
+<script>
+const vistas = {noche:'Noche', dia:'Día', movil:'Móvil', teclado:'Teclado MIDI', tocadiscos:'Tocadiscos', portatil:'Portátil'};
+const otras = {
+  'teclado-musica':'Teclado con música', 'tocadiscos-musica':'Tocadiscos con música',
+  telefono:'Teléfono', arcade:'Recreativa', lampara:'Flexo', auriculares:'Auriculares',
+  libreta:'Libreta, boli y sobre', funda:'Funda del disco', planta:'Planta', taza:'Taza',
+  estante:'Estantería', silla:'Silla y rack', ventana:'Ventana'
+};
+const $ = s => document.querySelector(s);
+const figura = $('figure'), deslizador = $('input'), selector = $('#detalles');
+$('#demo').hidden = location.protocol === 'file:';
+function recorta() { figura.style.setProperty('--corte', deslizador.value + '%'); }
+function muestra(id) {
+  const par = Object.hasOwn(vistas, id), titulo = par ? vistas[id] : otras[id];
+  selector.value = par ? '' : id;
+  for (const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed', b.value === id);
+  figura.classList.toggle('vertical', id === 'movil');
+  for (const e of document.querySelectorAll('#antes, i, input, #original, footer span')) e.hidden = !par;
+  $('#despues').src = $('#final').href = 'despues/' + id + '.png';
+  $('#despues').alt = titulo + ' después de los cambios';
+  $('#final').textContent = par ? 'Después' : 'Abrir imagen completa';
+  if (par) {
+    $('#antes').src = $('#original').href = 'antes/' + id + '.png';
+    $('#antes').alt = titulo + ' antes de los cambios';
+  }
+  deslizador.value = 50; recorta();
+}
+for (const [id, nombre] of Object.entries(vistas)) {
+  const b = document.createElement('button');
+  b.value = id; b.textContent = nombre; b.onclick = () => muestra(id); selector.before(b);
+}
+for (const [id, nombre] of Object.entries(otras)) selector.add(new Option(nombre, id));
+selector.onchange = () => muestra(selector.value || 'noche');
+deslizador.oninput = recorta;
+muestra('noche');
+</script>
+</body>
+</html>

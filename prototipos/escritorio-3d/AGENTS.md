@@ -21,20 +21,22 @@ Vite reescribe el HTML y la demo no está probada con él.
 
 ## Archivos
 
-- `index.html`: toda la demo en un archivo (~1.560 líneas):
-  - Líneas 12–154: CSS.
-  - Líneas 155–388: primer `<script>`.
-    - `AUDIO` (línea 158): sintetizador Web Audio sin samples.
-      - Sonidos: `nota` (piano lo-fi), `ruido`, `bajo`, `lead`, `pluck`, `pad` y los 8 `PADS`.
-      - Secuenciadores: `programa` toca el lo-fi de 84 bpm; `preparaCancion` y `programaCancion` tocan un disco JSON.
-      - `bucle` es el planificador, con 0,12 s de anticipación.
-    - Paneles de texto `P`, `abrir`, `cerrar`, `pintaMusica`.
-  - Línea 390: importmap de Three 0.170.
-  - Líneas 391–1558: `<script type="module">` con la escena.
-    - `teclado()` (814): 25 teclas, MIDI 48–72, y 8 pads.
-    - `pintaOled` (851).
-    - `tocadiscos()` (875), con la etiqueta del vinilo en `etiquetaVinilo`.
-    - `arcade()` (939).
+- `index.html` contiene la demo completa (2.532 líneas).
+  - El CSS ocupa las líneas 13–104 y la interfaz HTML llega hasta la 155.
+  - El primer `<script>` (líneas 156–389) contiene el sintetizador Web Audio y los paneles.
+    - `AUDIO` (línea 159) genera los sonidos `nota` (piano lo-fi), `ruido`, `bajo`, `lead`, `pluck`, `pad` y los 8 `PADS`.
+    - `programa` toca el lo-fi de 84 bpm. `preparaCancion` y `programaCancion` interpretan un disco JSON. `bucle` programa con 0,12 s de anticipación.
+    - Los paneles usan `P`, `abrir`, `cerrar` y `pintaMusica`.
+  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2530.
+    - `fusiona()` (486) combina geometrías estáticas por material en el sistema local de cada objeto. Se ejecuta antes de `registra()`. Excluye de la fusión los nodos animados.
+    - `montaHabitacion()` (808) reconstruye la sala al cambiar de distribución. `aplicaLayout()` (2062) coloca los objetos y actualiza sus sombras.
+    - `portatil()` (1026) y `movil()` (1154) comparten aluminio y vidrio.
+    - `teclado()` (1278) crea 25 teclas MIDI 48–72 y 8 pads. `agrupaControles()` (1213) usa una instancia por control. `prueba()` recupera la tecla o el pad por `instanceId`. `pintaOled()` está en la línea 1389.
+    - `tocadiscos()` (1447) separa el plato y el brazo de la base. `etiquetaVinilo()` (1399) actualiza la etiqueta sin regenerar los surcos.
+    - `lampara()` (1544) y `arcade()` (1611) conservan sus luces y materiales reactivos.
+    - `mideFluidez()` (2215) ajusta la resolución del lienzo 3D según la cadencia. `frame()` (2344) anima la escena.
+- `capturas/index.html` permite comparar las vistas con el deslizador o las flechas. Funciona incluso sin servidor.
+- `capturas/antes/` y `capturas/despues/` guardan las comparaciones de Playwright en escritorio (1440 × 900), móvil (390 × 844) y primeros planos. `movil.png` muestra el encuadre vertical. `telefono.png` es el primer plano del dispositivo.
 - `discos/borrowed-colors.json`: «Borrowed Colors», la canción de Daniel pasada a notas (formato en `SINTETIZADOR.md`).
 - `discos/borrowed-colors.jpg`: la portada que sale en la etiqueta del vinilo.
 - `borrowed-colors.mid`: la misma canción en MIDI multipista, para un DAW.
