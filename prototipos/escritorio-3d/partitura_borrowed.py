@@ -39,7 +39,7 @@ def evento(inicio, nota, dur, vel):
 
 def voces():
     """Una entrada por articulación. Tiempos de la toma en centésimas de segundo.
-    Cada curva alterna posición relativa (0–255), cents y amplitud (0–100).
+    Las vocales de apoyo llevan una envolvente de pares posición y amplitud.
     Los coros se mantienen independientes incluso si cantan al unísono.
     """
     fuente = json.loads((RAIZ / 'fraseo_borrowed.json').read_text(encoding='utf8'))
@@ -51,7 +51,8 @@ def voces():
             yield evento(float(a), nota, float(b - a), vel)
 
     return dict(melodia=list(linea('melodia')), coros=list(linea('coros')),
-                expresion=[v[4] for v in fuente['melodia']])
+                envolventesCoros=[v[4] for v in fuente['coros']],
+                dinamica=fuente['dinamica'])
 
 
 # Tónica de bajo, inversión del colchón y pareja principal del metal.
@@ -92,7 +93,7 @@ def baile(c):
 def acompanamiento():
     armonia = mapa()
     nombres = [[c * 16, nombre] for c, nombre in sorted(armonia.items())]
-    acordes = [evento(.65, [68], 15.3, .4)]
+    acordes = [evento(.65, [68], 15.3, .64)]
     bajo, piano, metal = [], [], []
     # En la mezcla y en 7 Synth los parciales impares distinguen la octava
     # de la respuesta grave. En Sol#m se oyen 104, 312, 520 y 728 Hz aunque
@@ -116,8 +117,16 @@ def acompanamiento():
         if not baile(c):
             # Ataque discreto del piano y nota grave, más audible en la coda.
             suave = .38 if c < 9 or 25 <= c < 33 else .52
+            largo = dur - .25 if c >= 128 else min(16, dur - .2)
+            # La coda deja oír el acorde abierto. En el último ataque se
+            # distinguen Fa#2, Do#3, Fa#3, La#3 y Do#4 bajo la mano derecha.
+            if c == 136:
+                for i, (n, v) in enumerate([(42,.84),(49,.65),(54,.52),(58,.47),(61,.45)]):
+                    piano.append(evento(p + .17*i, n, dur - .17*i - .25, v))
+                continue
             for i, n in enumerate([raiz + 12, raiz + 19, notas[-1]]):
-                piano.append(evento(p + .065 * i, n, min(16, dur - .2), suave - .035 * i))
+                v = (.73, .36, .34)[i] if c == 132 else suave - .035*i
+                piano.append(evento(p + .065 * i, n, largo, v))
             if c < 25 or c >= 132:
                 bajo.append(evento(p, raiz, 11 if c < 25 else 16, .37))
 
@@ -202,7 +211,8 @@ def acompanamiento():
                      (136, [(1,75),(4,70)])]:
         for paso, nota in frase:
             largo = 3.8 if c == 129 and paso == 12 else 5
-            piano.append(evento(c*16 + paso, nota, largo, .55 if nota >= 75 else .39))
+            v = .35 if c == 136 else .53 if nota >= 75 else .57
+            piano.append(evento(c*16 + paso, nota, largo, v))
     def orden(eventos):
         return sorted(eventos, key=lambda e: e[0] + e[4])
 
@@ -231,7 +241,7 @@ def percusion():
             divisor = 1 if paso >= b - 12 else 2 if paso >= b - 32 else 4
             if paso % divisor == 0:
                 v = (.10 + .57 * (paso - a) / (b - a)) * (1 if paso % 4 == 0 else .72)
-                redoble.append([paso, round(v, 2)])
+                redoble.append([paso, round(min(.96, v * 1.4), 2)])
     # El corte antes de la segunda estrofa cae en el tercer tiempo.
     charles = [p for p in charles if p < 968 or p >= 976]
     abiertos = [p for p in charles if p % 8 == 6 and p >= 528]
@@ -257,27 +267,27 @@ def midi(disco):
         if canal != 9:
             track.append(mido.Message('program_change', channel=canal, program=programa))
         marcas = []
-        for i, (paso, notas, largo, vel, ajuste) in enumerate(eventos):
+        k = {1:'acordes', 2:'bajo', 3:'piano', 4:'arpegio', 9:'bateria'}.get(canal)
+        if k:
+            # CC11 se reproduce en el mismo mapa de tempo que las notas.
+            for cs, nivel in disco['dinamica'][k]:
+                tick = round(120 * np.interp(cs/100, T, np.arange(N+1)))
+                marcas.append((tick, -1, min(127, round(94 * nivel))))
+        for paso, notas, largo, vel, ajuste in eventos:
             inicio = round(120 * (paso + ajuste))
-            if canal == 0:
-                curva = disco['expresion'][i]
-                for pos, cents in zip(curva[::3], curva[1::3]):
-                    t = inicio + round(pos / 255 * (largo*120 - 2))
-                    marcas.append((t, -1, round(8191 * cents/200)))
-                marcas.append((inicio + round(largo*120), -1, 0))
             for n in notas if isinstance(notas, list) else [notas]:
                 marcas.append((inicio, round(vel*114), n))
                 marcas.append((inicio + round(largo*120) - 1, 0, n))
         previo = 0
         for t, v, n in sorted(marcas):
             if v < 0:
-                track.append(mido.Message('pitchwheel', channel=canal, time=t-previo, pitch=n))
+                track.append(mido.Message('control_change', channel=canal, time=t-previo, control=11, value=n))
             else:
                 track.append(mido.Message('note_on' if v else 'note_off',
                              channel=canal, time=t-previo, note=n, velocity=v))
             previo = t
 
-    pista('Melodía', 0, 53, disco['melodia'])
+    pista('Melodía', 0, 0, disco['melodia'])
     pista('Colchón', 1, 89, disco['acordes'])
     pista('Bajo', 2, 38, disco['bajo'])
     pista('Piano', 3, 0, disco['piano'])
