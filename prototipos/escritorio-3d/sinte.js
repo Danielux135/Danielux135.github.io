@@ -6,7 +6,7 @@ window.SINTE = (() => {
   const nombres = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
   const menus = ['Sonidos','Ritmos','Mezcla','Efectos'];
   const fx = {filtro:'Filtro', reverb:'Reverb', eco:'Eco', chorus:'Chorus'};
-  const etiquetas = {...fx,...a.pistas, tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
+  const etiquetas = {...fx,...a.pistas, original:'Grabación', tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
   const icono = n => `<i aria-hidden="true" class="fa-solid fa-${n}"></i>`;
   const boton = (id,txt,title) => `<button type="button" id="s-${id}" title="${title}" aria-label="${title}">${txt}</button>`;
   const rueda = (id,css='') => {
@@ -46,8 +46,8 @@ window.SINTE = (() => {
         <section id="s-transporte" aria-label="Reproducción">
           <div class="s-track">
             ${boton('play',icono('play'),'Reproducir')}
-            <label><span>Acompañamiento</span><select id="s-disco" aria-label="Acompañamiento">
-              <option value="borrowed">Borrowed Colors</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
+            <label><span id="s-fuente">Original con voz</span><select id="s-disco" aria-label="Acompañamiento">
+              <option value="original">Borrowed Colors</option><option value="borrowed">Versión sinte</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
             </select></label>
           </div>
           <div id="s-display">
@@ -71,8 +71,12 @@ window.SINTE = (() => {
             <div id="s-celdas" role="group" aria-label="16 pasos del ritmo">${Array.from({length:16},(_,i)=>`<button data-paso="${i}">${i+1}</button>`).join('')}</div>
           </section>
           <section role="tabpanel" aria-labelledby="s-tab2" id="s-panel2" hidden>
+            <div id="s-mezcla-original">
+              <span>El original incluye voz y música. Para editar cada pista, cambia a la versión instrumental.</span>
+              <button id="s-editar-disco">Usar sintetizador</button>
+            </div>
             <label id="s-melodia">Melodía del disco <select id="s-solista">${sonidos.map(k=>`<option value="${k}">${a.sonidos[k]}</option>`).join('')}</select></label>
-            ${Object.entries(a.pistas).map(([k,v])=>`<div class="s-canal"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
+            ${Object.entries({original:'Grabación',...a.pistas}).map(([k,v])=>`<div class="s-canal" data-pista="${k}"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
           </section>
           <section role="tabpanel" aria-labelledby="s-tab3" id="s-panel3" hidden>
             ${Object.keys(fx).map(rotulo).join('')}
@@ -89,6 +93,7 @@ window.SINTE = (() => {
       </div>
     </div>
     <div id="s-instrumento" role="group" aria-label="Instrumento de dos octavas"></div>
+    <p class="s-aviso" role="alert" hidden></p>
     <div id="s-teclas-ayuda" hidden>
       <div><h2>Atajos</h2>${boton('ocultar',icono('xmark'),'Cerrar atajos')}</div>
       <p><kbd>A W S E D F T G Y H U J K O L P Ñ</kbd> Primeras notas</p>
@@ -151,7 +156,21 @@ window.SINTE = (() => {
   function refresca(id) {
     if (!pantalla.open) return;
     if (!id) {
-      $('#s-posicion').hidden=a.disco!=='borrowed';
+      const original=a.disco==='original';
+      $('#s-posicion').hidden=!a.esCancion;
+      $('#s-fuente').textContent=original?'Original con voz':a.esCancion?'Borrowed Colors':'Acompañamiento';
+      $('#s-panel2').classList.toggle('s-original',original);
+      $('#s-mezcla-original').hidden=!original;
+      $('#s-melodia').hidden=original;
+      $('#s-editar-disco').disabled=!a.hayCancion;
+      for (const el of todos('[data-pista]')) {
+        const k=el.dataset.pista;
+        el.hidden=original ? !['original','teclas','pads'].includes(k) : k==='original';
+      }
+      $('.s-aviso').hidden=!a.aviso;
+      $('.s-aviso').textContent=a.aviso;
+      if(original && modo.value==='3') {modo.value='0';rotulaPads()}
+      modo.options[3].disabled=original;
       cursor.max=a.duracion || 1;
       cursor.nextElementSibling.textContent=tiempo(Math.round(a.duracion));
       if (!a.on) segundo=0;
@@ -159,7 +178,7 @@ window.SINTE = (() => {
       $('#s-play').innerHTML = icono(a.on?'stop':'play');
       $('#s-play').setAttribute('aria-label',a.on?'Parar':'Reproducir');
       $('#s-play').title = a.on?'Parar':'Reproducir';
-      $('#s-disco').options[0].disabled = !a.hayCancion;
+      $('#s-disco').options[1].disabled = !a.hayCancion;
       $('#s-disco').value = a.disco;
       $('#s-usar').innerHTML = a.disco==='ritmo' && a.on ? icono('stop')+' Parar ritmo' : icono('play')+' Tocar ritmo';
       todos('[data-ritmo]').forEach((el,i)=>el.setAttribute('aria-pressed',a.disco==='ritmo' && i===a.ritmo));
@@ -206,13 +225,14 @@ window.SINTE = (() => {
   }
   addEventListener('musica',()=>{if(!a.on)segundo=0;refresca()});
   addEventListener('disco',()=>refresca());
+  addEventListener('avisoAudio',()=>refresca());
   addEventListener('ajuste',ev=>refresca(ev.detail));
   const nota = m => nombres[(m+120)%12]+(Math.floor(m/12)-1);
   addEventListener('golpe',({detail:d})=>{
     if (d.segundo!==undefined) segundo=d.segundo;
     if (!pantalla.open) return;
     if (d.paso !== undefined) {
-      if (!buscando && a.disco==='borrowed') posicion(segundo);
+      if (!buscando && a.esCancion) posicion(segundo);
       $('.s-ahora')?.classList.remove('s-ahora');
       $(`[data-paso="${d.paso}"]`).classList.add('s-ahora');
     }
@@ -319,6 +339,7 @@ window.SINTE = (() => {
   for (const el of todos('.s-mando')) el.title=etiquetas[el.dataset.param];
 
   $('#s-disco').onchange=ev=>a.ponDisco(ev.target.value);
+  $('#s-editar-disco').onclick=()=>{a.ponDisco('borrowed');$('#s-solista').focus()};
   $('#s-solista').onchange=ev=>a.ajusta('vozDisco',ev.target.value);
   $('#s-play').onclick=()=>a.alternar();
   $('#s-usar').onclick=()=>{

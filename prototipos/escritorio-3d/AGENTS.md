@@ -46,7 +46,9 @@ Vite reescribe el HTML y la demo no está probada con él.
 - `musica` con `detail` true o false, al poner o quitar la música.
 - `disco` al cambiar de disco: repinta la etiqueta del vinilo y el panel de Música.
 
-API pública: `AUDIO.play()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `ponDisco('borrowed'|'lofi')`, `cargaCancion(json)`, y `on`, `disco`, `nombreDisco`, `hayCancion`.
+API pública: `AUDIO.play()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `ponDisco('original'|'borrowed'|'lofi'|'ritmo')`, `buscar(segundo)`, `cargaCancion(json)`, y `on`, `disco`, `nombreDisco`, `hayCancion`.
+
+El tocadiscos arranca en `original`. Usa el MP3 ya publicado en la web y el reloj del reproductor para las luces. La versión `borrowed` se interpreta por pistas. Al comparar ambas, comprueba que la primera pausa al entrar en la segunda y que la posición se conserva.
 
 ## Comprobaciones de la escena
 
@@ -66,6 +68,6 @@ La copia para publicar en `public/escritorio/` incluye el HTML con noindex, los 
 
 - Mantén la estética de la web: neón, cristal y reactiva a la música.
 - No quites funciones que ya existen.
-- Todo el sonido se genera en Web Audio. No añadas archivos de audio sin preguntar.
+- Los instrumentos se generan en Web Audio. La versión original de Borrowed Colors se conecta al mismo analizador mediante un elemento de audio. No añadas archivos de audio sin preguntar.
 - Comprueba en el navegador que no hay errores en consola, que el disco carga (`AUDIO.hayCancion === true`) y que las teclas se iluminan al poner música.
 - La versión original vive como artifact privado en claude.ai. Esta copia local es la que se edita a partir de ahora.
