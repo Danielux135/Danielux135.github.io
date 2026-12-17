@@ -26,7 +26,7 @@ window.creaVoces = function creaVoces(ac) {
   const lamina = onda(1, -.04, -.04, .02, .014);
   const arco = onda(1, -.59, .34, -.26, .27, -.16, .13, -.15, .09, -.12, .07, -.055, .08, -.04, .035, -.05, .033, -.023);
   const aire = onda(1, .42, .24, .12, .06, .038, .018, .013);
-  const glotis = onda(1, -.208, .086, -.062, .034, -.027, .018, -.014, .012, -.01, .008, -.005);
+  const glotis = onda(1, -.15, .076, -.038, .029, -.021, .016, -.012, .009, -.007, .005, -.004);
   const grave = onda(1, .37, .25, .085, .087, .035, .04, .02);
   const ruido = ac.createBuffer(1, Math.ceil(ac.sampleRate * .5), ac.sampleRate);
   const blanco = ruido.getChannelData(0);
@@ -169,7 +169,7 @@ window.creaVoces = function creaVoces(ac) {
         const vocal = filtro(aireVocal, 'peaking', 1480, 3.8);
         vocal.gain.value = 5.3;
         const boca = filtro(vocal, 'peaking', 470, 3.5);
-        boca.gain.value = 3.5 + 2.5 * v;
+        boca.gain.value = 2.2 + 2.6 * v;
         boca.frequency.setValueAtTime(470, t);
         boca.frequency.linearRampToValueAtTime(740, t + .094);
         boca.frequency.setTargetAtTime(570, t + .095, .19);
@@ -178,8 +178,10 @@ window.creaVoces = function creaVoces(ac) {
         const une = distancia && Math.abs(distancia) <= 12;
         o.detune.setValueAtTime(une ? distancia * 100 : -15, t);
         o.detune.linearRampToValueAtTime(0, t + (une ? .035 + Math.abs(distancia) * .0016 : .053));
-        vibrato(o, 5.16 + Math.random() * .28, 21, .179);
-        soplo(2650, 1.84, une ? .16 : .35, .074);
+        vibrato(o, 5.16 + Math.random() * .28, 16, .179);
+        // El aire se concentra al principio de la frase y acompaña la vocal.
+        soplo(2650, 1.84, une ? .12 : .31, .074);
+        soplo(1150, 2.1, une ? .09 : .25, .156);
         break;
       }
       case 'marimba': {
