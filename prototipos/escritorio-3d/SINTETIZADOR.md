@@ -11,7 +11,7 @@ en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los 
 
 ### Original con voz
 
-El tocadiscos arranca con la mezcla estéreo publicada en `https://danielux.es/assets/music/Borrowed%20Colors.mp3`.
+La opción «Original con voz» usa la mezcla estéreo publicada en `https://danielux.es/assets/music/Borrowed%20Colors.mp3`.
 Se pide al pulsar reproducir. El máster entra por un canal de grabación independiente que solo pasa por el volumen general y el analizador.
 Su reloj determina la posición y la iluminación del teclado. Los eventos del JSON no disparan instrumentos en este modo.
 Los efectos del sinte se aplican a lo tocado en directo. En Mezcla se ajustan por separado la grabación, las teclas y los pads.
@@ -28,27 +28,27 @@ La edición por pistas y los silencios individuales están disponibles en la ver
 
 ### Borrowed Colors (`discos/borrowed-colors.json`)
 
-El modo instrumental interpreta esta partitura con el sintetizador. En el modo
+El tocadiscos arranca en el modo instrumental al cargar esta partitura. En el modo
 original las notas sirven para animar el teclado mientras suena la grabación.
 El arreglo se escribió por frases a partir de la escucha y del espectro de la
-mezcla estéreo `public/assets/music/Borrowed Colors.mp3`.
+mezcla estéreo `public/assets/music/Borrowed Colors.mp3`. La voz se ha contrastado con el WAV original, una separación vocal de la mezcla y los stems de Suno. Solo se guardan las notas y sus matices.
 
 - La entrada del metal cae a los 2,146 s. Alterna Si3 y Sol#2. A los 5,34 s
   suenan juntos los parciales de 104, 311, 416 y 520 Hz del Sol#2. El Re#4
   aislado entra a los 5,80 s. El filtro se abre con la intensidad.
 - En las pausas de los primeros tarareos, las estrofas y el estribillo, los
   efectos del sintetizador prolongan las vocales sin disparar sus ecos como
-  sílabas nuevas. En la primera subida se mantiene el Sol# del fondo mientras
-  el La# de la voz marca las negras con intensidad decreciente.
+  sílabas nuevas. En la primera subida las respuestas picadas del coro
+  alternan Sol# y La# en su propia pista.
 - La estrofa gira sobre Sol#m · Si · Fa# · Do#. En los estribillos se distingue
   la tercera menor de Sol#m y Re#m. Los redobles se detienen antes del ataque
   vocal y el primer bombo del estribillo entra a los 64,574 s.
 - La rejilla de 139 compases cubre 268,92 s incluida la coda. La referencia de
   tempo del control es 123,78 bpm. Los intervalos entre golpes cambian siguiendo
   la grabación. El control de tempo escala esos intervalos proporcionalmente.
-- La versión incluye 471 notas de melodía, 376 de metal, 109 de piano, 321 de
-  bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 306 charles
-  y 68 golpes de redoble.
+- Hay 403 articulaciones vocales, 44 notas de coro, 341 de metal, 109 de piano,
+  344 de bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 153
+  charles cerrados, 153 abiertos, 153 cierres suaves y 68 golpes de redoble.
 
 #### Regenerar el disco y el MIDI
 
@@ -58,15 +58,16 @@ El script actualiza `discos/borrowed-colors.json` y `borrowed-colors.mid`.
 
 1. Las anclas del pulso se tomaron del metal, el aro y el bombo en la mezcla.
    Entre anclas se interpola la rejilla de semicorcheas.
-2. En `voz` cada frase indica el compás de referencia y grupos
-   `paso/nota MIDI/duración`. Los pasos negativos son anacrusas. Para ajustar
-   la entrada y la intensidad de cada nota se mide la energía de sus cuatro
-   primeros parciales en el centro estéreo. La afinación y las duraciones
-   musicales se conservan sin fragmentar las sílabas por ecos o vibrato.
+2. `fraseo_borrowed.json` contiene la transcripción revisada de melodía y coros.
+   Cada fila guarda inicio y fin en centésimas de segundo, nota MIDI y fuerza.
+   La melodía incluye una quinta columna con la curva de cada articulación.
+   Se conservan las sílabas que repiten nota. El vibrato y los arrastres se
+   interpretan dentro de la nota. Los ataques poco sonoros se han estimado
+   de oído y con la rejilla. `voces()` convierte los tiempos a pasos del disco.
 3. `mapa`, `acompanamiento` y `percusion` describen la armonía por secciones,
    los patrones, los silencios, la dinámica y los cambios de registro.
-4. El MIDI lleva un mapa de tempo y seis pistas musicales, con batería en el
-   canal 10. Los programas General MIDI son aproximaciones a los timbres web.
+4. El MIDI lleva un mapa de tempo y siete pistas musicales, con batería en el
+   canal 10 y pitch bend de ±2 semitonos en la melodía. Los programas General MIDI son aproximaciones a los timbres web.
    Para contrastar el resultado, comparar la entrada, las subidas y las
    respuestas del estribillo con un render Web Audio al tempo original.
 
@@ -78,26 +79,32 @@ estudiar pistas separadas de otras canciones. No intervienen en esta versión.
 - `titulo`, `autor`, `bpm` y `pasos` identifican la canción y el número total
   de semicorcheas. `tiempos` contiene los segundos del comienzo de cada paso y
   un último valor con el final. Si falta, se usa un tempo uniforme.
-- `melodia`, `piano`, `arpegio` y `bajo` contienen entradas
+- `melodia`, `coros`, `piano`, `arpegio` y `bajo` contienen entradas
   `[paso, nota MIDI, duración, intensidad, desfase]`. En `acordes`, la nota
   se sustituye por una lista de notas MIDI. La duración admite fracciones
   de paso. Intensidad de 0 a 1 y desfase de 0 a menos de 1 paso son opcionales.
-  Se pliega la octava solo al iluminar el teclado de 25 teclas.
+  Si una nota cae fuera del teclado visible se ilumina la misma nota de la
+  octava visible más cercana. El sonido conserva su registro.
+- `expresion` contiene una curva por nota de melodía. Cada triple indica
+  posición relativa (0–255), desvío de afinación en cents y amplitud (0–100).
+  La voz «Voz de seda» interpola los puntos en el reloj de Web Audio.
 - `nombres` asocia `[paso, símbolo de acorde]` para la pantalla.
-- `bombo`, `caja`, `aro` y `charles` son listas de pasos. `redoble` contiene
+- `bombo`, `caja`, `aro`, `charles`, `abiertos` y `cierres` son listas de pasos. `redoble` contiene
   parejas `[paso, intensidad]` que disparan la caja, en lugar de las palmas.
 - `energia` guarda la intensidad RMS relativa por compás. El campo heredado
   `transporte_melodia` vale 0 en esta versión.
 
 ## Tocar y editar
 
-- Las teclas blancas y negras envían notas MIDI 48–72. Se pueden mantener, hacer acordes o deslizar los dedos y el puntero entre notas. Las letras sobre las teclas corresponden al teclado del ordenador. Mayús + 1–8 elige un sonido y los signos menos y más cambian la octava.
+- El instrumento abre con 61 teclas MIDI 36–96 (Do2–Do7). El modo de 25 teclas cubre 48–72. El rango se mueve hasta dos octavas hacia arriba o abajo. Las flechas recorren el piano y la tecla Intro sostiene una nota. Se pueden mantener, hacer acordes o deslizar los dedos y el puntero entre notas. Las letras sobre las teclas corresponden al teclado del ordenador. Mayús + 1–8 elige un sonido y los signos menos y más cambian la octava.
+- Reproducir y Pausa comparten un botón y la barra espaciadora. Parar o 0 vuelve al inicio. Se puede tocar con la base en pausa.
+- Las luces indican melodía en cian, coros en violeta, arpegio en ámbar, bajo en verde, piano en rosa, fondo en azul claro y mano en amarillo. En el piano ampliado una franja permite distinguir las pistas que coinciden en la misma tecla.
 - Los números 1–8 corresponden a los pads. El selector Pads asigna percusión, sonidos, patrones de ritmo o silencios de la mezcla. En modo Ritmos los dos últimos pads alternan y detienen el transporte.
 - Pulsa la pantalla OLED para pasar a la siguiente sección. Los cuatro botones bajo los pads abren Sonidos, Ritmos, Mezcla y Efectos. Usa Tab y las flechas en pestañas y deslizadores. «Atajos» muestra las combinaciones.
 - Arrastra los mandos de volumen, filtro, reverb o eco en vertical o usa la rueda del ratón. La semirrueda mueve las notas tocadas hasta dos semitonos y vuelve al centro al soltarla. En Efectos se puede afinar hasta ±50 cents y transportar hasta ±12 semitonos todos los instrumentos tonales. La octava solo afecta a las teclas manuales.
 - Acompañamiento selecciona el disco o el ritmo programado. La barra del disco salta a una posición de la grabación de referencia y arranca desde la semicorchea correspondiente.
 - Ritmos incluye House, Lo-fi, Funk, Pop y Bossa, además de un patrón vacío. Elige la pista de percusión y activa pasos del 1 al 16. Cada patrón ocupa un compás en 4/4. Cambiar de patrón sustituye las ediciones. El ritmo se puede personalizar de 45 a 200 bpm y aplicar swing de 0 a 60 %.
-- En la versión instrumental, Mezcla ajusta y silencia teclado, melodía, piano, arpegio, fondo, bajo, batería y pads. «Melodía del disco» sustituye el instrumento de la voz de Borrowed Colors a partir de la próxima nota.
+- En la versión instrumental, Mezcla ajusta y silencia teclado, melodía, coros, piano, arpegio, fondo, bajo, batería y pads. «Melodía del disco» sustituye el instrumento de la voz de Borrowed Colors a partir de la próxima nota.
 - Los valores se mantienen al salir y volver a entrar mientras la página siga abierta.
 
 ## Procesamiento
@@ -107,7 +114,7 @@ El audio pasa por buses de ganancia independientes. Las pistas melódicas alimen
 ## Instrumentos y percusión
 
 `const motor = creaVoces(ac)` crea un banco para un contexto de Web Audio.
-Cada llamada a `motor.nota(destino, tipo, midi, t, velocidad, duracion, afinacion, anterior)`
+Cada llamada a `motor.nota(destino, tipo, midi, t, velocidad, duracion, afinacion, anterior, curva)`
 toca una nota en el canal elegido. El inicio y la duración se expresan en segundos
 del contexto. La velocidad va de 0 a 1 y afecta al volumen y al timbre.
 Con una duración de `null`, la tecla permanece pulsada hasta llamar a
@@ -120,14 +127,24 @@ su afinación al mover la rueda.
 
 | Tipo | Nombre en pantalla | Cómo suena |
 |---|---|---|
+| `cola` | Piano de cola | 30 muestras estéreo de La0 a Do8, afinadas a la tecla más próxima, con filtro de velocidad y síntesis de respaldo. |
+| `organo` | Órgano rotatorio | Armónicos de rueda fónica y altavoz rotatorio con movimiento estéreo. |
+| `clavinet` | Clavinet | Cuerda pulsada con pastilla, ataque percusivo y resonancia corta. |
 | `piano` | Piano de fieltro | Dos cuerdas ligeramente desafinadas, parciales inarmónicos y ruido de martillo. El brillo y la caída dependen del registro. |
 | `rhodes` | Piano eléctrico | Modulación de frecuencia con relación 2,003 a 1. La intensidad de pulsación modifica el golpe inicial de la lámina. |
-| `lead` | Voz de seda | Melodía instrumental con soplo, tres formantes y vibrato progresivo. Si recibe la nota MIDI `anterior` a una octava o menos, enlaza ambas alturas en 35–54 ms. |
+| `lead` | Voz de seda | Soplo, tres formantes y curva vocal si se suministra. En ausencia de curva, si recibe la nota MIDI `anterior` a una octava o menos, enlaza ambas alturas en 35–54 ms. |
 | `pluck` | Metal suave | Dos sierras a ±3 cents. La velocidad abre el filtro resonante para el crescendo del arpegio inicial de Borrowed Colors. |
 | `cuerdas` | Cuerdas | Dos voces estéreo con vibratos independientes y ruido de arco. |
 | `pad` | Nube | Fondo estéreo con ataque de hasta 480 ms, modulación lenta y cola de 950 ms. |
 | `bajo` | Bajo profundo | Onda de armónicos graves con filtro de ataque breve. |
 | `marimba` | Marimba | Barra percutida con modos a 4,01 y 9,86 veces la frecuencia fundamental y golpe de maza. |
+
+El piano de cola usa [Salamander Grand Piano de Alexander Holm](https://github.com/sfzinstruments/SalamanderGrandPiano),
+con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Las [muestras MP3 de Tone.js](https://tonejs.github.io/audio/salamander/) se solicitan al abrir el instrumento
+con este timbre o al seleccionarlo. Se ajustan inicio, duración, afinación, nivel y filtro
+en memoria. Si faltan muestras, se usa una vecina a cuatro semitonos como máximo
+o se genera el sonido localmente.
 
 `motor.pad(destino, indice, t, velocidad)` sintetiza cada golpe al usarlo por primera
 vez y reutiliza su búfer en las siguientes pulsaciones. Los índices empiezan en 0.
