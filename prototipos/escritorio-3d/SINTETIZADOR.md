@@ -6,34 +6,8 @@ https://claude.ai/artifact/6RWCiTDtGjFwSvkjmXrPdn). El objetivo es que acabe
 siendo un sintetizador de verdad: elegir sonido, poner ritmos, cambiar de tono, etc.
 La copia local de la demo es el `index.html` de esta carpeta (ver `AGENTS.md`).
 
-Todo suena con Web Audio, sin archivos de audio: cada sonido es una función que
-crea osciladores, ruido y filtros. Todo vive dentro de `AUDIO` en `index.html`.
-
-## Sonidos
-
-| Nombre | Función | Cómo está hecho | Dónde se usa |
-|---|---|---|---|
-| Piano lo-fi | `nota(m, t, vel, dur)` | seno + triángulo desafinado 7 cents + armónico x4 con caída corta; paso bajo que se cierra | Teclas tocadas a mano, acordes del lo-fi, piano de Borrowed Colors |
-| Lead «Borrowed» (nuevo) | `lead(m, t, dur, vel)` | sierra (−6 cents) + cuadrada al 45 % (+6 cents); paso bajo con Q 3 que da un golpe de brillo a los 25 ms y se cierra; vibrato de 5,5 Hz y 16 cents que entra a los 0,3 s, solo en notas largas | Melodía (voz) de Borrowed Colors |
-| Pluck (nuevo) | `pluck(m, t, vel)` | cuadrada + triángulo una octava arriba; paso bajo con Q 6 que cae de f×9 a f×1,4 en 160 ms; dura 0,22 s | Arpegio del sinte de Borrowed Colors |
-| Pad (nuevo) | `pad(m, t, dur, vel)` | dos sierras a ±9 cents, paso bajo fijo (f×3, máx. 1,8 kHz), ataque lento de hasta 0,35 s | Acordes de fondo de Borrowed Colors |
-| Bajo | `bajo(m, t, dur)` | triángulo con paso bajo a 520 Hz | Bajo de los dos discos (las notas se doblan a 28–47) |
-| Siseo de vinilo | `ponSiseo(on)` | ruido en bucle, paso banda a 3,2 kHz, muy bajo | Solo en el disco lo-fi |
-
-### Pads (teclas 1 a 8 del ordenador)
-
-| Pad | Sonido |
-|---|---|
-| 1 | Bombo: seno que cae de 150 a 45 Hz |
-| 2 | Caja: ruido con paso alto a 1,4 kHz + cuerpo triangular |
-| 3 | Charles cerrado: ruido corto con paso alto a 7,5 kHz |
-| 4 | Charles abierto: ruido largo con paso alto a 6,5 kHz |
-| 5 | Palmas: tres ráfagas de ruido en paso banda a 1,3 kHz (la palma de Borrowed Colors) |
-| 6 | Tom grave: seno de 120 a 72 Hz |
-| 7 | Tom agudo: seno de 190 a 120 Hz |
-| 8 | Cencerro / clic: cuadrada a 880 Hz + ruido |
-
-Charles de Borrowed Colors: ruido de 90 ms con paso alto a 7,5 kHz, a contratiempo.
+Todo suena con Web Audio. `voces.js` sintetiza los instrumentos y la percusión
+en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los efectos.
 
 ## Ritmos y discos
 
@@ -104,3 +78,43 @@ Las posiciones van en semicorcheas (pasos de 1/16) desde el principio.
 - Silenciar capas del disco (melodía, piano, arpegio, batería) desde los pads.
 - Secuenciador de pads: 16 pasos por pad, editable.
 - Grabar lo que se toca encima del disco.
+
+## Instrumentos y percusión
+
+`const motor = creaVoces(ac)` crea un banco para un contexto de Web Audio.
+Cada llamada a `motor.nota(destino, tipo, midi, t, velocidad, duracion, afinacion, anterior)`
+toca una nota en el canal elegido. El inicio y la duración se expresan en segundos
+del contexto. La velocidad va de 0 a 1 y afecta al volumen y al timbre.
+Con una duración de `null`, la tecla permanece pulsada hasta llamar a
+`voz.soltar(ac.currentTime)` sobre el objeto devuelto. Las notas con duración
+fija también se pueden soltar antes.
+
+La señal de `afinacion`, en cents, se suma a la afinación de todos los osciladores
+tonales de la voz. Al terminar la nota, la conexión se libera. La percusión conserva
+su afinación al mover la rueda.
+
+| Tipo | Nombre en pantalla | Cómo suena |
+|---|---|---|
+| `piano` | Piano de fieltro | Dos cuerdas ligeramente desafinadas, parciales inarmónicos y ruido de martillo. El brillo y la caída dependen del registro. |
+| `rhodes` | Piano eléctrico | Modulación de frecuencia con relación 2,003 a 1. La intensidad de pulsación modifica el golpe inicial de la lámina. |
+| `lead` | Voz de seda | Melodía instrumental con soplo, tres formantes y vibrato progresivo. Si recibe la nota MIDI `anterior` a una octava o menos, enlaza ambas alturas en 35–54 ms. |
+| `pluck` | Metal suave | Dos sierras a ±3 cents. La velocidad abre el filtro resonante para el crescendo del arpegio inicial de Borrowed Colors. |
+| `cuerdas` | Cuerdas | Dos voces estéreo con vibratos independientes y ruido de arco. |
+| `pad` | Nube | Fondo estéreo con ataque de hasta 480 ms, modulación lenta y cola de 950 ms. |
+| `bajo` | Bajo profundo | Onda de armónicos graves con filtro de ataque breve. |
+| `marimba` | Marimba | Barra percutida con modos a 4,01 y 9,86 veces la frecuencia fundamental y golpe de maza. |
+
+`motor.pad(destino, indice, t, velocidad)` sintetiza cada golpe al usarlo por primera
+vez y reutiliza su búfer en las siguientes pulsaciones. Los índices empiezan en 0.
+Cada golpe, salvo el bombo, varía ligeramente de afinación.
+
+| Tecla | Índice | Sonido |
+|---|---|---|
+| 1 | 0 | Bombo con caída hasta 51,9 Hz, transitorio de ruido y saturación suave. |
+| 2 | 1 | Caja con dos resonancias de parche y ruido filtrado de bordonera. |
+| 3 | 2 | Charles cerrado. Apaga el abierto del mismo canal en unos milisegundos. |
+| 4 | 3 | Charles abierto con ruido agudo y parciales metálicos. |
+| 5 | 4 | Palmas con tres ataques espaciados y una cola de ruido. |
+| 6 | 5 | Tom grave a 81 Hz. |
+| 7 | 6 | Tom agudo a 124 Hz. |
+| 8 | 7 | Gota del verso de Borrowed Colors, con resonancias a 703, 880 y 951 Hz. |
