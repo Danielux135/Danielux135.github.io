@@ -412,10 +412,12 @@ function falla(err) {
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 } catch (e) { falla(e); throw e; }
 window.__3d = true;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// El antialias del canvas no suaviza la escena renderizada por EffectComposer.
+const densidadMax = () => Math.min(devicePixelRatio, 1.65);
+renderer.setPixelRatio(densidadMax());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -433,7 +435,7 @@ await Promise.race([
 ]);
 
 /* ---------- utilidades ---------- */
-const ANISO = renderer.capabilities.getMaxAnisotropy();
+const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 const mat = (color, rough = .5, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o });
 function caja(w, h, d, r, m, seg = 2) {
   const rr = Math.min(r, Math.min(w, h, d) / 2 - .001);
@@ -631,7 +633,7 @@ const paredMat = new THREE.MeshLambertMaterial({ color: '#2b3452' });
 const fondoMat = paredMat.clone();
 // Sombreado de las esquinas y de la balda sobre la pared posterior.
 const penumbra = lienzo(512, 512, () => {});
-fondoMat.map = penumbra;
+fondoMat.map = fondoMat.emissiveMap = penumbra;
 const marcoMat = mat('#e8e4dc', .45), zocaloMat = mat('#d9d4ca', .6), patasMat = mat('#2b2f38', .35, .6);
 const baseSueloMat = mat('#20263a', .8);
 const tablas = lienzo(1024, 1024, (x, w, h) => {
@@ -713,7 +715,7 @@ vec3 cielo(vec3 d, bool astros) {
   vec3 c = base(d);
   float e = max(d.y, 0.), mu = max(dot(d, uLuz), 0.);
   if (astros) {
-    float disco = smoothstep(.99989, .99993, mu);
+    float disco = smoothstep(.99995, .999975, mu);
     c = mix(c, mix(vec3(1.15, 1.12, 1.02), vec3(2.6, 2.2, 1.6), uDia), disco);
     vec3 q = floor(d * 520.);
     float hs = h31(q);
@@ -741,7 +743,7 @@ void main() {
   else {
     // Los reflejos se comprimen en la distancia y se deshacen en ondas cortas.
     float fondo = max(-d.y, .0001), rel = atan(d.z, -d.x) - uAz;
-    vec2 p = vec2(rel * 2.4, .58) / (fondo + .026);
+    vec2 p = vec2(rel * 3.2, 1.65) / (fondo + .043);
     float ola = ruido(vec2(p.x * 2.8 + uT * .37, p.y * 1.8)) * .7 +
                 ruido(vec2(p.x * 4.1, p.y * 4.2 + uT * .5)) * .3;
     float cresta = smoothstep(.5, .84, ola) * smoothstep(.001, .034, fondo);
@@ -808,6 +810,9 @@ function montaHabitacion(L) {
     if (c.isInstancedMesh) c.dispose();
   });
   hab.clear();
+  // El fondo se pinta al final de los opacos. La mesa y los objetos ya han
+  // escrito en profundidad y no se sombrea lo que queda oculto tras ellos.
+  hab.renderOrder = 3; mesa.renderOrder = 2; alfombra.renderOrder = 1;
   rackLeds = [];
   const xl = -L.W / 2 - 1.1, xr = L.W / 2 + 3.4, zb = -L.D / 2 - .3, zf = L.D / 2 + 3;
   const fw = xr - xl + GROSOR, fd = zf - zb + GROSOR, fx = (xl - GROSOR + xr) / 2, fz = (zb - GROSOR + zf) / 2;
@@ -1201,6 +1206,45 @@ function movil() {
 // teclado MIDI con pads
 const teclas = [], pads = [];
 let oledTex;
+// Una instancia por control y una llamada por molde. El color de instancia
+// representa luz emitida, independiente del acabado de la tecla o la goma.
+const bancos = [], emision = new THREE.Color();
+function agrupaControles(g) {
+  const moldes = new Map();
+  for (const tecla of [...teclas, ...pads]) {
+    const geo = tecla.geometry;
+    if (!moldes.has(geo)) moldes.set(geo, []);
+    moldes.get(geo).push(tecla);
+    tecla.removeFromParent();
+    tecla.userData.obj = 'teclado';
+  }
+  for (const [geo, controles] of moldes) {
+    const m = controles[0].material.clone();
+    m.emissive.set(0);
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+        'totalEmissiveRadiance += vColor.rgb;');
+    };
+    const banco = new THREE.InstancedMesh(geo, m, controles.length);
+    banco.castShadow = banco.receiveShadow = true;
+    banco.userData.controles = controles;
+    bancos.push(banco); g.add(banco);
+  }
+  actualizaControles();
+}
+function actualizaControles() {
+  for (const banco of bancos) {
+    const controles = banco.userData.controles;
+    for (let i = 0; i < controles.length; i++) {
+      const t = controles[i];
+      t.updateMatrix();
+      banco.setMatrixAt(i, t.matrix);
+      banco.setColorAt(i, emision.copy(t.material.emissive).multiplyScalar(t.material.emissiveIntensity));
+    }
+    banco.instanceMatrix.needsUpdate = banco.instanceColor.needsUpdate = true;
+  }
+}
+
 // Los cuatro recortes posibles de una blanca se reutilizan en las dos octavas.
 function geometriaTecla(negra, izquierda, derecha) {
   const contorno = new THREE.Shape();
@@ -1228,7 +1272,6 @@ function geometriaTecla(negra, izquierda, derecha) {
   const { position, uv } = geo.attributes;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + position.getX(i) / .29, (.9 - position.getZ(i)) / 1.15);
   return toCreasedNormals(geo, 1);
-
 }
 
 function teclado() {
@@ -1338,7 +1381,8 @@ function teclado() {
   const oled = plano(1.55, .363, mat('#000', .29, 0, { emissive: '#fff', emissiveMap: oledTex }));
   pieza(oled, .31, .346, -.615);
   g.userData.ancla = ancla(g, 0, .5, -1.05);
-  fusiona(g, [...teclas, ...pads]);
+  agrupaControles(g);
+  fusiona(g);
   return registra(g, 'teclado');
 }
 function pintaOled(texto) {
@@ -1993,6 +2037,7 @@ const OB = {
   libreta: libreta(), boli: boli(), sobre: sobre(), funda: funda(), taza: taza(), planta: planta(), nota: nota()
 };
 pintaPantalla(quieto ? TOTAL : 0, true);
+pintaArcade(0);
 pintaOled('Danielux');
 
 /* ---------- distribución: horizontal y vertical ---------- */
@@ -2026,9 +2071,10 @@ function aplicaLayout(n) {
     o.visible = !!p; if (!p) continue;
     const y = ['portatil', 'movil', 'teclado', 'tocadiscos', 'libreta', 'boli', 'sobre', 'funda', 'taza', 'planta', 'nota'].includes(id) && inAlfombra(p[0], p[1]) ? .03 : 0;
     if (id === 'movil') o.userData.ancla.position.x = n === 'v' ? -.41 : 0;
-    if (id === 'libreta') o.userData.ancla.position.x = n === 'v' ? -.18 : -.45;
+    if (id === 'libreta') o.userData.ancla.position.set(n === 'v' ? -.18 : -.67, .27, n === 'v' ? -.7 : -.98);
     if (id === 'lampara') o.userData.ancla.position.z = n === 'v' ? .55 : 0;
-    if (id === 'funda') o.userData.ancla.position.z = n === 'v' ? -.81 : -1.1;
+    if (id === 'funda') o.userData.ancla.position.z = n === 'v' ? -.92 : -1.1;
+    if (id === 'sobre') o.userData.ancla.position.z = n === 'v' ? -.1 : -.7;
     o.position.set(p[0], y + (id === 'nota' ? .003 : 0), p[1]); o.rotation.y = p[2]; o.userData.y0 = o.position.y;
   }
   // la lámpara apunta a su zona de luz
@@ -2146,6 +2192,34 @@ function encuadra(puntos, yaw, pit, t) {
   }
   return { d, dx, dy };
 }
+// Mantén la resolución del texto HTML. Solo cambia el búfer 3D tras medir
+// varios fotogramas, con margen entre los umbrales para evitar oscilaciones.
+let muestra = 0, segundos = 0, escala = densidadMax();
+let margenX = 0, margenY = 0;
+function ajustaResolucion(valor) {
+  muestra = segundos = 0; escala = valor;
+  // Con poco margen de GPU, evita renderizar lo que tapa el velo opaco.
+  // Durante la entrada el lienzo siempre ocupa la ventana completa.
+  const recorta = valor < 1 && !INTRO.activa;
+  margenX = recorta ? Math.max(0, Math.floor(region.x - 164)) : 0;
+  margenY = recorta ? Math.max(0, Math.floor(region.y - 64)) : 0;
+  const w = W - margenX, h = H - margenY;
+  Object.assign(canvas.style, {
+    left: margenX + 'px', top: margenY + 'px', width: w + 'px', height: h + 'px'
+  });
+  renderer.setPixelRatio(valor); renderer.setSize(w, h, false);
+  composer.setPixelRatio(valor); composer.setSize(w, h);
+  bloom.setSize(Math.ceil(w * valor / 2), Math.ceil(h * valor / 2));
+}
+function mideFluidez(dt) {
+  if (dt <= 0 || dt > .24 || pendiente) return;
+  segundos += dt; muestra++;
+  if (segundos < 1.35 || muestra < 12) return;
+  const fps = muestra / segundos;
+  muestra = segundos = 0;
+  if (fps < 52 && escala > .66) ajustaResolucion(Math.max(.66, escala * Math.sqrt(fps / 58)));
+  else if (fps > 78 && escala < densidadMax()) ajustaResolucion(Math.min(densidadMax(), escala * 1.12));
+}
 let primeraVez = true;
 function calculaRegion() {
   W = innerWidth; H = innerHeight;
@@ -2160,9 +2234,7 @@ function calculaRegion() {
     region = { x: 8, y, w: W - 16, h: H - y - 30 };
   }
   aplicaLayout(region.w / region.h > 1.12 ? 'h' : 'v');
-  renderer.setSize(W, H, false);
-  composer.setSize(W, H);
-  bloom.setSize(Math.ceil(W * renderer.getPixelRatio() / 2), Math.ceil(H * renderer.getPixelRatio() / 2));
+  ajustaResolucion(densidadMax());
   camera.aspect = W / H;
   const R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
   let pts = [];
@@ -2211,7 +2283,8 @@ function prueba(cx, cy) {
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
   const h = ray.intersectObjects(tocables, false).find(i => i.object.parent && objVisible(i.object));
-  return h ? h.object : null;
+  if (!h) return null;
+  return h.object.userData.controles?.[h.instanceId] ?? h.object;
 }
 function objVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 canvas.addEventListener('pointermove', e => {
@@ -2272,11 +2345,14 @@ function frame() {
   if (!visible || document.hidden) { reloj.getDelta(); return; }
   const dtReal = reloj.getDelta(), dt = Math.min(dtReal, .05), t = reloj.elapsedTime;
   if (pendiente) { calculaRegion(); pendiente = false; }
+  else if (!INTRO.activa) mideFluidez(dtReal);
 
   // tema
   const k = 1 - Math.exp(-dt * 3.2), ob = objetivoTema;
   for (const p of ['hemi', 'sol', 'env', 'foco', 'bombilla', 'interior', 'pantalla', 'pantallaLuz', 'bloom', 'pads', 'sombraSuelo', 'neon', 'led', 'luzNeon', 'ledLuz', 'dia']) actual[p] = lerp(actual[p], ob[p], k);
   paredMat.color.copy(actual.pared); fondoMat.color.copy(actual.fondo);
+  paredMat.emissive.copy(actual.pared).multiplyScalar(.24 + .18 * actual.dia);
+  fondoMat.emissive.copy(actual.fondo).multiplyScalar(.29 + .14 * actual.dia);
   for (const c of COLORES_TEMA) actual[c].lerp(ob[c], k);
   sol.color.copy(actual.solColor); tablasMat.color.copy(actual.tSuelo); alfMat.color.copy(actual.tAlf); hemi.groundColor.copy(actual.hemiSuelo); hemi.color.copy(actual.hemiCielo);
   scene.background = actual.bg;
@@ -2315,6 +2391,8 @@ function frame() {
     tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.negra ? 1.4 : .5) + (sobreTecla === tk ? .12 : 0);
   }
 
+  actualizaControles();
+
   // neón, tira LED y rack
   neonMat.color.setScalar(Math.max(.22, actual.neon * encNeon * (1 + pulso * .05)));
   luzNeon.intensity = actual.luzNeon * encNeon;
@@ -2336,6 +2414,10 @@ function frame() {
   brazo.rotation.y = anguloBrazo + (AUDIO.on ? Math.sin(t * .8) * .004 : 0);
   // Al salir de la cuna se levanta la aguja y solo baja al alcanzar el surco.
   const avance = -anguloBrazo / .47;
+  if ((!brazo.userData.enDisco && avance > .95) || (brazo.userData.enDisco && avance < .05)) {
+    brazo.userData.enDisco = !brazo.userData.enDisco;
+    renderer.shadowMap.needsUpdate = true;
+  }
   brazo.rotation.x = -.008 * (1 - avance) - .07 * Math.sin(Math.PI * avance);
   OB.tocadiscos.userData.led.material.emissiveIntensity = AUDIO.on ? 3 : .2;
 
@@ -2355,7 +2437,7 @@ function frame() {
 
   // máquina recreativa
   arcadeT += dt;
-  if (arcadeT > 1 / 24) { pintaArcade(quieto ? 0 : arcadeT); arcadeT = 0; }
+  if (arcadeT > 1 / 24 && (!quieto || AUDIO.on)) { pintaArcade(quieto ? 0 : arcadeT); arcadeT = 0; }
   OB.arcade.userData.botones.forEach((b, i) => { b.material.emissiveIntensity = .25 + ARC.destellos[i * 2 + 1] * 1.1 + ARC.destellos[i * 2] * .6; });
 
   // hover, saltos y latido
@@ -2367,8 +2449,8 @@ function frame() {
     const bote = quieto ? 0 : Math.sin((1 - ud.salto) * Math.PI * 3) * ud.salto * .08;
     o.position.y = (ud.y0 || 0) + ud.hov * .14 + Math.abs(bote);
     // Una sola actualización al llegar al nuevo apoyo, sin recalcular por cada nota.
-    if (ud.elevado !== (ud.hov > .5)) {
-      ud.elevado = ud.hov > .5;
+    if ((!ud.elevado && ud.hov > .96) || (ud.elevado && ud.hov < .04)) {
+      ud.elevado = !ud.elevado;
       renderer.shadowMap.needsUpdate = true;
     }
     if (id === 'taza' || id === 'planta' || id === 'boli') o.scale.y = 1 + (quieto ? 0 : pulso * .035);
@@ -2410,7 +2492,7 @@ function frame() {
   }
   if (camera.fov !== fov) camera.fov = fov;
   camera.near = cerca; camera.far = lejos;
-  camera.setViewOffset(W, H, -ox, -oy, W, H);
+  camera.setViewOffset(W, H, margenX - ox, margenY - oy, W - margenX, H - margenY);
   if (vista) {
     const R = hab.userData;
     vista.visible = camera.position.x > R.xl - GROSOR + .02;
@@ -2431,7 +2513,8 @@ function frame() {
     if (!o.visible) { e.el.style.display = 'none'; continue; }
     e.el.style.display = '';
     o.userData.ancla.getWorldPosition(v3b).project(camera);
-    const x = (v3b.x * .5 + .5) * W, y = (-v3b.y * .5 + .5) * H;
+    const x = margenX + (v3b.x * .5 + .5) * (W - margenX);
+    const y = margenY + (-v3b.y * .5 + .5) * (H - margenY);
     e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
   }
 
