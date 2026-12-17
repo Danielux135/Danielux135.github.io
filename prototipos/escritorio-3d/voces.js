@@ -16,23 +16,108 @@ window.creaVoces = function creaVoces(ac) {
     f.connect(destino);
     return f;
   }
+  function panorama(destino, valor) {
+    const pan = ac.createStereoPanner();
+    pan.pan.value = valor;
+    pan.connect(destino);
+    return pan;
+  }
 
   // Un espectro por familia. El navegador genera tablas limitadas en banda.
   function onda(...armonicos) {
     return ac.createPeriodicWave(new Float32Array(armonicos.length + 1), new Float32Array([0, ...armonicos]));
   }
-  const macillo = onda(1, .095, -.245, .115, -.085, -.076, .031, 0, -.031, .016, .009);
+  const macillo = onda(1, .062, -.125, .056, -.076, -.038, .022, 0, -.015, .016, .009);
+  const unisono = onda(1, .104, -.075, .11, -.043, .025, 0, -.015);
   const puente = onda(1, -.62, .31, -.19, -.137, .1, -.05, .02);
-  const lamina = onda(1, -.04, -.04, .02, .014);
+  const lamina = onda(1, -.09, -.07, .032, .014);
+  const ruedas = onda(.44, 1, .31, .49, 0, .165, 0, .092);
+  const trompa = onda(1, .63, -.32, .19, -.045, .038);
+  const pastilla = onda(1, .85, -.47, -.11, .26, -.28, .092, .034, .16, -.158, .07, .047, .035, -.068, .06, -.037);
   const arco = onda(1, -.59, .34, -.26, .27, -.16, .13, -.15, .09, -.12, .07, -.055, .08, -.04, .035, -.05, .033, -.023);
   const aire = onda(1, .42, .24, .12, .06, .038, .018, .013);
-  const glotis = onda(1, -.15, .076, -.038, .029, -.021, .016, -.012, .009, -.007, .005, -.004);
+  const glotis = onda(1, -.155, .077, -.047, .031, -.023, .017, -.013, .01, -.007, .005, -.004);
   const grave = onda(1, .37, .25, .085, .087, .035, .04, .02);
   const ruido = ac.createBuffer(1, Math.ceil(ac.sampleRate * .5), ac.sampleRate);
   const blanco = ruido.getChannelData(0);
   for (let i = 0; i < blanco.length; i++) blanco[i] = Math.random() * 2 - 1;
+  const ciclo = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+  const seno = ciclo.getChannelData(0);
+  for (let i = 0; i < seno.length; i++) seno[i] = Math.sin(TAU * i / seno.length);
 
-  function nota(destino, tipo, midi, tiempo, velocidad = 1, duracion = null, afinacion, anterior) {
+  // Salamander Grand Piano, Alexander Holm (CC BY 3.0). Las grabaciones
+  // estéreo sólo se solicitan al elegir el piano de cola.
+  const grabaciones = new Map(), avisos = new Set();
+  const teclas = Array.from({length: 30}, (_, i) => 21 + i * 3)
+    .sort((a, b) => Math.abs(a - 60) - Math.abs(b - 60));
+  let carga;
+  async function cargaTecla(midi) {
+    const nombre = ['C', 'Ds', 'Fs', 'A'][(midi % 12) / 3] + (Math.floor(midi / 12) - 1);
+    const control = new AbortController();
+    const limite = setTimeout(() => control.abort(), 15000);
+    try {
+      const r = await fetch('https://tonejs.github.io/audio/salamander/' + nombre + '.mp3',
+        {signal: control.signal, referrerPolicy: 'no-referrer'});
+      if (!r.ok) return;
+      const original = await ac.decodeAudioData(await r.arrayBuffer());
+      const sr = original.sampleRate, canales = original.numberOfChannels;
+      // Medimos los primeros 400 ms. Dejar intactos los primeros 2 ms del
+      // macillo evita tanto el silencio del MP3 como el clic al cortar.
+      const n = Math.min(original.length, Math.round(sr * .4));
+      let pico = 0, energia = 0, inicio = n;
+      for (let c = 0; c < canales; c++) {
+        const x = original.getChannelData(c);
+        for (let i = 0; i < n; i++) {
+          const a = Math.abs(x[i]);
+          pico = Math.max(pico, a);
+          energia += a * a;
+          if (a > .004) inicio = Math.min(inicio, i);
+        }
+      }
+      if (!pico || inicio === n) return;
+      const rms = Math.sqrt(energia / (n * canales));
+      const nivel = Math.min(.32 / pico, 2.1, (.068 / rms) ** .74);
+      inicio = Math.max(0, inicio - Math.round(.002 * sr));
+      // Las tomas duran hasta 25 s. Se conserva más caída en los graves y
+      // se funde el último segundo de las colas largas para limitar memoria.
+      const max = sr * (midi <= 45 ? 14 : midi <= 63 ? 9 : midi <= 78 ? 6 : 5);
+      const largo = Math.min(original.length - inicio, max);
+      const buffer = ac.createBuffer(canales, largo, sr);
+      for (let c = 0; c < canales; c++) {
+        const x = buffer.getChannelData(c);
+        x.set(original.getChannelData(c).subarray(inicio, inicio + largo));
+        if (largo === max) {
+          for (let i = 1; i < sr; i++) x[largo - i] *= i / sr;
+        }
+      }
+      grabaciones.set(midi, {buffer, nivel});
+    } catch {
+      // Sin red o sin decodificador MP3 sigue disponible el piano sintetizado.
+      return;
+    } finally {
+      clearTimeout(limite);
+    }
+    for (const aviso of avisos) aviso(grabaciones.size, teclas.length);
+  }
+
+  function precarga(aviso) {
+    if (typeof aviso === 'function') {
+      if (grabaciones.size) aviso(grabaciones.size, teclas.length);
+      avisos.add(aviso);
+    }
+    if (!carga) {
+      const faltan = teclas.filter(m => !grabaciones.has(m));
+      async function siguiente() {
+        while (faltan.length) await cargaTecla(faltan.shift());
+      }
+      carga = Promise.all([siguiente(), siguiente(), siguiente()])
+        .then(() => grabaciones.size)
+        .finally(() => { carga = null; avisos.clear(); });
+    }
+    return carga;
+  }
+
+  function nota(destino, tipo, midi, tiempo, velocidad = 1, duracion = null, afinacion, anterior, curva) {
     const t = Math.max(0, tiempo);
     const v = limita(velocidad, 0, 1);
     const f = 440 * 2 ** ((midi - 69) / 12);
@@ -54,12 +139,7 @@ window.creaVoces = function creaVoces(ac) {
       for (const o of fuentes) o.stop(inicio + cola);
     }
 
-    function oscilador(salida, forma, frecuencia, cents = 0) {
-      const o = ac.createOscillator();
-      if (typeof forma === 'string') o.type = forma;
-      else o.setPeriodicWave(forma);
-      o.frequency.value = frecuencia;
-      o.detune.value = cents;
+    function afina(o) {
       if (afinacion) {
         afinacion.connect(o.detune);
         o.onended = () => {
@@ -67,6 +147,15 @@ window.creaVoces = function creaVoces(ac) {
           try { afinacion.disconnect(o.detune); } catch { /* Rueda ya desconectada. */ }
         };
       }
+    }
+
+    function oscilador(salida, forma, frecuencia, cents = 0) {
+      const o = ac.createOscillator();
+      if (typeof forma === 'string') o.type = forma;
+      else o.setPeriodicWave(forma);
+      o.frequency.value = frecuencia;
+      o.detune.value = cents;
+      afina(o);
       o.connect(salida);
       o.start(t);
       fuentes.push(o);
@@ -83,6 +172,18 @@ window.creaVoces = function creaVoces(ac) {
       fuentes.push(lfo);
     }
 
+    // Todas las notas del acorde comparten la fase del altavoz, aunque se
+    // pulsen en momentos distintos. El motor se detiene al liberar cada voz.
+    function rotor(hz, fase = 0) {
+      const lfo = ac.createBufferSource();
+      lfo.buffer = ciclo;
+      lfo.loop = true;
+      lfo.playbackRate.value = hz;
+      lfo.start(t, (t * hz + fase) % 1);
+      fuentes.push(lfo);
+      return lfo;
+    }
+
     function envolvente(pico, ataque, nivel, caida, liberacion) {
       const a = Math.min(ataque, hasta * .55);
       const nivelMax = pico * v;
@@ -92,10 +193,10 @@ window.creaVoces = function creaVoces(ac) {
       cola = liberacion;
     }
 
-    function soplo(hz, q, nivel, caida) {
+    function soplo(hz, q, nivel, caida, salida = tono) {
       const fuente = ac.createBufferSource();
       fuente.buffer = ruido;
-      const g = ganancia(tono, 0);
+      const g = ganancia(salida, 0);
       g.gain.setValueAtTime(nivel, t);
       g.gain.setTargetAtTime(0, t, caida);
       fuente.connect(filtro(g, 'bandpass', corte(hz), q));
@@ -109,35 +210,93 @@ window.creaVoces = function creaVoces(ac) {
       oscilador(g, forma, f * multiple);
     }
 
+    // Durante la carga se puede usar una tecla próxima sin desplazar más de
+    // una tercera mayor. Si aún no existe, la síntesis responde al instante.
+    if (tipo === 'cola' && grabaciones.size) {
+      let centro;
+      for (const n of grabaciones.keys()) {
+        if (centro == null || Math.abs(n - midi) < Math.abs(centro - midi)) centro = n;
+      }
+      if (Math.abs(centro - midi) <= 4) {
+        const {buffer, nivel} = grabaciones.get(centro);
+        const fuente = ac.createBufferSource();
+        fuente.buffer = buffer;
+        fuente.playbackRate.value = 2 ** ((midi - centro) / 12);
+        afina(fuente);
+        envolvente(nivel, .002, 1, .1, .56);
+        fuente.connect(filtro(tono, 'lowpass', corte(2300 + v * v * 14500), -3));
+        fuente.start(t);
+        fuentes.push(fuente);
+        if (Number.isFinite(hasta)) soltar(t + hasta);
+        return {soltar};
+      }
+    }
+
     switch (tipo) {
+      case 'organo': {
+        // Tiradores de 16', 8', 5⅓', 4' y 2⅔'. El tambor gira más despacio
+        // que la trompa y la percusión de tercer armónico muere al principio.
+        envolvente(.216, .006, .91, .095, .097);
+        const tambor = panorama(tono, 0), agudo = panorama(tono, 0);
+        const a = oscilador(ganancia(tambor, .86), ruedas, f / 2);
+        const b = oscilador(ganancia(agudo, .35), trompa, f * 2);
+        rotor(.81).connect(ganancia(tambor.pan, .36));
+        rotor(.81, .25).connect(ganancia(a.detune, 3.1));
+        rotor(4.97).connect(ganancia(agudo.pan, .73));
+        rotor(4.97, .25).connect(ganancia(b.detune, 12));
+        parcial(3, .31, .093);
+        soplo(3050, 1.1, .41, .005);
+        break;
+      }
+      case 'clavinet': {
+        // Pulso de goma contra la cuerda y cancelación entre las dos pastillas.
+        envolvente(.237, .002, .41, .067, .092);
+        tono.gain.setTargetAtTime(0, t + .157, .51);
+        const muesca = filtro(tono, 'notch', corte(f * 3.92), 1.8);
+        const lp = filtro(muesca, 'lowpass', corte(1200 + 7600 * v * v), .6);
+        lp.frequency.setTargetAtTime(corte(f * 3.4), t + .014, .079);
+        oscilador(lp, pastilla, f);
+        parcial(2.003, .26, .119, puente);
+        soplo(1630, 1.3, .58, .007);
+        break;
+      }
       case 'rhodes': {
         // La púa excita la lámina. El índice de FM se relaja mucho antes
         // que el cuerpo de la nota y cambia con la fuerza de pulsación.
-        envolvente(.186, .005, 0, 1.24, .39);
-        const portadora = oscilador(tono, lamina, f);
-        const indice = ganancia(portadora.frequency, f * (.16 + 1.97 * v * v));
-        indice.gain.setTargetAtTime(f * .11, t + .005, .117);
+        envolvente(.211, .004, 0, 1.39, .475);
+        const pan = panorama(tono, 0);
+        rotor(4.35).connect(ganancia(pan.pan, .38));
+        const portadora = oscilador(pan, lamina, f);
+        const indice = ganancia(portadora.frequency, f * (.35 + 2.25 * v * v));
+        indice.gain.setTargetAtTime(f * .19, t + .005, .174);
         oscilador(indice, 'sine', f * 2.003);
-        parcial(4.014, .28 * v, .122);
-        soplo(2200, .8, .148, .009);
+        parcial(4.014, .19 * v, .176);
+        parcial(7.025, .097 * v, .064);
+        soplo(2180, .8, .21, .012);
         break;
       }
       case 'cuerdas':
       case 'pad': {
         const cuerda = tipo === 'cuerdas';
-        envolvente(cuerda ? .205 : .173, cuerda ? .115 : .48, .83, .51, cuerda ? .47 : .95);
+        envolvente(cuerda ? .215 : .185, cuerda ? .105 : .47, .83, .51, cuerda ? .59 : 1.09);
         const lp = filtro(tono, 'lowpass', corte(f * 1.8), -2);
         lp.frequency.setValueAtTime(corte(f * 1.8), t);
         lp.frequency.exponentialRampToValueAtTime(corte(cuerda ? 2400 + 3300 * v : 1000 + 1700 * v), t + Math.min(.7, hasta * .7));
         lp.frequency.setTargetAtTime(corte(Math.max(f * 2, cuerda ? 2400 : 830)), t + .72, 1.5);
         for (const lado of [-1, 1]) {
-          const pan = ac.createStereoPanner();
-          pan.pan.value = lado * .48;
-          pan.connect(lp);
-          const o = oscilador(ganancia(pan, .57), cuerda ? arco : aire, f, lado * (cuerda ? 4.5 : 6));
+          const pan = panorama(lp, lado * (cuerda ? .55 : .74));
+          const o = oscilador(ganancia(pan, .48), cuerda ? arco : aire, f, lado * (cuerda ? 4.5 : 6));
           vibrato(o, cuerda ? 5 + lado * .43 : .42 + lado * .13, cuerda ? 7 : 3.8, .085);
         }
+        oscilador(ganancia(lp, .23), cuerda ? aire : 'sine', f);
         if (cuerda) soplo(2020, .68, .18, .105);
+        else {
+          // La octava aparece lentamente detrás del acorde.
+          const brillo = ganancia(lp, 0);
+          brillo.gain.setTargetAtTime(.148, t + .245, .49);
+          oscilador(brillo, aire, f * 2, 1.6);
+          rotor(.18).connect(ganancia(lp.frequency, 255));
+        }
         break;
       }
       case 'pluck': {
@@ -152,36 +311,71 @@ window.creaVoces = function creaVoces(ac) {
         break;
       }
       case 'bajo': {
-        envolvente(.345, .007, .66, .111, .133);
+        // El disco lleva una línea monofónica. En el teclado pueden sonar
+        // varios bajos al mismo tiempo y hace falta margen para el acorde.
+        envolvente(duracion == null ? .204 : .345, .007, .66, .111, .133);
         const lp = filtro(tono, 'lowpass', corte(f * (5 + 6 * v)), -.8);
         lp.frequency.setTargetAtTime(corte(f * 2.45), t + .011, .048);
         oscilador(lp, grave, f);
         break;
       }
       case 'lead': {
-        // Tres formantes, un pequeño soplo inicial y vibrato tardío.
-        // El portamento sólo se solicita si ambas notas comparten frase.
-        // En el registro agudo el fundamental atraviesa el primer formante.
+        // El disco puede llevar una curva de entonación y dinámica por sílaba.
+        // La rueda sigue sumándose a detune incluso con la curva automatizada.
+        const guiada = Number.isFinite(hasta) && (Array.isArray(curva) || ArrayBuffer.isView(curva)) && curva.length >= 3 &&
+          curva.length % 3 === 0 && curva.every(Number.isFinite);
+        const expresion = ganancia(tono, 1);
         const compensa = limita((midi - 68) / 8, 0, 1);
-        envolvente(.177 * (1 - .27 * compensa), .038, .78, .163, .195);
-        const aireVocal = filtro(tono, 'peaking', 2780, 4);
-        aireVocal.gain.value = 8.5;
+        const nivel = (guiada ? .208 : .183) * (1 - .26 * compensa);
+        if (guiada) envolvente(nivel, .012, .94, .094, .105);
+        else envolvente(nivel, .029, .8, .165, .21);
+        const aireVocal = filtro(expresion, 'peaking', 2780, 4);
+        aireVocal.gain.value = 6.7;
         const vocal = filtro(aireVocal, 'peaking', 1480, 3.8);
-        vocal.gain.value = 5.3;
-        const boca = filtro(vocal, 'peaking', 470, 3.5);
-        boca.gain.value = 2.2 + 2.6 * v;
-        boca.frequency.setValueAtTime(470, t);
-        boca.frequency.linearRampToValueAtTime(740, t + .094);
-        boca.frequency.setTargetAtTime(570, t + .095, .19);
+        vocal.gain.value = 4.7;
+        const boca = filtro(vocal, 'peaking', 495, 2.6);
+        boca.gain.value = 2.4 + 2.25 * v;
+        const ataque = Math.min(.083, hasta * .42);
+        boca.frequency.setValueAtTime(495, t);
+        boca.frequency.linearRampToValueAtTime(680 + v * 125, t + ataque);
+        boca.frequency.setTargetAtTime(600, t + ataque + .001, .155);
         const o = oscilador(boca, glotis, f);
+        // Añade el brillo breve de una lámina al inicio de cada sílaba.
+        // Sigue la misma curva de altura que el cuerpo de la nota.
+        if (guiada) {
+          const brillo=ganancia(expresion, .2*v);
+          brillo.gain.setTargetAtTime(.034,t+.009,.071);
+          const octava=oscilador(brillo, lamina, f*2.002);
+          for (let j=0;j<curva.length;j+=3) {
+            const tiempo=t+hasta*curva[j]/255;
+            if (!j) octava.detune.setValueAtTime(curva[j+1],t);
+            octava.detune.linearRampToValueAtTime(curva[j+1],tiempo);
+          }
+        }
         const distancia = Number.isFinite(anterior) ? anterior - midi : 0;
-        const une = distancia && Math.abs(distancia) <= 12;
-        o.detune.setValueAtTime(une ? distancia * 100 : -15, t);
-        o.detune.linearRampToValueAtTime(0, t + (une ? .035 + Math.abs(distancia) * .0016 : .053));
-        vibrato(o, 5.16 + Math.random() * .28, 16, .179);
-        // El aire se concentra al principio de la frase y acompaña la vocal.
-        soplo(2650, 1.84, une ? .12 : .31, .074);
-        soplo(1150, 2.1, une ? .09 : .25, .156);
+        const une = distancia !== 0 && Math.abs(distancia) <= 12;
+        if (guiada) {
+          // Triples [posición 0–255, cents relativos, amplitud 0–100].
+          // Interpolar en cents conserva el dibujo al cambiar de BPM.
+          const comienzo = t + hasta * limita(curva[0] / 255, 0, 1);
+          o.detune.setValueAtTime(curva[1], t);
+          expresion.gain.setValueAtTime(limita(curva[2] / 100, 0, 1), t);
+          if (comienzo > t) {
+            o.detune.setValueAtTime(curva[1], comienzo);
+            expresion.gain.setValueAtTime(limita(curva[2] / 100, 0, 1), comienzo);
+          }
+          for (let i = 3; i < curva.length; i += 3) {
+            const instante = t + hasta * limita(curva[i] / 255, 0, 1);
+            o.detune.linearRampToValueAtTime(curva[i + 1], instante);
+            expresion.gain.linearRampToValueAtTime(limita(curva[i + 2] / 100, 0, 1), instante);
+          }
+        } else {
+          o.detune.setValueAtTime(une ? distancia * 100 : -15, t);
+          o.detune.linearRampToValueAtTime(0, t + (une ? .035 + Math.abs(distancia) * .0016 : .053));
+          vibrato(o, 5.16 + Math.random() * .28, 16, .179);
+        }
+        soplo(2650, 1.84, guiada ? .36 : une ? .12 : .31, .038, expresion);
+        soplo(1150, 2.1, guiada ? .23 : une ? .09 : .25, .099, expresion);
         break;
       }
       case 'marimba': {
@@ -192,19 +386,30 @@ window.creaVoces = function creaVoces(ac) {
         soplo(1320, 1.1, .42, .013);
         break;
       }
-      default: { // Piano de fieltro
+      case 'cola':
+      default: { // El fieltro amortigua el ataque y acorta la resonancia.
+        const colaLarga = tipo === 'cola';
         const escala = limita((midi - 36) / 54, 0, 1);
-        envolvente(.212, .003, .61, .075, .348);
-        tono.gain.setTargetAtTime(0, t + .214, 1.34 - escala * .94);
-        const lp = filtro(tono, 'lowpass', corte(f * (4 + 7 * v)), -3);
-        lp.frequency.setTargetAtTime(corte(f * 2.54), t + .024, .102);
-        oscilador(ganancia(lp, .68), macillo, f, -1.85);
-        oscilador(ganancia(lp, .4), macillo, f, 2.38);
-        // La rigidez de la cuerda estira los parciales superiores.
-        parcial(2.0012 + .002 * escala, .18 + .19 * v, .28, puente);
-        parcial(3.005 + .006 * escala, .335 * v, .11, puente);
-        soplo(470, 2.1, .71, .021);
-        soplo(1050 + 2100 * v, .66, .26 + .31 * v, .011);
+        const brillo = colaLarga ? 1 : .51;
+        envolvente(colaLarga ? .194 : .225, colaLarga ? .002 : .005, .64, .096, colaLarga ? .51 : .34);
+        tono.gain.setTargetAtTime(0, t + .227, (1.79 - escala * 1.14) * (colaLarga ? 1.24 : .79));
+        const caja = panorama(tono, .58 * (escala - .5));
+        const lp = filtro(caja, 'lowpass', corte(f * (3 + 9 * brillo * v)), -3);
+        lp.frequency.setTargetAtTime(corte(f * (1.8 + brillo)), t + .022, .164);
+        // Las cuerdas en unísono laten levemente al mantenerse pulsada la tecla.
+        oscilador(ganancia(lp, .66), macillo, f, -1.25);
+        oscilador(ganancia(lp, .41), unisono, f, 1.74);
+        // La rigidez de la cuerda estira progresivamente los modos superiores.
+        const rigidez = .00024 + .00059 * escala * escala;
+        const modo = n => n * Math.sqrt(1 + rigidez * (n * n - 1));
+        parcial(modo(2), .18 + brillo * .3 * v, .57, puente);
+        parcial(modo(3), .29 * brillo * v, .265, puente);
+        if (colaLarga) {
+          parcial(modo(5), .176 * v, .192, unisono);
+          parcial(modo(8), .126 * v * v, .094, puente);
+        }
+        soplo(420 + 160 * escala, 1.9, .88, .024);
+        soplo(880 + 2700 * brillo * v, .82, .22 + .42 * brillo * v, .012);
         break;
       }
     }
@@ -297,5 +502,5 @@ window.creaVoces = function creaVoces(ac) {
     s.connect(g);
     s.start(tiempo);
   }
-  return { nota, pad };
+  return { nota, pad, precarga, get muestras() { return grabaciones.size; }, totalMuestras: teclas.length };
 };
