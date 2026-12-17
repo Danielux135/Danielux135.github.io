@@ -779,28 +779,109 @@ function decora(g) { scene.add(g); return g; }
 
 // portátil
 let pantallaTex, pantallaMat, luzPantalla;
+// Las dos carcasas comparten el cepillado fino y la junta de vidrio.
+const satinado = lienzo(256, 256, (x, w, h) => {
+  const img = x.createImageData(w, h);
+  let seed = 59;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let j = 0; j < h; j++) {
+    const veta = 182 + rnd() * 40;
+    for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4;
+      img.data[k + 1] = veta + rnd() * 32;
+      img.data[k + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+}, false);
+const aluminio = mat('#c8d0dc', .42, .69, { roughnessMap: satinado });
+const junta = mat('#090c12', .42, .12);
+const vidrio = fisico('#080b13', .25, .08, { clearcoat: .44, clearcoatRoughness: .19 });
+
 function portatil() {
   const g = new THREE.Group();
-  const alu = mat('#b9bec7', .32, .75);
-  const base = caja(3, .1, 2.05, .05, alu); base.position.y = .05; g.add(base);
-  const tec = lienzo(512, 184, (x, w, h) => {
-    x.fillStyle = '#12151b'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2f38';
-    const filas = [14, 14, 13, 12, 9], kh = 30, gap = 5;
-    filas.forEach((n, r) => { const kw = (w - 16 - (n - 1) * gap) / n; for (let i = 0; i < n; i++) { x.beginPath(); x.roundRect(8 + i * (kw + gap), 8 + r * (kh + gap), kw, kh, 5); x.fill(); } });
+  pon(g, placa(2.94, .026, 1.99, .12, junta, .012), 0, .013, 0);
+  pon(g, placa(3, .091, 2.05, .12, aluminio, .018), 0, .055, 0);
+
+  // Un único atlas de serigrafía para todas las teclas, incluso las de distinto ancho.
+  const ancho = 2.54, paso = ancho / 15, z0 = -.877;
+  const filas = [
+    [['esc', 1.5], ...Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)), ['◉', 1.5]],
+    [..."º1234567890'¡", ['←', 2]],
+    [['tab', 1.5], ...'QWERTYUIOP`+', ['Ç', 1.5]],
+    [['bloq', 1.75], ...'ASDFGHJKLÑ´', ['intro', 2.25]],
+    [['⇧', 1.25], ...'<ZXCVBNM,.-', ['⇧', 2.75]],
+    ['fn', 'ctrl', ['alt', 1.25], ['cmd', 1.5], ['', 4.5], ['cmd', 1.5], ['alt', 1.25], '←', '↕', '→']
+  ];
+  const piezas = filas.flatMap((fila, i) => {
+    let u = 0;
+    return fila.map(tecla => {
+      const [txt, n] = Array.isArray(tecla) ? tecla : [tecla, 1];
+      const pieza = { txt, n, u, i };
+      u += n;
+      return pieza;
+    });
   });
-  const teclas = plano(2.62, .94, mat('#ffffff', .7, 0, { map: tec })); teclas.position.set(0, .101, -.36); g.add(teclas);
-  const pad = plano(1.05, .62, mat('#a6abb5', .28, .6)); pad.position.set(0, .101, .56); g.add(pad);
-  const bis = new THREE.Group(); bis.position.set(0, .1, -1); bis.rotation.x = -.3; g.add(bis);
-  const tapa = caja(3, 2, .07, .04, alu); tapa.position.y = 1; bis.add(tapa);
-  const cristal = new THREE.Mesh(new THREE.PlaneGeometry(2.93, 1.93), encima(mat('#07090d', .25, .2), -2)); cristal.position.set(0, 1, .038); bis.add(cristal);
+  const atlas = lienzo(1536, 600, (x, w, h) => {
+    x.fillStyle = '#222734'; x.fillRect(0, 0, w, h);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const { txt, n, u, i } of piezas) {
+      x.fillStyle = txt === '◉' ? '#54dfff' : '#e5ebf5';
+      x.font = !i || txt.length > 1 ? '600 20px Inter, sans-serif' : '600 28px Inter, sans-serif';
+      x.fillText(txt, (u + n / 2) * w / 15, (i + .5) * h / 6);
+    }
+  });
+  const grafito = mat('#ffffff', .53, 0, { map: atlas, emissive: '#ddeaff', emissiveMap: atlas, emissiveIntensity: .23 });
+  pon(g, placa(2.57, .007, .979, .045, junta, .003), 0, .103, -.4);
+  const moldes = new Map();
+  for (const { n, u, i } of piezas) {
+    const alto = i ? paso : .106, z = z0 + (i ? .106 + paso * (i - .5) : .053);
+    const molde = n + '/' + alto;
+    if (!moldes.has(molde)) moldes.set(molde, placa(n * paso - .014, .027, alto - .014, .023, grafito, .006, 2).geometry);
+    const geo = moldes.get(molde).clone(), uv = geo.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setXY(j, (u + uv.getX(j) * n) / 15, (5 - i + uv.getY(j)) / 6);
+    pon(g, malla(geo, grafito), -ancho / 2 + (u + n / 2) * paso, .119, z);
+  }
+  // Rejillas microperforadas, puertos y muesca de apertura.
+  const rejilla = lienzo(80, 640, (x, w, h) => {
+    x.fillStyle = '#a0a5b0'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#171a22';
+    for (let y = 5; y < h; y += 10) for (let i = 5; i < w; i += 10) {
+      x.beginPath(); x.arc(i, y, 3.1, 0, Math.PI * 2); x.fill();
+    }
+  });
+  const altavoz = mat('#fff', .4, .58, { map: rejilla });
+  for (const lado of [-1, 1]) {
+    pon(g, plano(.104, .867, altavoz), lado * 1.386, .102, -.4);
+    for (const z of [-.721, -.512]) pon(g, caja(.01, .032, .132, .004, junta, 1), lado * 1.496, .058, z);
+  }
+  pon(g, caja(.53, .014, .009, .004, junta, 1), 0, .081, 1.021);
+  pon(g, placa(1.205, .005, .701, .057, mat('#586171', .35, .58), .002), 0, .102, .55);
+  pon(g, placa(1.18, .007, .676, .045, mat('#adb7c6', .4, .43), .003), 0, .105, .55);
+
+  const bis = new THREE.Group();
+  pon(g, bis, 0, .12, -.975); bis.rotation.x = -.3;
+  const eje = (x, r, largo, m) => {
+    const me = malla(new THREE.CylinderGeometry(r, r, largo, 20), m);
+    pon(g, me, x, bis.position.y, bis.position.z).rotation.z = Math.PI / 2;
+  };
+  eje(0, .044, 2.19, junta);
+  for (const s of [-1, 1]) eje(s * 1.192, .048, .196, aluminio);
+  pon(bis, placa(3, .056, 2, .101, aluminio, .012), 0, 1, 0).rotation.x = Math.PI / 2;
+  pon(bis, placa(2.96, .011, 1.96, .084, vidrio), 0, 1, .032).rotation.x = Math.PI / 2;
+  const camara = malla(new THREE.CylinderGeometry(.021, .023, .004, 16), aluminio);
+  pon(bis, camara, 0, 1.943, .039).rotation.x = Math.PI / 2;
+  const lente = malla(new THREE.SphereGeometry(.017, 16, 8), vidrio);
+  pon(bis, lente, 0, 1.943, .041).scale.z = .3;
   pantallaTex = lienzo(1024, 640, () => { });
-  pantallaMat = encima(new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: pantallaTex, roughness: .6 }), -8);
-  const pant = new THREE.Mesh(new THREE.PlaneGeometry(2.76, 1.72), pantallaMat); pant.position.set(0, 1.04, .042); bis.add(pant);
-  luzPantalla = new THREE.PointLight('#79d4ff', 0, 7, 1.8); luzPantalla.position.set(0, .8, 1.9); bis.add(luzPantalla);
+  pantallaMat = mat('#000000', .55, 0, { emissive: '#ffffff', emissiveMap: pantallaTex });
+  pon(bis, placa(2.82, .006, 1.7625, .036, pantallaMat, .002), 0, 1.024, .039).rotation.x = Math.PI / 2;
+  luzPantalla = new THREE.PointLight('#79d4ff', 0, 7, 1.8);
+  pon(bis, luzPantalla, 0, .8, 1.9);
   g.userData.ancla = ancla(bis, 0, 2.3, 0);
+  fusiona(g);
   return registra(g, 'portatil');
 }
-
 // código que se va escribiendo en la pantalla
 const CODIGO = [
   [['// escritorio.js · danielux.es', '#64708c']],
@@ -847,28 +928,57 @@ function pintaPantalla(chars, cursor) {
 // móvil con una web en pantalla
 function movil() {
   const g = new THREE.Group();
-  const cuerpo = caja(.8, .08, 1.6, .1, mat('#1b1d23', .35, .45)); cuerpo.position.y = .04; g.add(cuerpo);
+  pon(g, placa(.8, .075, 1.6, .13, aluminio, .012, 8), 0, .0375, 0);
+  pon(g, placa(.789, .014, 1.589, .124, vidrio, .005, 8), 0, .078, 0);
+  for (const [lado, z, largo] of [[1, -.188, .19], [-1, -.403, .13], [-1, -.235, .13]]) {
+    pon(g, caja(.018, .027, largo, .007, aluminio), lado * .403, .04, z);
+  }
+  const agujero = new THREE.CylinderGeometry(.009, .009, .005, 8);
+  for (const s of [-1, 1]) {
+    for (const z of [-.551, .551]) pon(g, caja(.005, .053, .012, .001, junta, 1), s * .398, .038, z);
+    for (let i = 0; i < 5; i++) pon(g, malla(agujero, junta), s * (.124 + .031 * i), .0375, .799).rotation.x = Math.PI / 2;
+  }
+  pon(g, caja(.136, .034, .007, .002, junta, 1), 0, .0375, .798);
+
   const t = lienzo(360, 740, (x, w, h) => {
-    x.fillStyle = '#080d1a'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#1c2540'; x.beginPath(); x.arc(42, 50, 18, 0, 7); x.fill();
-    x.fillStyle = '#dde4f0'; x.font = '800 22px Montserrat'; x.fillText('Danielux', 70, 58);
-    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
-    x.font = '800 40px Montserrat'; x.fillStyle = '#dde4f0'; x.fillText('Tu web,', 26, 160); x.fillStyle = gr; x.fillText('a medida', 26, 206);
-    x.fillStyle = '#5a6880'; [250, 274].forEach((y, i) => { x.fillRect(26, y, i ? 200 : 290, 10); });
-    x.fillStyle = gr; x.beginPath(); x.roundRect(26, 312, 170, 48, 12); x.fill();
-    x.fillStyle = '#fff'; x.font = '700 18px Montserrat'; x.fillText('Ver demos', 58, 343);
-    [[26, 400], [188, 400], [26, 560], [188, 560]].forEach(([cx, cy], i) => {
-      x.fillStyle = '#121a2e'; x.beginPath(); x.roundRect(cx, cy, 146, 140, 14); x.fill();
-      x.fillStyle = ['#00c8ff', '#8b5cf6', '#f59e8b', '#34d399'][i]; x.globalAlpha = .75; x.beginPath(); x.roundRect(cx + 12, cy + 12, 122, 70, 9); x.fill(); x.globalAlpha = 1;
-      x.fillStyle = '#5a6880'; x.fillRect(cx + 12, cy + 98, 90, 8); x.fillRect(cx + 12, cy + 116, 60, 8);
+    const gr = x.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
+    const rect = (color, a, b, ancho, alto, r) => {
+      x.fillStyle = color; x.beginPath(); x.roundRect(a, b, ancho, alto, r); x.fill();
+    };
+    rect('#080d1a', 0, 0, w, h, 0);
+    x.fillStyle = '#dde4f0'; x.font = '600 15px Inter'; x.fillText('9:41', 35, 29);
+    rect('#000', 135, 9, 90, 27, 16); rect('#203753', 201, 16, 13, 13, 7); rect('#6591c6', 204, 18, 4, 4, 2);
+    for (let i = 0; i < 4; i++) rect('#dde4f0', 266 + i * 6, 26 - i * 3, 4, 4 + i * 3, 1);
+    rect('#dde4f0', 298, 18, 23, 12, 3); rect('#dde4f0', 322, 21, 2, 6, 1);
+    x.font = '800 23px Montserrat'; x.fillText('Danielux', 26, 85);
+    for (let i = 0; i < 3; i++) rect('#dde4f0', 302, 65 + i * 8, 30, 3, 1);
+    x.font = '800 51px Montserrat'; x.fillText('Tu web,', 24, 178);
+    x.fillStyle = gr; x.fillText('a medida', 24, 232);
+    x.fillStyle = '#adbad2'; x.font = '500 18px Inter'; x.fillText('Diseño y desarrollo web', 26, 276);
+    rect(gr, 26, 308, 192, 50, 14);
+    x.fillStyle = '#fff'; x.font = '700 19px Montserrat'; x.fillText('Ver demos   →', 46, 340);
+    // Muestras de diseño, dibujadas a la misma escala que el resto de la web.
+    ['Música', 'Juegos', 'Webs', 'Proyectos'].forEach((txt, i) => {
+      const a = 26 + i % 2 * 162, b = 396 + Math.floor(i / 2) * 154;
+      rect('#151d31', a, b, 146, 136, 14);
+      x.save(); rect('#0b1120', a + 8, b + 8, 130, 86, 9); x.clip();
+      x.strokeStyle = ['#00c8ff', '#a887ff', '#ff997a', '#45e5ba'][i];
+      x.lineWidth = 3;
+      for (let j = 0; j < 18; j++) {
+        x.beginPath(); x.ellipse(a + 42 + j * 4, b + 53, 21 + j, 51, j * .07 + i * .8, 0, Math.PI * 2); x.stroke();
+      }
+      x.restore();
+      x.fillStyle = '#dde4f0'; x.font = '600 16px Inter'; x.fillText(txt, a + 13, b + 120);
     });
+    rect('#dde4f0', 122, 723, 116, 5, 3);
   });
-  const pant = plano(.72, 1.48, new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: t, roughness: .18 }));
-  pant.position.y = .084; g.add(pant);
+  const oled = mat('#000000', .32, 0, { emissive: '#ffffff', emissiveMap: t });
+  pon(g, placa(.741, .004, 1.529, .103, oled, .001, 8), 0, .086, 0);
   g.userData.ancla = ancla(g, 0, .3, -.95);
+  fusiona(g);
   return registra(g, 'movil');
 }
-
 // teclado MIDI con pads
 const teclas = [], pads = [];
 let oledTex;
