@@ -416,8 +416,8 @@ try {
 } catch (e) { falla(e); throw e; }
 window.__3d = true;
 // El antialias del canvas no suaviza la escena renderizada por EffectComposer.
-const densidadMax = () => Math.min(devicePixelRatio, 1.65);
-renderer.setPixelRatio(densidadMax());
+const densidadPantalla = () => THREE.MathUtils.clamp(devicePixelRatio, 1, 2);
+renderer.setPixelRatio(densidadPantalla());
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -2150,7 +2150,15 @@ const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .8, .55, .82);
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
+const salida = new OutputPass();
+// La salida siempre va a pantalla. Mantén un único búfer multisample para la escena.
+salida.needsSwap = false;
+composer.addPass(salida);
+composer.readBuffer.resolveDepthBuffer = false;
+const gl = renderer.getContext();
+const muestrasMSAA = Math.max(0, ...Array.from(gl.getInternalformatParameter(
+  gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES
+) ?? []).filter(n => n === 2 || n === 4));
 
 /* ---------- cámara y encuadre ---------- */
 const lado = document.getElementById('lado'), intro = document.getElementById('intro');
@@ -2193,33 +2201,33 @@ function encuadra(puntos, yaw, pit, t) {
   }
   return { d, dx, dy };
 }
-// Mantén la resolución del texto HTML. Solo cambia el búfer 3D tras medir
-// varios fotogramas, con margen entre los umbrales para evitar oscilaciones.
-let muestra = 0, segundos = 0, escala = densidadMax();
+// La nitidez de la escena depende de la pantalla, nunca de los fps.
 let margenX = 0, margenY = 0;
-function ajustaResolucion(valor) {
-  muestra = segundos = 0; escala = valor;
-  // Con poco margen de GPU, evita renderizar lo que tapa el velo opaco.
-  // Durante la entrada el lienzo siempre ocupa la ventana completa.
-  const recorta = valor < 1 && !INTRO.activa;
+function ajustaResolucion() {
+  const dpr = densidadPantalla();
+  // Después de la entrada, omite solo el área totalmente tapada por el velo.
+  const recorta = !INTRO.activa && (quieto || getComputedStyle(velo).opacity === '1');
   margenX = recorta ? Math.max(0, Math.floor(region.x - 164)) : 0;
   margenY = recorta ? Math.max(0, Math.floor(region.y - 64)) : 0;
   const w = W - margenX, h = H - margenY;
   Object.assign(canvas.style, {
     left: margenX + 'px', top: margenY + 'px', width: w + 'px', height: h + 'px'
   });
-  renderer.setPixelRatio(valor); renderer.setSize(w, h, false);
-  composer.setPixelRatio(valor); composer.setSize(w, h);
-  bloom.setSize(Math.ceil(w * valor / 2), Math.ceil(h * valor / 2));
-}
-function mideFluidez(dt) {
-  if (dt <= 0 || dt > .24 || pendiente) return;
-  segundos += dt; muestra++;
-  if (segundos < 1.35 || muestra < 12) return;
-  const fps = muestra / segundos;
-  muestra = segundos = 0;
-  if (fps < 52 && escala > .66) ajustaResolucion(Math.max(.66, escala * Math.sqrt(fps / 58)));
-  else if (fps > 78 && escala < densidadMax()) ajustaResolucion(Math.min(densidadMax(), escala * 1.12));
+  // El suavizado se aplica al búfer de escena. En alta densidad ya hay
+  // suficientes píxeles para prescindir de las muestras adicionales.
+  const muestras = dpr < 1.5 ? muestrasMSAA : 0;
+  if (composer.readBuffer.samples !== muestras) {
+    composer.readBuffer.dispose();
+    composer.readBuffer.samples = muestras;
+  }
+  if (renderer.getPixelRatio() !== dpr) {
+    renderer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr);
+  }
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  // Solo el halo se calcula a menor resolución.
+  bloom.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
 }
 let primeraVez = true;
 function calculaRegion() {
@@ -2235,7 +2243,7 @@ function calculaRegion() {
     region = { x: 8, y, w: W - 16, h: H - y - 30 };
   }
   aplicaLayout(region.w / region.h > 1.12 ? 'h' : 'v');
-  ajustaResolucion(densidadMax());
+  ajustaResolucion();
   camera.aspect = W / H;
   const R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
   let pts = [];
@@ -2260,6 +2268,9 @@ function calculaRegion() {
 }
 let pendiente = true;
 addEventListener('resize', () => { pendiente = true; });
+velo.addEventListener('transitionend', e => {
+  if (e.propertyName === 'opacity' && !INTRO.activa) ajustaResolucion();
+});
 new ResizeObserver(() => { pendiente = true; }).observe(intro);
 
 let enfoque = null;
@@ -2346,7 +2357,6 @@ function frame() {
   if (!visible || document.hidden) { reloj.getDelta(); return; }
   const dtReal = reloj.getDelta(), dt = Math.min(dtReal, .05), t = reloj.elapsedTime;
   if (pendiente) { calculaRegion(); pendiente = false; }
-  else if (!INTRO.activa) mideFluidez(dtReal);
 
   // tema
   const k = 1 - Math.exp(-dt * 3.2), ob = objetivoTema;

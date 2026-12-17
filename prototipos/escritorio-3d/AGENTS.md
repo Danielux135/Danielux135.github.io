@@ -21,20 +21,20 @@ Vite reescribe el HTML y la demo no está probada con él.
 
 ## Archivos
 
-- `index.html` contiene la demo completa (2.534 líneas).
+- `index.html` contiene la demo completa (2.544 líneas).
   - El CSS ocupa las líneas 13–104 y la interfaz HTML llega hasta la 155.
   - El primer `<script>` (líneas 156–389) contiene el sintetizador Web Audio y los paneles.
     - `AUDIO` (línea 159) genera los sonidos `nota` (piano lo-fi), `ruido`, `bajo`, `lead`, `pluck`, `pad` y los 8 `PADS`.
     - `programa` toca el lo-fi de 84 bpm. `preparaCancion` y `programaCancion` interpretan un disco JSON. `bucle` programa con 0,12 s de anticipación.
     - Los paneles usan `P`, `abrir`, `cerrar` y `pintaMusica`.
-  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2532.
+  - El importmap de Three 0.170.0 está en la línea 391. El módulo de escena va de la 392 a la 2542.
     - `fusiona()` (486) combina geometrías estáticas por material en el sistema local de cada objeto. Se ejecuta antes de `registra()`. Excluye de la fusión los nodos animados.
     - `montaHabitacion()` (808) reconstruye la sala al cambiar de distribución. `aplicaLayout()` (2062) coloca los objetos y actualiza sus sombras.
     - `portatil()` (1026) y `movil()` (1154) comparten aluminio y vidrio.
     - `teclado()` (1278) crea 25 teclas MIDI 48–72 y 8 pads. `agrupaControles()` (1213) usa una instancia por control. `prueba()` recupera la tecla o el pad por `instanceId`. `pintaOled()` está en la línea 1389.
     - `tocadiscos()` (1447) separa el plato y el brazo de la base. `etiquetaVinilo()` (1399) actualiza la etiqueta sin regenerar los surcos.
     - `lampara()` (1544) y `arcade()` (1611) conservan sus luces y materiales reactivos.
-    - `mideFluidez()` (2215) ajusta la resolución del lienzo 3D según la cadencia. `frame()` (2344) anima la escena.
+    - `ajustaResolucion()` (2206) mantiene la densidad del lienzo entre 1 y 2 píxeles por eje por cada píxel CSS. Con densidad inferior a 1,5 emplea MSAA si está disponible. `frame()` (2355) anima la escena.
 - `capturas/index.html` permite comparar las vistas con el deslizador o las flechas. Funciona incluso sin servidor.
 - `capturas/antes/` y `capturas/despues/` guardan las comparaciones de Playwright en escritorio (1440 × 900), móvil (390 × 844) y primeros planos. `movil.png` muestra el encuadre vertical. `telefono.png` es el primer plano del dispositivo.
 - `discos/borrowed-colors.json`: «Borrowed Colors», la canción de Daniel pasada a notas (formato en `SINTETIZADOR.md`).
@@ -56,6 +56,8 @@ API pública: `AUDIO.play()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `pon
 ## Comprobaciones de la escena
 
 Para medir un fotograma completo en Playwright, desactiva temporalmente `renderer.info.autoReset`, ejecuta `renderer.info.reset()` justo antes de `composer.render()` y lee `renderer.info.render` justo después. El reinicio automático solo deja visible la última pasada. Mide los fps con los tiempos entre fotogramas, una vez terminada la entrada. Anota también `renderer.getPixelRatio()` y distingue los fotogramas que recalculan las sombras.
+
+En las vistas generales de Playwright, carga la página tal cual y espera al menos seis segundos tras la entrada. Comprueba con y sin música que la relación entre `canvas.width` y `canvas.clientWidth` se mantiene. El velo oculta una franja del lienzo una vez terminada la introducción.
 
 En 390 × 844 activa la emulación táctil además de cambiar el tamaño. Prueba las teclas blancas del extremo derecho y las dos filas de pads. Las etiquetas de la funda y la libreta van por debajo de sus objetos en vertical para dejar libre el teclado.
 
