@@ -3,16 +3,18 @@
 window.AUDIO = (() => {
   'use strict';
   const sonidos = {
-    piano: 'Piano de fieltro', rhodes: 'Piano eléctrico', lead: 'Voz de seda', pluck: 'Metal suave',
-    cuerdas: 'Cuerdas', pad: 'Nube', bajo: 'Bajo profundo', marimba: 'Marimba'
+    cola: 'Piano de cola', piano: 'Piano de fieltro', rhodes: 'Piano eléctrico', lead: 'Voz de seda', pluck: 'Metal suave',
+    cuerdas: 'Cuerdas', pad: 'Nube', bajo: 'Bajo profundo', marimba: 'Marimba', organo: 'Órgano rotatorio', clavinet: 'Clavinet'
   };
   const pads = ['Bombo', 'Caja', 'Charles', 'Abierto', 'Palmas', 'Tom grave', 'Tom agudo', 'Gota'];
   const pistas = { teclas: 'Teclado', melodia: 'Melodía', piano: 'Piano', arpegio: 'Arpegio',
-    acordes: 'Fondo', bajo: 'Bajo', bateria: 'Batería', pads: 'Pads' };
+    acordes: 'Fondo', bajo: 'Bajo', bateria: 'Batería', pads: 'Pads', coros: 'Coros' };
+  const colores = {melodia:'#00dcff', coros:'#b273ff', arpegio:'#ffad37', bajo:'#3cfa9e',
+    piano:'#ff769a', acordes:'#bbc5eb', teclas:'#fff478'};
   const estado = {
-    sonido: 'piano', vozDisco: 'lead', volumen: 78, filtro: 97, reverb: 28, eco: 12, chorus: 8,
-    afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 84, swing: 0,
-    teclas: 88, melodia: 97, piano: 72, arpegio: 83, acordes: 62, bajo: 83, bateria: 76, pads: 88
+    sonido: 'cola', vozDisco: 'lead', volumen: 78, original: 82, filtro: 97, reverb: 28, eco: 12, chorus: 8,
+    afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 123.78, swing: 0,
+    teclas: 88, melodia: 100, piano: 72, coros: 80, arpegio: 76, acordes: 62, bajo: 83, bateria: 76, pads: 88
   };
   const rango = {
     afinacion: [-50, 50], tono: [-12, 12], octava: [-2, 2], bend: [-200, 200],
@@ -30,8 +32,19 @@ window.AUDIO = (() => {
   const evento = (tipo, detail) => dispatchEvent(new CustomEvent(tipo, {detail}));
   let ac, motor, salida, filtro, mezcla, reverb, eco, chorus, delay, analizador, datos;
   let tono, rueda, acento, buses = {}, pistasDisco, siseo, sonando = false;
-  let disco = 'lofi', cancion, paso, siguiente, reloj, sesion = 0, anterior, ritmo = 0;
-  let empezando = true, entrada = 0;
+  const esBorrowed = id => id === 'original' || id === 'borrowed';
+  const archivo = 'https://danielux.es/assets/music/Borrowed%20Colors.mp3';
+  let disco = 'original', cancion, paso, siguiente, reloj, sesion = 0, anterior, ritmo = 0;
+  let entrada = 0, pista, ultimoPaso = -1, segundoActual = 0;
+  let revision=0;
+  let mensaje = '', pausa = false, posicion = 0, relojPaso = 0, resto = 0;
+  let cargando = false;
+  function preparaPiano() {
+    if (cargando || !inicia() || motor.muestras === motor.totalMuestras) return;
+    cargando = true;
+    const aviso = () => evento('muestras',motor.muestras);
+    motor.precarga(aviso).finally(() => { cargando = false; aviso(); });
+  }
   const manos = new Map(), silencios = new Set();
   const ganancia = (v, destino) => {
     const n = ac.createGain(); n.gain.value = v;
@@ -55,6 +68,9 @@ window.AUDIO = (() => {
     comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 5;
     comp.attack.value = .004; comp.release.value = .18;
     salida = ganancia(0, analizador); analizador.connect(ac.destination);
+    // El máster ya está mezclado. Lo único común con el instrumento
+    // es el volumen general y el analizador que anima la habitación.
+    buses.original = ganancia(estado.original / 100, salida);
     comp.connect(salida);
     filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.Q.value = -.5;
     filtro.connect(comp);
@@ -65,6 +81,17 @@ window.AUDIO = (() => {
     for (const id of Object.keys(pistas)) {
       const canal = buses[id] = ganancia(0, mezcla);
       if (!['bajo', 'bateria', 'pads'].includes(id)) canal.connect(envio);
+    }
+    // Dos reflexiones cortas abren el metal y la voz hacia los lados.
+    // Filtrarlas evita duplicar el grave y deja el ataque en el centro.
+    for (const lado of [-1,1]) {
+      const rebote=ac.createDelay(.1), pan=ac.createStereoPanner();
+      const hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=460;
+      for (const [k,v] of [['melodia',.17],['arpegio',.18],['coros',.27]]) {
+        buses[k].connect(ganancia(v,hp));
+      }
+      rebote.delayTime.value=lado<0?.023:.038;
+      pan.pan.value=lado*.9; hp.connect(rebote); rebote.connect(pan); pan.connect(filtro);
     }
     tono = ac.createConstantSource(); rueda = ac.createConstantSource();
     tono.offset.value = rueda.offset.value = 0; tono.start(); rueda.start();
@@ -100,7 +127,10 @@ window.AUDIO = (() => {
     if (k === 'reverb') fija(reverb.gain, v / 72);
     if (k === 'eco') fija(eco.gain, v / 124);
     if (k === 'chorus') fija(chorus.gain, v / 150);
-    if (k === 'bpm') fija(delay.delayTime, 45 / v);
+    if (k === 'bpm') {
+      fija(delay.delayTime, 45 / v);
+      if (pista && disco === 'original') pista.playbackRate = v / (cancion?.bpm || 123.78);
+    }
     if (k === 'tono' || k === 'afinacion') fija(tono.offset, estado.tono * 100 + estado.afinacion);
     if (k === 'bend') fija(rueda.offset, v);
   }
@@ -113,6 +143,7 @@ window.AUDIO = (() => {
       valor = Math.max(min, Math.min(max, +valor));
       if (k !== 'bpm') valor = Math.round(valor);
     }
+    if (valor === 'cola') preparaPiano();
     estado[k] = valor; aplica(k); evento('ajuste', k);
   }
   function suelta(id) {
@@ -122,25 +153,37 @@ window.AUDIO = (() => {
   }
   function pulsar(m, id, vel = .85) {
     if (!inicia() || manos.has(id)) return;
+    if (estado.sonido==='cola' && !motor.muestras) preparaPiano();
     if (manos.size >= 24) suelta(manos.keys().next().value);
     const n = motor.nota(buses.teclas, estado.sonido, m + 12 * estado.octava, ac.currentTime, vel, null, acento);
-    manos.set(id, {nota:n, m}); evento('golpe', {notas:[m], mano:true, sostenida:true});
+    manos.set(id, {nota:n, m}); evento('golpe', {notas:[m], pista:'teclas', mano:true, sostenida:true});
   }
   function avisa(d, t) {
-    const vez = sesion;
-    setTimeout(() => { if (sonando && sesion === vez) evento('golpe', d); }, Math.max(0, (t - ac.currentTime) * 1000));
-  }
-  function tecla(n) {
-    while (n > 72) n -= 12;
-    while (n < 48) n += 12;
-    return n;
+    const vez = sesion, epoca=revision;
+    setTimeout(() => {
+      if (!sonando || sesion !== vez || epoca!==revision) return;
+      if (d.segundo !== undefined) {
+        segundoActual = d.segundo; posicion = d.pos; relojPaso = t;
+      }
+      evento('golpe', d);
+    }, Math.max(0, (t - ac.currentTime) * 1000));
   }
   function golpe(i, t, v) {
     motor.pad(pistasDisco.bateria, i, t, v);
-    if (!silencios.has('bateria')) avisa({pad:i}, t);
+    if (!silencios.has('bateria')) {
+      avisa({pad:i}, t);
+      if (i===0 && disco==='borrowed') {
+        // Deja espacio al ataque del bombo sin tocar el volumen del mezclador.
+        for (const [k,min] of [['acordes',.35],['arpegio',.54],['bajo',.62]]) {
+          const g=pistasDisco[k].gain;
+          g.setValueAtTime(1,t); g.linearRampToValueAtTime(min,t+.009);
+          g.linearRampToValueAtTime(1,t+.135);
+        }
+      }
+    }
   }
   const capas = {
-    melodia: ['lead', .93], arpegio: ['pluck', 1], acordes: ['pad', .81],
+    melodia: ['lead', 1.08], coros: ['rhodes', 1.13], arpegio: ['pluck', 1], acordes: ['pad', .81],
     piano: ['rhodes', .78], bajo: ['bajo', .76]
   };
   // Con la base de baile el metal necesita más armónicos para atravesar el bajo.
@@ -151,11 +194,13 @@ window.AUDIO = (() => {
   function preparaCancion(d) {
     const por = Array.from({length:d.pasos}, () => []);
     for (const k of Object.keys(capas)) {
-      for (const [s,n,l,v = .8,delta = 0] of d[k] || []) {
-        por[Math.floor(s)]?.push({k,n,l,v,delta:delta+s%1});
+      for (const [j,[s,n,l,v = .8,delta = 0]] of (d[k] || []).entries()) {
+        const curva = k === 'melodia' ? d.expresion?.[j] : undefined;
+        por[Math.floor(s)]?.push({k,n,l,v,curva,delta:delta+s%1});
       }
     }
-    for (const [k,i,v] of [['bombo',0,.72],['caja',4,.72],['charles',2,.66],['aro',7,.59]]) {
+    for (const [k,i,v] of [['bombo',0,.72],['caja',4,.72],['charles',2,.83],
+      ['abiertos',3,.66],['cierres',2,.22],['aro',7,.59]]) {
       for (const s of d[k] || []) por[s]?.push({i,v});
     }
     for (const [s,v] of d.redoble || []) por[s]?.push({i:1,v});
@@ -169,11 +214,12 @@ window.AUDIO = (() => {
     }
     return {titulo:d.titulo, bpm:d.bpm, pasos:d.pasos, por, largo, segundo, nombres:new Map(d.nombres)};
   }
-  function programaCancion(s, t, semi) {
+  function programaCancion(s, t, semi, desde=0) {
     const nombre = cancion.nombres.get(s);
-    if (nombre) avisa({acorde:nombre},t);
+    if (nombre && !desde) avisa({acorde:nombre},t);
     if (!s) anterior = null;
-    for (const {k,n,l,v,delta,i} of cancion.por[s]) {
+    for (const {k,n,l,v,delta,i,curva} of cancion.por[s]) {
+      if ((delta || 0)<desde) continue;
       if (i !== undefined) { golpe(i,t,v); continue; }
       const [timbre, amp] = capas[k], notas = Array.isArray(n) ? n : [n];
       const tipo = k === 'melodia' ? estado.vozDisco : timbre;
@@ -182,10 +228,10 @@ window.AUDIO = (() => {
       for (const m of notas) {
         const previa = k === 'melodia' && anterior && Math.abs(inicio - anterior.fin) < .085 ? anterior.m : undefined;
         const nivel = k === 'melodia' && tipo === 'bajo' ? .59 : amp;
-        motor.nota(pistasDisco[k], tipo, m, inicio, intensidad(k,s,v) * nivel, dur, tono, previa);
+        motor.nota(pistasDisco[k], tipo, m, inicio, intensidad(k,s,v) * nivel, dur, tono, previa, curva);
         if (k === 'melodia') anterior = {m, fin:inicio+dur};
       }
-      if (!silencios.has(k) && k !== 'bajo') avisa({notas:notas.map(tecla), dur:Math.max(.09,dur*.92)},inicio);
+      if (!silencios.has(k)) avisa({pista:k, notas, dur:Math.max(.09,dur*.92)},inicio);
     }
   }
   const acordes = [[53,57,60,64],[53,57,59,64],[52,55,59,62],[55,59,60,64]];
@@ -198,12 +244,16 @@ window.AUDIO = (() => {
     if (b===14 && compas===3) golpe(3,t,.4);
     if (b===0) {
       acordes[compas].forEach((m,i) => motor.nota(pistasDisco.piano,'rhodes',m,t+i*.014,.52,semi*14,tono));
-      if (!silencios.has('piano')) avisa({notas:acordes[compas],dur:semi*14},t);
+      if (!silencios.has('piano')) avisa({pista:'piano',notas:acordes[compas],dur:semi*14},t);
     }
-    if (b===0 || b===8) motor.nota(pistasDisco.bajo,'bajo',bajos[compas],t,.78,semi*(b ? 5 : 7),tono);
+    if (b===0 || b===8) {
+      const dur=semi*(b ? 5 : 7);
+      motor.nota(pistasDisco.bajo,'bajo',bajos[compas],t,.78,dur,tono);
+      if (!silencios.has('bajo')) avisa({pista:'bajo',notas:[bajos[compas]],dur},t);
+    }
     for (const [p,m] of melodia[compas] || []) if (p===b) {
       motor.nota(pistasDisco.melodia,'piano',m,t,.74,.45,tono);
-      if (!silencios.has('melodia')) avisa({notas:[m],dur:.25},t);
+      if (!silencios.has('melodia')) avisa({pista:'melodia',notas:[m],dur:.25},t);
     }
   }
   function bucle() {
@@ -216,13 +266,69 @@ window.AUDIO = (() => {
       if (disco === 'borrowed') programaCancion(s,t,semi);
       else if (disco === 'lofi') lofi(b,Math.floor(paso / 16) % 4,t,semi);
       else patron.forEach((fila,i) => { if (fila[b]) golpe(i,t,b%4 ? .65 : .88); });
-      avisa({paso:b, segundo:disco==='borrowed' ? cancion.segundo(s) : 0},t);
+      avisa({paso:b, pos:paso, segundo:disco==='borrowed' ? cancion.segundo(s) : 0},t);
       siguiente += semi; paso++;
     }
   }
+  function pasoEn(segundo) {
+    let inicio=0, fin=cancion.pasos;
+    while (inicio+1<fin) {
+      const medio = (inicio+fin) >> 1;
+      if (cancion.segundo(medio)<=segundo) inicio=medio;
+      else fin=medio;
+    }
+    return inicio;
+  }
+  // El reloj del reproductor manda incluso al saltar, al repetir y al
+  // recuperar el foco. La partitura solo dibuja las luces, nunca suena encima.
+  function sigueOriginal() {
+    if (pista.paused || pista.seeking || pista.readyState<2) return;
+    const ahora = pista.currentTime;
+    segundoActual = ahora;
+    const s = cancion ? pasoEn(ahora) : Math.floor(ahora*8);
+    if (s === ultimoPaso) return;
+    ultimoPaso = s;
+    evento('golpe',{paso:s%16,segundo:ahora,acorde:cancion?.nombres.get(s)});
+    if (!cancion) return;
+    for (const {k,n,l,i,delta} of cancion.por[s]) {
+      if (i!==undefined) evento('golpe',{pad:i});
+      else {
+        const inicio = cancion.segundo(s+delta);
+        const dur = Math.max(.09,(cancion.segundo(s+delta+l)-inicio)/pista.playbackRate);
+        avisa({pista:k,notas:Array.isArray(n)?n:[n],dur},
+          ac.currentTime+Math.max(0,inicio-ahora)/pista.playbackRate);
+      }
+    }
+  }
+  function reproduceOriginal() {
+    if (!pista) {
+      pista = new Audio();
+      pista.crossOrigin = 'anonymous';
+      pista.loop = true;
+      pista.preservesPitch = true;
+      ac.createMediaElementSource(pista).connect(buses.original);
+    }
+    const vez = sesion;
+    const fallo = () => {
+      if (sesion!==vez || !sonando) return;
+      stop();
+      mensaje = 'No se ha podido reproducir el original. Vuelve a intentarlo o elige la versión del sintetizador.';
+      evento('avisoAudio',mensaje);
+    };
+    pista.onerror = fallo;
+    if (!pista.src || pista.error) pista.src=archivo;
+    pista.playbackRate = estado.bpm / (cancion?.bpm || 123.78);
+    pista.currentTime = entrada;
+    segundoActual = entrada; entrada = 0; ultimoPaso = -1;
+    pista.play().catch(fallo);
+    reloj=setInterval(sigueOriginal,25);
+    evento('musica',true);
+  }
   function play() {
     if (!inicia() || sonando) return;
-    empezando = false; sonando = true; sesion++;
+    mensaje = ''; evento('avisoAudio','');
+    sonando = true; pausa=false; sesion++;
+    if (disco==='original') { reproduceOriginal(); return; }
     pistasDisco = Object.fromEntries(Object.keys(pistas).map(k => [k, ganancia(1,buses[k])]));
     if (disco === 'lofi') {
       siseo = ac.createBufferSource();
@@ -232,33 +338,76 @@ window.AUDIO = (() => {
       const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3200;
       siseo.loop=true; siseo.connect(f); f.connect(ganancia(.007,pistasDisco.acordes)); siseo.start();
     }
-    paso = entrada; entrada = 0; siguiente = ac.currentTime + .045;
-    if (paso && disco==='borrowed') {
-      // Recupera las notas largas que estaban sonando al mover el cursor.
-      for (let s=Math.max(0,paso-64);s<paso;s++) {
-        for (const {k,n,l,v,delta} of cancion.por[s]) {
-          if (!k || s+delta+l<=paso) continue;
-          const [tipo,amp] = capas[k], dur = (cancion.segundo(s+delta+l)-cancion.segundo(paso))*cancion.bpm/estado.bpm;
-          for (const m of Array.isArray(n)?n:[n]) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,intensidad(k,s,v)*amp,dur,tono);
+    paso = disco==='borrowed' ? pasoEn(entrada) : posicion;
+    segundoActual = entrada; entrada = 0; siguiente = ac.currentTime + .045;
+    posicion = paso; relojPaso = siguiente; anterior = null;
+    if (disco==='borrowed' && segundoActual>0) {
+      // Recupera las notas largas y la fracción de paso al buscar o reanudar.
+      const offset = (segundoActual-cancion.segundo(paso))/cancion.largo(paso);
+      const escala = cancion.bpm/estado.bpm;
+      for (let s=Math.max(0,paso-64);s<=paso;s++) {
+        for (const {k,n,l,v,delta,curva} of cancion.por[s]) {
+          if (!k || s+delta>=paso+offset || s+delta+l<=paso+offset) continue;
+          const [tipo,amp] = capas[k], dur = (cancion.segundo(s+delta+l)-segundoActual)*escala;
+          const notas=Array.isArray(n)?n:[n], fraccion=(paso+offset-s-delta)/l;
+          const cola=curva?.flatMap((pos,i) => i%3 || pos<fraccion*255 ? [] :
+            [(pos-fraccion*255)/(1-fraccion),curva[i+1],curva[i+2]]);
+          for (const m of notas) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,intensidad(k,s,v)*amp,dur,tono,undefined,cola);
+          if (!silencios.has(k)) avisa({pista:k,notas,dur},siguiente);
         }
       }
+      if (offset>0) {
+        const semi = cancion.largo(paso)*escala;
+        programaCancion(paso,siguiente-offset*semi,semi,offset);
+        siguiente += (1-offset)*semi; paso++;
+      }
+    } else if (resto) {
+      siguiente+=resto; paso++; resto=0;
     }
     reloj = setInterval(bucle, 25); bucle(); evento('musica',true);
   }
-  function stop() {
-    if (!sonando) return;
+  function ahora() {
+    if (!sonando) return entrada;
+    if (disco==='original') return pista.currentTime;
+    if (disco!=='borrowed') return 0;
+    return Math.min(cancion.segundo(cancion.pasos)-.001,
+      segundoActual+Math.max(0,ac.currentTime-relojPaso)*estado.bpm/cancion.bpm);
+  }
+  function deten(conservar) {
+    if (conservar && !sonando) return;
+    entrada = conservar ? ahora() : 0;
+    if (!conservar) posicion=resto=0;
+    else if (!esBorrowed(disco)) {
+      // Conserva cuánto falta hasta el siguiente paso de la rejilla.
+      // El bucle vuelve a aplicar el swing al programar ese paso.
+      const semi=15/estado.bpm;
+      resto=Math.max(.001,semi*(1-(posicion%2)*estado.swing/100) - (ac.currentTime-relojPaso));
+    }
+    pausa = conservar;
+    if (sonando && disco==='original') pista.pause();
+    else if (sonando) {
+      if (siseo) { siseo.stop(); siseo=null; }
+      const viejas = Object.values(pistasDisco);
+      for (const n of viejas) {
+        n.gain.cancelScheduledValues(ac.currentTime);
+        suave(n.gain,0,.009);
+      }
+      setTimeout(() => viejas.forEach(n => n.disconnect()),100);
+    }
     sonando = false; sesion++; clearInterval(reloj);
-    if (siseo) { siseo.stop(); siseo=null; }
-    const viejas = Object.values(pistasDisco);
-    for (const n of viejas) suave(n.gain,0,.009);
-    setTimeout(() => viejas.forEach(n => n.disconnect()),100);
+    segundoActual = entrada;
     evento('musica',false);
   }
+  function stop() { deten(false); }
+  function pausar() { deten(true); }
   function ponDisco(id) {
-    if (!['borrowed','lofi','ritmo'].includes(id) || (id==='borrowed' && !cancion)) return;
-    empezando = false;
-    const iba = sonando; stop(); disco = id; entrada = 0;
-    ajusta('bpm', id==='borrowed' ? cancion.bpm : id==='lofi' ? 84 : ritmos[ritmo][1]);
+    if (!['original','borrowed','lofi','ritmo'].includes(id) || (id==='borrowed' && !cancion)) return;
+    if (id===disco && id!=='ritmo') return;
+    const iba = sonando, comparar = (iba || pausa) && esBorrowed(id) && esBorrowed(disco);
+    const marca = ahora();
+    stop(); disco = id; entrada = comparar ? marca : 0; pausa = comparar && !iba;
+    mensaje=''; evento('avisoAudio','');
+    ajusta('bpm', comparar ? estado.bpm : esBorrowed(id) ? cancion?.bpm || 123.78 : id==='lofi' ? 84 : ritmos[ritmo][1]);
     ajusta('swing', id==='lofi' || (id==='ritmo' && ritmo===1) ? 18 : 0);
     evento('disco',id); if (iba) play();
   }
@@ -268,14 +417,19 @@ window.AUDIO = (() => {
   }
   cargaRitmo(0);
   return {
-    sonidos, pads, pistas, estado, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
-    alternar() { sonando ? stop() : play(); },
-    get duracion() { return cancion?.segundo(cancion.pasos) || 0; },
+    sonidos, pads, pistas, colores, estado, pausar, preparaPiano, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
+    alternar() { sonando ? pausar() : play(); },
+    get pausado() { return pausa; }, get segundo() { return ahora(); },
+    get muestras() { return motor?.muestras || 0; }, get cargando() { return cargando; },
+    get duracion() { return cancion?.segundo(cancion.pasos) || pista?.duration || 268.92; },
+    get aviso() { return mensaje; },
+    get esCancion() { return esBorrowed(disco); },
     buscar(segundo) {
-      if (disco!=='borrowed' || !Number.isFinite(segundo)) return;
+      if (!esBorrowed(disco) || !Number.isFinite(segundo)) return;
+      const pos = Math.max(0,Math.min(segundo,this.duracion-.05));
+      if (disco==='original' && sonando) { revision++; pista.currentTime=pos; ultimoPaso=-1; evento('reposicion'); return; }
       stop();
-      entrada = 0;
-      while (entrada+1<cancion.pasos && cancion.segundo(entrada+1)<=segundo) entrada++;
+      entrada = pos;
       play();
     },
     libera() { for (const id of manos.keys()) suelta(id); ajusta('bend',0); },
@@ -292,10 +446,11 @@ window.AUDIO = (() => {
     ponRitmo(i) { if (!ritmos[i]) return; cargaRitmo(i); ponDisco('ritmo'); },
     cargaCancion(d) {
       cancion=preparaCancion(d);
-      if (empezando) ponDisco('borrowed'); else evento('disco',disco);
+      if (disco==='original' && !sonando && !pausa) { disco='borrowed'; ajusta('bpm',cancion.bpm); }
+      evento('disco',disco);
     },
     get disco() { return disco; }, get on() { return sonando; },
-    get nombreDisco() { return disco==='borrowed' ? cancion.titulo : disco==='lofi' ? 'Lo-fi' : ritmos[ritmo][0]; },
+    get nombreDisco() { return esBorrowed(disco) ? cancion?.titulo || 'Borrowed Colors' : disco==='lofi' ? 'Lo-fi' : ritmos[ritmo][0]; },
     get ritmo() { return ritmo; }, get hayCancion() { return !!cancion; },
     niveles() { if (!analizador) return null; analizador.getByteFrequencyData(datos); return datos; }
   };

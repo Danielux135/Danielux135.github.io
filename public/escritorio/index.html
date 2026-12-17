@@ -156,6 +156,7 @@ body.sin3d #cargando{opacity:1}
 <p class="nota">Prototipo del nuevo inicio de danielux.es</p>
 <button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
 
+<p id="aviso-disco" class="s-aviso" role="alert" hidden></p>
 <script src="voces.js"></script>
 <script src="audio.js"></script>
 <script>
@@ -166,7 +167,7 @@ const AUDIO = window.AUDIO;
 const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
 const P = {
   'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
-  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos hay dos discos: «Borrowed Colors», una canción mía pasada a notas (voz, piano, arpegio, bajo y batería), y un ritmo lo-fi. Puedes tocar encima, cambiar el sonido y montar tus propios ritmos.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Borrowed Colors</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>El tocadiscos interpreta «Borrowed Colors» con el sintetizador. Puedes tocar encima, mezclar cada pista o cambiar al original con voz sin perder el punto de la canción.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="original" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Original con voz</button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-sliders"></i>Versión sinte</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
   legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
   proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
   webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
@@ -203,10 +204,10 @@ function ponTema(noche) {
   dispatchEvent(new CustomEvent('tema', { detail: noche }));
 }
 function pintaMusica() {
-  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco !== 'lofi' && !AUDIO.hayCancion; });
+  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco === 'borrowed' && !AUDIO.hayCancion; });
   document.querySelectorAll('[data-musica]').forEach(b => {
     b.querySelector('i').className = 'fa-solid ' + (AUDIO.on ? 'fa-pause' : 'fa-play');
-    b.querySelector('span').textContent = AUDIO.on ? 'Parar la música' : 'Poner música';
+    b.querySelector('span').textContent = AUDIO.on ? 'Pausar la música' : AUDIO.pausado ? 'Reanudar música' : 'Poner música';
   });
 }
 document.addEventListener('click', e => {
@@ -218,6 +219,10 @@ $('#volver').addEventListener('click', cerrar);
 tema.addEventListener('click', () => ponTema(!body.classList.contains('noche')));
 addEventListener('musica', pintaMusica);
 addEventListener('disco', pintaMusica);
+addEventListener('avisoAudio', ({detail}) => {
+  $('#aviso-disco').hidden = !detail;
+  $('#aviso-disco').textContent = detail;
+});
 fetch('discos/borrowed-colors.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => console.warn('El disco de Borrowed Colors no ha cargado:', err));
 addEventListener('keydown', e => { if (e.key === 'Escape' && !window.SINTE?.abierto) cerrar(); });
 
@@ -1218,7 +1223,7 @@ function teclado() {
       x.font = '800 6px Inter'; x.fillText(['VOL','FILTRO','REVERB','ECO'][i], px, -35);
     }
     x.font = '800 18px Montserrat'; x.fillText('Danielux', 216, -62);
-    x.fillStyle = '#65687a'; x.font = '600 6px Inter'; x.fillText('M I D I    C O N T R O L L E R     /     2 5', 217, -49);
+    x.fillStyle = '#65687a'; x.font = '600 6px Inter'; x.fillText('M I D I    C O N T R O L L E R', 217, -49);
     x.font = '800 5px Inter'; x.fillText('PITCH', -108, -34);
     x.fillRect(-88, -62, 7, 1);
   });
@@ -1269,7 +1274,7 @@ addEventListener('oled', () => pintaOled(AUDIO.on ? '▶ ' + AUDIO.nombreDisco :
 let vinilo, brazo, surcosTex, portadaBC = null;
 // etiqueta del disco que suena: la portada de Borrowed Colors o el degradado del lo-fi
 function etiquetaVinilo(x) {
-  const bc = AUDIO.disco === 'borrowed';
+  const bc = AUDIO.esCancion;
   x.save(); x.beginPath(); x.arc(256, 256, 84, 0, 7); x.clip();
   if (bc && portadaBC) { x.drawImage(portadaBC, 172, 172, 168, 168); x.fillStyle = 'rgba(4,14,24,.3)'; x.fillRect(172, 172, 168, 168); }
   else { const eti = x.createLinearGradient(170, 170, 342, 342); eti.addColorStop(0, bc ? '#0e4a5c' : '#00c8ff'); eti.addColorStop(1, bc ? '#0a1d33' : '#8b5cf6'); x.fillStyle = eti; x.fillRect(172, 172, 168, 168); }
@@ -1988,7 +1993,7 @@ const etq = id => ETQ.find(e => e.id === id);
 function textosEtiquetas() {
   etq('lampara').el.querySelector('span').textContent = UI.noche ? 'Modo día' : 'Modo noche';
   const t = etq('tocadiscos').el;
-  t.querySelector('span').textContent = AUDIO.on ? 'Parar música' : 'Poner música';
+  t.querySelector('span').textContent = AUDIO.on ? 'Pausar música' : AUDIO.pausado ? 'Reanudar música' : 'Poner música';
   t.classList.toggle('suena', AUDIO.on);
 }
 function accion(id, desde) {
@@ -2222,8 +2227,20 @@ addEventListener('golpe', e => {
   const d = e.detail;
   if (d.pad !== undefined && pads[d.pad]) pads[d.pad].userData.golpe = 1;
   if (d.pad === 0) pulso = 1;
-  if (d.notas) for (const n of d.notas) { const k = teclas.find(t => t.userData.nota === n); if (k) { k.userData.pulsa = 1; if (d.dur) k.userData.hasta = performance.now() + d.dur * 1000; } }
+  if (d.notas) for (let n of d.notas) {
+    while (n>72) n-=12;
+    while (n<48) n+=12;
+    const k=teclas.find(t=>t.userData.nota===n);
+    if (!k || d.mano && !d.sostenida) continue;
+    const ud=k.userData;
+    ud.pulsa=1;
+    if (d.dur) (ud.luces ??= {})[d.pista]=performance.now()+d.dur*1000;
+  }
 });
+const prioridadLuz = ['melodia','coros','arpegio','bajo','piano','acordes'];
+function apagaLuces() { for (const k of teclas) k.userData.luces=null; }
+addEventListener('musica',()=>{ if (!AUDIO.on) apagaLuces(); });
+addEventListener('reposicion',apagaLuces);
 let oledDesde = 0;
 addEventListener('musica', e => { oledDesde = performance.now(); pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'); });
 addEventListener('disco', () => { if (AUDIO.on) { oledDesde = performance.now(); pintaOled('▶ ' + AUDIO.nombreDisco); } });
@@ -2279,14 +2296,16 @@ function frame() {
   const ahora = performance.now();
   for (const tk of teclas) {
     const ud = tk.userData;
-    if (ud.hasta && ahora > ud.hasta) { ud.hasta = 0; }
-    const objetivo = ud.hasta || AUDIO.mantenida(ud.nota) ? 1 : 0;
+    const canal = AUDIO.mantenida(ud.nota) ? 'teclas' :
+      ud.luces && prioridadLuz.find(k=>ud.luces[k]>ahora);
+    if (canal) ud.color=AUDIO.colores[canal];
+    const objetivo=canal ? 1 : 0;
     ud.pulsa = lerp(ud.pulsa, objetivo, 1 - Math.exp(-dt * (objetivo ? 40 : 14)));
     // El eje de cada tecla queda bajo el panel posterior.
     tk.rotation.x = (ud.negra ? .075 : .048) * ud.pulsa;
     tk.position.y = ud.y0 - .24 * tk.rotation.x;
-    const em = ud.negra ? '#8b5cf6' : '#00c8ff';
-    tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.negra ? 1.4 : .5) + (sobreTecla === tk ? .12 : 0);
+    const em = ud.color || AUDIO.colores.teclas;
+    tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.negra ? 1.75 : 1.05) + (sobreTecla === tk ? .12 : 0);
   }
 
   actualizaControles();

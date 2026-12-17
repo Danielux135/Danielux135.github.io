@@ -6,7 +6,7 @@ window.SINTE = (() => {
   const nombres = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
   const menus = ['Sonidos','Ritmos','Mezcla','Efectos'];
   const fx = {filtro:'Filtro', reverb:'Reverb', eco:'Eco', chorus:'Chorus'};
-  const etiquetas = {...fx,...a.pistas, tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
+  const etiquetas = {...fx,...a.pistas, original:'Grabación', tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
   const icono = n => `<i aria-hidden="true" class="fa-solid fa-${n}"></i>`;
   const boton = (id,txt,title) => `<button type="button" id="s-${id}" title="${title}" aria-label="${title}">${txt}</button>`;
   const rueda = (id,css='') => {
@@ -26,11 +26,12 @@ window.SINTE = (() => {
     let puntos = '';
     for (let x=0;x<=100;x++) {
       const t=x*.17;
-      const y=[Math.sin(t)*Math.exp(-x*.015)+.25*Math.sin(3*t),Math.sin(t+.9*Math.sin(2*t)),
+      const y=[.6*Math.sin(t*1.14)+.36*Math.sin(2.28*t)*Math.exp(-x*.022),Math.sin(t)*Math.exp(-x*.015)+.25*Math.sin(3*t),Math.sin(t+.9*Math.sin(2*t)),
         .74*Math.sin(t+.38*Math.cos(4*t)),.87*Math.sin(t)*Math.exp(-(x%36)*.055),
         .49*Math.sin(t*2)+.32*Math.sin(t*2.35)+.16*Math.sin(t*4),
         Math.cos(.55*t)*Math.sin(2.4*t),.83*Math.tanh(2.8*Math.sin(.73*t)),
-        Math.sin(t*1.6)*Math.exp(-(x%29)*.08)][i];
+        Math.sin(t*1.6)*Math.exp(-(x%29)*.08),.5*Math.sin(t)+.36*Math.sin(t*3)+.15*Math.sin(t*6),
+        (.64*Math.sin(t*2)+.32*Math.sin(t*5))*Math.exp(-(x%38)*.036)][i];
       puntos+=x+','+(13-y*10).toFixed(1)+' ';
     }
     return `<svg viewBox="0 0 101 26" aria-hidden="true"><polyline points="${puntos}" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>`;
@@ -40,14 +41,17 @@ window.SINTE = (() => {
       <div class="s-cab">
         ${boton('salir',icono('arrow-left')+'<span>Escritorio</span>','Volver al escritorio (Esc)')}
         <div class="s-tabs" role="tablist" aria-label="Menú del sintetizador">${menus.map((_,i)=>menu(i)).join('')}</div>
+        <div class="s-player">
+          ${boton('play',icono('play')+' Reproducir','Reproducir')}
+          ${boton('stop',icono('stop')+' Parar','Parar y volver al inicio (0)')}
+        </div>
         ${boton('ayuda',icono('keyboard')+'<span>Atajos</span>','Ver atajos del teclado')}
       </div>
       <div id="s-trabajo">
         <section id="s-transporte" aria-label="Reproducción">
           <div class="s-track">
-            ${boton('play',icono('play'),'Reproducir')}
-            <label><span>Acompañamiento</span><select id="s-disco" aria-label="Acompañamiento">
-              <option value="borrowed">Borrowed Colors</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
+            <label><span id="s-fuente">Versión sinte</span><select id="s-disco" aria-label="Acompañamiento">
+              <option value="borrowed">Borrowed Colors</option><option value="original">Original con voz</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
             </select></label>
           </div>
           <div id="s-display">
@@ -55,11 +59,13 @@ window.SINTE = (() => {
             <div><b id="s-voz"></b><span id="s-nota"></span></div>
           </div>
           <label id="s-posicion"><span>0:00</span><input id="s-buscar" type="range" min="0" max="269" value="0" step=".1" aria-label="Posición en Borrowed Colors"><span>4:29</span></label>
+          <div id="s-leyenda" aria-label="Colores de las notas">${Object.entries(a.colores).map(([k,c])=>`<span style="--c:${c}">${k==='teclas'?'Tú':a.pistas[k]}</span>`).join('')}</div>
           <div class="s-linea">${pasos('bpm')}<label>${icono('volume-high')}${rueda('volumen')}${valor('volumen')}</label></div>
         </section>
         <div id="s-editor">
           <section role="tabpanel" aria-labelledby="s-tab0" id="s-panel0">
-            ${sonidos.map((k,i)=>`<button data-voz="${k}" title="Mayús + ${i+1}"><span>0${i+1}</span>${onda(i)}<b>${a.sonidos[k]}</b></button>`).join('')}
+            ${sonidos.map((k,i)=>`<button data-voz="${k}" title="${i<8?'Mayús + '+(i+1):a.sonidos[k]}"><span>${String(i+1).padStart(2,'0')}</span>${onda(i)}<b>${a.sonidos[k]}</b></button>`).join('')}
+            <div class="s-creditos"><b id="s-muestras">Piano de cola</b><span>Salamander Grand Piano · Alexander Holm</span><span><a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener noreferrer">Muestras</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></span></div>
           </section>
           <section role="tabpanel" aria-labelledby="s-tab1" id="s-panel1" hidden>
             <div class="s-fila">${a.ritmos.map(([n],i)=>`<button data-ritmo="${i}">${n}</button>`).join('')}</div>
@@ -71,8 +77,12 @@ window.SINTE = (() => {
             <div id="s-celdas" role="group" aria-label="16 pasos del ritmo">${Array.from({length:16},(_,i)=>`<button data-paso="${i}">${i+1}</button>`).join('')}</div>
           </section>
           <section role="tabpanel" aria-labelledby="s-tab2" id="s-panel2" hidden>
+            <div id="s-mezcla-original">
+              <span>El original incluye voz y música. Para editar cada pista, cambia a la versión instrumental.</span>
+              <button id="s-editar-disco">Usar sintetizador</button>
+            </div>
             <label id="s-melodia">Melodía del disco <select id="s-solista">${sonidos.map(k=>`<option value="${k}">${a.sonidos[k]}</option>`).join('')}</select></label>
-            ${Object.entries(a.pistas).map(([k,v])=>`<div class="s-canal"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
+            ${Object.entries({original:'Grabación',...a.pistas}).map(([k,v])=>`<div class="s-canal" data-pista="${k}"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
           </section>
           <section role="tabpanel" aria-labelledby="s-tab3" id="s-panel3" hidden>
             ${Object.keys(fx).map(rotulo).join('')}
@@ -82,13 +92,20 @@ window.SINTE = (() => {
         </div>
       </div>
       <div id="s-banda">
+        <div id="s-tamano" role="group" aria-label="Tamaño del teclado">
+          <span>Teclas</span>
+          <button data-tamano="25" aria-label="25 teclas" aria-pressed="false">25</button>
+          <button data-tamano="61" aria-label="61 teclas" aria-pressed="true">61</button>
+        </div>
         ${pasos('octava')}
+        <span id="s-extension"></span>
         <label>Pads <select id="s-modo" aria-label="Función de los pads"><option value="0">Percusión</option><option value="1">Sonidos</option><option value="2">Ritmos</option><option value="3">Silenciar</option></select></label>
         <span id="s-guia">${icono('hand-pointer')} Arrastra los mandos y la rueda de tono</span>
         <span id="s-estado" role="status" aria-live="polite"></span>
       </div>
     </div>
-    <div id="s-instrumento" role="group" aria-label="Instrumento de dos octavas"></div>
+    <div id="s-instrumento" role="group" aria-label="Teclado de cinco octavas"></div>
+    <p class="s-aviso" role="alert" hidden></p>
     <div id="s-teclas-ayuda" hidden>
       <div><h2>Atajos</h2>${boton('ocultar',icono('xmark'),'Cerrar atajos')}</div>
       <p><kbd>A W S E D F T G Y H U J K O L P Ñ</kbd> Primeras notas</p>
@@ -96,8 +113,11 @@ window.SINTE = (() => {
       <p><kbd>1 – 8</kbd> Pads según su función</p>
       <p><kbd>Mayús + 1 – 8</kbd> Cambiar sonido</p>
       <p><kbd>− / +</kbd> Cambiar octava</p>
+      <p>En el piano, <kbd>← →</kbd> cambian de nota y <kbd>↑ ↓</kbd> saltan una octava. Mantén <kbd>Intro</kbd> para tocar.</p>
       <p><kbd>Tab</kbd> Recorrer controles · <kbd>← →</kbd> Ajustar</p>
-      <p><kbd>Espacio</kbd> Activar control · <kbd>Esc</kbd> Volver</p>
+      <p><kbd>Espacio</kbd> Pausa / reanudar · <kbd>0</kbd> Parar y volver al inicio</p>
+      <p><kbd>Intro</kbd> Activar control · <kbd>Esc</kbd> Volver</p>
+      <p>Piano de cola · Salamander Grand Piano de Alexander Holm (CC BY 3.0). Muestras de Tone.js adaptadas a la altura y dinámica de cada nota.</p>
     </div>`;
   document.body.append(pantalla);
   const $ = sel => pantalla.querySelector(sel);
@@ -150,21 +170,40 @@ window.SINTE = (() => {
   }
   function refresca(id) {
     if (!pantalla.open) return;
+    if (!id || id==='octava' || id==='tono') rotulaNotas();
     if (!id) {
-      $('#s-posicion').hidden=a.disco!=='borrowed';
+      const original=a.disco==='original';
+      $('#s-posicion').hidden=!a.esCancion;
+      $('#s-fuente').textContent=original?'Borrowed Colors':a.esCancion?'Versión sinte':a.disco==='ritmo'?a.nombreDisco:'Acompañamiento';
+      $('#s-panel2').classList.toggle('s-original',original);
+      $('#s-mezcla-original').hidden=!original;
+      $('#s-melodia').hidden=original;
+      $('#s-editar-disco').disabled=!a.hayCancion;
+      for (const el of todos('[data-pista]')) {
+        const k=el.dataset.pista;
+        el.hidden=original ? !['original','teclas','pads'].includes(k) : k==='original';
+      }
+      $('.s-aviso').hidden=!a.aviso;
+      $('.s-aviso').textContent=a.aviso;
+      if(original && modo.value==='3') {modo.value='0';rotulaPads()}
+      modo.options[3].disabled=original;
       cursor.max=a.duracion || 1;
       cursor.nextElementSibling.textContent=tiempo(Math.round(a.duracion));
-      if (!a.on) segundo=0;
+      segundo=a.segundo;
       if (!buscando) posicion(segundo);
-      $('#s-play').innerHTML = icono(a.on?'stop':'play');
-      $('#s-play').setAttribute('aria-label',a.on?'Parar':'Reproducir');
-      $('#s-play').title = a.on?'Parar':'Reproducir';
-      $('#s-disco').options[0].disabled = !a.hayCancion;
+      const accion=a.on?'Pausa':a.pausado?'Reanudar':'Reproducir';
+      const play=$('#s-play');
+      play.innerHTML=icono(a.on?'pause':'play')+' '+accion;
+      play.setAttribute('aria-label',accion);
+      play.title=accion+' (Espacio)';
+      play.setAttribute('aria-keyshortcuts','Space');
+      $('#s-stop').setAttribute('aria-keyshortcuts','0');
+      $('#s-disco').querySelector('[value=borrowed]').disabled = !a.hayCancion;
       $('#s-disco').value = a.disco;
-      $('#s-usar').innerHTML = a.disco==='ritmo' && a.on ? icono('stop')+' Parar ritmo' : icono('play')+' Tocar ritmo';
+      $('#s-usar').innerHTML = a.disco==='ritmo' && a.on ? icono('pause')+' Pausar ritmo' : icono('play')+(a.disco==='ritmo' && a.pausado?' Reanudar ritmo':' Tocar ritmo');
       todos('[data-ritmo]').forEach((el,i)=>el.setAttribute('aria-pressed',a.disco==='ritmo' && i===a.ritmo));
       if (!a.on) { $('#s-nota').textContent = ''; todos('.s-ahora').forEach(el=>el.classList.remove('s-ahora')); }
-      actualizaPatron();
+      actualizaPatron(); rotulaPads();
     }
     if (!id || id==='sonido') {
       $('#s-voz').textContent = a.sonidos[e.sonido];
@@ -191,7 +230,11 @@ window.SINTE = (() => {
     a.ajusta('sonido',voz);
     a.tocar(voz==='bajo'?48:60);
   }
-  function base(i) { a.ponRitmo(i); if(i!==5) a.play(); }
+  function base(i) {
+    if (i===5) a.stop();
+    a.ponRitmo(i);
+    if(i!==5) a.play();
+  }
   function pulsaPad(i) {
     if (modo.value==='1') elige(sonidos[i]);
     else if (modo.value==='2') {
@@ -204,32 +247,87 @@ window.SINTE = (() => {
       if (seccion===1) { fila.value=i; actualizaPatron(); }
     }
   }
-  addEventListener('musica',()=>{if(!a.on)segundo=0;refresca()});
+  function informaPiano() {
+    $('#s-muestras').textContent=a.cargando?'Cargando piano…':a.muestras?'Piano estéreo':'Piano sintetizado';
+  }
+  addEventListener('muestras',informaPiano);
+  addEventListener('musica',()=>refresca());
   addEventListener('disco',()=>refresca());
+  addEventListener('avisoAudio',()=>refresca());
   addEventListener('ajuste',ev=>refresca(ev.detail));
   const nota = m => nombres[(m+120)%12]+(Math.floor(m/12)-1);
+  // Una misma tecla puede recibir notas de varias pistas y de la mano al mismo tiempo.
+  const luces = new Map();
+  function ilumina(n) {
+    const el = teclado.get(n);
+    if (!el) return;
+    const franjas = [...(luces.get(n)?.values() || [])].map(l => l.color);
+    if (a.mantenida(n)) franjas.push(a.colores?.teclas || '#fff478');
+    el.classList.toggle('s-tocada', franjas.length>0);
+    if (!franjas.length) return;
+    el.style.setProperty('--luz',franjas.at(-1));
+    const tramo=100/franjas.length;
+    const colores=franjas.map((c,i)=>`${c} ${tramo*i}% ${tramo*(i+1)}%`);
+    el.style.setProperty('--led',`linear-gradient(90deg,${colores.join(',')})`);
+  }
+  function enciende(m, d) {
+    if (!d.mano) {
+      // La octava desplaza solo la mano. Mantén la altura real de la pista
+      // en el rango visible siempre que quepa en él.
+      m-=e.octava*12;
+      while (m<(amplio?36:48)) m+=12;
+      while (m>(amplio?96:72)) m-=12;
+    }
+    if (!teclado.has(m)) return;
+    if (!d.mano) {
+      const pista = d.pista || 'melodia';
+      if (!luces.has(m)) luces.set(m,new Map());
+      const pila=luces.get(m);
+      clearTimeout(pila.get(pista)?.timer);
+      const timer=setTimeout(()=>{
+        pila.delete(pista);
+        if (!pila.size) luces.delete(m);
+        ilumina(m);
+      },(d.dur||.16)*1000);
+      pila.set(pista,{timer,color:a.colores?.[pista] || '#00dcff'});
+    }
+    ilumina(m);
+  }
+  function apagaDisco() {
+    for (const [n,pila] of luces) {
+      for (const luz of pila.values()) clearTimeout(luz.timer);
+      luces.delete(n);
+      ilumina(n);
+    }
+  }
+  addEventListener('musica',()=>{ if (!a.on) apagaDisco(); });
+  addEventListener('reposicion',apagaDisco);
   addEventListener('golpe',({detail:d})=>{
     if (d.segundo!==undefined) segundo=d.segundo;
     if (!pantalla.open) return;
     if (d.paso !== undefined) {
-      if (!buscando && a.disco==='borrowed') posicion(segundo);
+      if (!buscando && a.esCancion) posicion(segundo);
       $('.s-ahora')?.classList.remove('s-ahora');
       $(`[data-paso="${d.paso}"]`).classList.add('s-ahora');
     }
     if (d.acorde || d.mano && d.notas) $('#s-nota').textContent=d.acorde || nota(d.notas[0]+e.octava*12+e.tono);
-    for (const el of d.notas?.map(n=>$(`[data-nota="${n}"]`)) || (d.pad!==undefined?[$(`[data-pad="${d.pad}"]`)]:[])) {
-      if (!el) continue;
+    d.notas?.forEach(n=>enciende(n,d));
+    if (d.pad!==undefined) {
+      const el=$(`[data-pad="${d.pad}"]`);
+      if (!el) return;
       clearTimeout(el.apaga); el.classList.add('s-tocada');
-      if (!d.sostenida) el.apaga=setTimeout(()=>{if(!a.mantenida(+el.dataset.nota))el.classList.remove('s-tocada')},(d.dur||.16)*1000);
+      el.apaga=setTimeout(()=>el.classList.remove('s-tocada'),(d.dur||.16)*1000);
     }
   });
-  addEventListener('soltar',({detail:n})=>{if(!a.mantenida(n))$(`[data-nota="${n}"]`)?.classList.remove('s-tocada')});
+  addEventListener('soltar',({detail:n})=>ilumina(n));
   // Cada zona accesible se proyecta sobre el control físico correspondiente.
   function control(html,x,y,z,w,h) {
     zona.insertAdjacentHTML('beforeend',html);
     posiciones.push({el:zona.lastElementChild,x,y,z,w,h});
   }
   const mandos = ['volumen','filtro','reverb','eco'];
+  zona.insertAdjacentHTML('beforeend','<div id="s-marco" aria-hidden="true"></div>');
+  const marco=$('#s-marco');
   mandos.forEach((id,i)=>control(rueda(id,'s-mando'),-2.862+i*.377,.435,-.589,.35,.42));
   control(rueda('bend','s-mando'),-1.08,.46,-.62,.45,.58);
   control(boton('oled','Menú','Siguiente menú del sintetizador'),.31,.346,-.615,1.66,.44);
@@ -237,17 +335,67 @@ window.SINTE = (() => {
     control(`<button data-pad="${i}">${i+1}</button>`,-2.862+i%4*.377,.39,-.013+Math.floor(i/4)*.414,.334,.36);
   for (let i=0;i<4;i++)
     control(`<button data-fn="${i}" aria-label="${menus[i]}">${['VOZ','RIT','MIX','FX'][i]}</button>`,-2.862+i*.377,.344,.756,.32,.18);
-  let blanca=0;
-  for (let i=0;i<25;i++) {
-    const n=48+i, negra=nombres[i%12].includes('♯');
-    const x=-1.345+(blanca+(negra?0:.5))*.29, letra=teclas[i].toUpperCase();
-    control(`<button data-nota="${n}" class="${negra?'s-negra':'s-blanca'}" aria-label="${nota(n)}, ${letra}"><span>${letra}</span></button>`,
-      x,negra?.408:.326,negra?.1:.34,negra?.168:.29,negra?.68:1.16);
-    if(!negra) blanca++;
+  const teclado = new Map();
+  let amplio = true, seleccion = 60;
+  for (let n=36; n<=96; n++) {
+    const negra=nombres[n%12].includes('♯'), letra=teclas[n-48]?.toUpperCase() || '';
+    const el=document.createElement('button');
+    el.type='button'; el.dataset.nota=n;
+    el.className=negra?'s-negra':'s-blanca';
+    el.innerHTML=`<span>${letra}</span><small></small>`;
+    el.tabIndex=n===seleccion?0:-1;
+    zona.append(el);
+    teclado.set(n,el);
+  }
+  function rotulaNotas() {
+    const cambio = 12*e.octava + e.tono;
+    const inicio = (amplio?36:48) + cambio, fin = (amplio?96:72) + cambio;
+    const rango = nota(inicio)+' – '+nota(fin);
+    $('#s-extension').textContent=rango;
+    zona.setAttribute('aria-label',`Piano de ${amplio?61:25} teclas, ${rango}`);
+    for (const [n,el] of teclado) {
+      const nombre=nota(n+cambio), letra=el.firstChild.textContent;
+      el.hidden=!amplio && (n<48 || n>72);
+      el.setAttribute('aria-label',nombre+(letra?', '+letra:''));
+      el.title=nombre;
+      el.lastChild.textContent=n%12===0?nombre:'';
+    }
+    const [min,max]=a.rango.octava;
+    $('[data-menos=octava]').disabled=e.octava<=min;
+    $('[data-mas=octava]').disabled=e.octava>=max;
+  }
+  function eligeTecla(n) {
+    teclado.get(seleccion).tabIndex=-1;
+    seleccion=n;
+    teclado.get(n).tabIndex=0;
+  }
+  function tamano(grande) {
+    if (amplio!==grande) { libera(); apagaDisco(); }
+    amplio=grande;
+    pantalla.classList.toggle('s-61',amplio);
+    marco.hidden=!amplio;
+    if (!amplio && (seleccion<48 || seleccion>72)) eligeTecla(60);
+    for (const b of todos('[data-tamano]')) b.setAttribute('aria-pressed',+b.dataset.tamano===(amplio?61:25));
+    rotulaNotas(); recoloca();
+  }
+  for (const b of todos('[data-tamano]')) b.onclick=()=>tamano(+b.dataset.tamano===61);
+  tamano(true);
+  const situar = (el,x,y,w,h) => Object.assign(el.style,
+    {left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+  // Divide entre Mi4 y Fa4 en vertical para no cortar un grupo de negras.
+  function hilera(primera,ultima,x,y,w,h) {
+    const paso=w/(ultima===64 ? 17 : primera===65 ? 19 : 36);
+    let b=0;
+    for (let n=primera; n<=ultima; n++) {
+      const el=teclado.get(n), negra=el.classList.contains('s-negra');
+      const ancho=paso*(negra?.62:1);
+      situar(el,x+paso*b-(negra?ancho/2:0),y,ancho,h*(negra?.61:1));
+      if (!negra) b++;
+    }
   }
   function rotulaPads() {
     todos('[data-pad]').forEach((el,i)=>{
-      const nombre = modo.value==='0'?a.pads[i]:modo.value==='1'?a.sonidos[sonidos[i]]:modo.value==='3'?Object.values(a.pistas)[i]:a.ritmos[i]?.[0]||['Tocar','Parar'][i-6];
+      const nombre = modo.value==='0'?a.pads[i]:modo.value==='1'?a.sonidos[sonidos[i]]:modo.value==='3'?Object.values(a.pistas)[i]:a.ritmos[i]?.[0]||[a.on?'Pausa':a.pausado?'Reanudar':'Tocar','Parar'][i-6];
       el.title=nombre; el.setAttribute('aria-label',`${i+1} · ${nombre}`);
       el.classList.toggle('s-silencio',modo.value==='3' && a.silencios.has(Object.keys(a.pistas)[i]));
       el.innerHTML=`${i+1}<small>${nombre}</small>`;
@@ -257,11 +405,46 @@ window.SINTE = (() => {
   function coloca(proyecta,moviendo) {
     if (!pendiente && !moviendo) return;
     const rect=zona.getBoundingClientRect();
-    for (const {el,x,y,z,w,h} of posiciones) {
+    function proyectado(el,x,y,z,w,h) {
       const y0=proyecta(x,y,z-h/2)[1], y1=proyecta(x,y,z+h/2)[1];
       const [cx,cy]=proyecta(x,y,z);
       const ancho=proyecta(x+w/2,y,z)[0]-proyecta(x-w/2,y,z)[0];
-      Object.assign(el.style,{left:(cx-rect.left-ancho/2)+'px',top:(cy-rect.top-(y1-y0)/2)+'px',width:ancho+'px',height:(y1-y0)+'px'});
+      situar(el,cx-rect.left-ancho/2,cy-rect.top-(y1-y0)/2,ancho,y1-y0);
+    }
+    for (const {el,x,y,z,w,h} of posiciones) proyectado(el,x,y,z,w,h);
+    const x=proyecta(-1.36,.33,.94)[0]-rect.left;
+    const y=proyecta(0,.41,-.285)[1]-rect.top;
+    const w=proyecta(3.025,.33,.94)[0]-rect.left-x;
+    const h=proyecta(0,.28,.934)[1]-rect.top-y;
+    const compacto=amplio && w<680;
+    zona.classList.toggle('s-compacto',compacto);
+    if (compacto) {
+      // Pantallas estrechas: pads en una sola fila por encima de las notas.
+      const ancho=rect.width, alto=rect.height-y;
+      const tam=Math.min(46,alto*.22), fila=ancho/12;
+      situar(marco,0,y,ancho,alto);
+      for (const {el} of posiciones) {
+        const i=el.hasAttribute('data-pad') ? +el.dataset.pad : 8+Number(el.dataset.fn);
+        if (Number.isFinite(i)) situar(el,fila*i+1,y+2,fila-2,tam-2);
+      }
+      const inicio=y+tam+4, fondo=alto-tam-8;
+      if (ancho>=700 || fondo<90) hilera(36,96,3,inicio,ancho-6,fondo);
+      else {
+        const altoFila=(fondo-5)/2;
+        hilera(36,64,3,inicio,ancho-6,altoFila);
+        hilera(65,96,3,inicio+altoFila+5,ancho-6,altoFila);
+      }
+    } else if (amplio) {
+      situar(marco,x,y,w,h);
+      hilera(36,96,x+3,y+3,w-6,h-7);
+    } else {
+      let blanca=0;
+      for (let n=48;n<=72;n++) {
+        const el=teclado.get(n), negra=el.classList.contains('s-negra');
+        const x=-1.345+(blanca+(negra?0:.5))*.29;
+        proyectado(el,x,negra?.408:.326,negra?.1:.34,negra?.168:.29,negra?.68:1.16);
+        if (!negra) blanca++;
+      }
     }
     zona.style.setProperty('--u',((proyecta(1,.32,0)[0]-proyecta(0,.32,0)[0])/100)+'px');
     pendiente=moviendo;
@@ -279,6 +462,23 @@ window.SINTE = (() => {
   function libera() {
     buscando=false; manos.clear(); arrastres.clear(); a.libera();
   }
+  // Un único tabulador da acceso al piano completo. Las flechas no alteran
+  // la octava del instrumento y tampoco dejan notas sostenidas al salir.
+  zona.addEventListener('focusin',ev=>{
+    if (ev.target.hasAttribute('data-nota')) eligeTecla(+ev.target.dataset.nota);
+  });
+  zona.addEventListener('keydown',ev=>{
+    if (!ev.target.hasAttribute('data-nota') || ev.altKey || ev.metaKey || ev.ctrlKey) return;
+    const n=+ev.target.dataset.nota, min=amplio?36:48, max=amplio?96:72;
+    const destino={ArrowRight:n+1,ArrowLeft:n-1,ArrowUp:n+12,ArrowDown:n-12,Home:min,End:max}[ev.key];
+    if (destino!==undefined) {
+      ev.preventDefault();
+      teclado.get(Math.max(min,Math.min(max,destino))).focus({preventScroll:true});
+    } else if (ev.key==='Enter') {
+      ev.preventDefault();
+      if (!ev.repeat) a.pulsar(n,ev.code||ev.key);
+    }
+  });
   function gesto(ev) {
     const id=ev.pointerId;
     const el=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('[data-nota],[data-pad]');
@@ -319,8 +519,10 @@ window.SINTE = (() => {
   for (const el of todos('.s-mando')) el.title=etiquetas[el.dataset.param];
 
   $('#s-disco').onchange=ev=>a.ponDisco(ev.target.value);
+  $('#s-editar-disco').onclick=()=>{a.ponDisco('borrowed');$('#s-solista').focus()};
   $('#s-solista').onchange=ev=>a.ajusta('vozDisco',ev.target.value);
   $('#s-play').onclick=()=>a.alternar();
+  $('#s-stop').onclick=()=>a.stop();
   $('#s-usar').onclick=()=>{
     if(a.disco==='ritmo') a.alternar();
     else { a.ponDisco('ritmo'); a.play(); }
@@ -364,7 +566,7 @@ window.SINTE = (() => {
   $('#s-ocultar').onclick=()=>atajos(false);
   function cerrar() {
     if(!ayuda.hidden) { atajos(false); return; }
-    libera(); pantalla.close(); cancelAnimationFrame(grafico);
+    libera(); apagaDisco(); pantalla.close(); cancelAnimationFrame(grafico);
     document.body.classList.remove('en-sinte');
     dispatchEvent(new Event('estudio')); dispatchEvent(new Event('oled'));
     origen?.focus({preventScroll:true});
@@ -391,6 +593,8 @@ window.SINTE = (() => {
     origen=el||document.activeElement;
     if (UI.abierto) { UI.cerrar(); origen=document.activeElement; }
     document.body.classList.add('en-sinte');
+    if (e.sonido==='cola') a.preparaPiano();
+    informaPiano();
     pantalla.showModal(); zona.classList.remove('s-lista');
     pestaña(seccion,true); refresca(); recoloca();
     dispatchEvent(new Event('estudio')); grafico=requestAnimationFrame(dibuja);
@@ -402,13 +606,18 @@ window.SINTE = (() => {
     if(ev.ctrlKey||ev.altKey||ev.metaKey||!ayuda.hidden) return;
     const k=ev.key;
     if (pantalla.open) {
+      if(k===' ' || k==='0') {
+        ev.preventDefault();
+        if(!ev.repeat) k==='0'?a.stop():a.alternar();
+        return;
+      }
       if(ev.target.matches('[role=tab]') && ['ArrowLeft','ArrowRight','Home','End'].includes(k)) {
         ev.preventDefault(); pestaña(k==='Home'?0:k==='End'?3:(seccion+(k==='ArrowLeft'?3:1))%4,true);return;
       }
       if(ev.target.dataset.param==='bend' && k.startsWith('Arrow')) {
         ev.preventDefault(); a.ajusta('bend',e.bend+(k==='ArrowUp'||k==='ArrowRight'?25:-25));return;
       }
-      if (ev.target.tagName==='SELECT' && !ev.shiftKey && !/^Digit[1-8]$/.test(ev.code)) return;
+      if (ev.target.tagName==='SELECT' && !ev.shiftKey && !/^Digit[1-8]$/.test(ev.code) && k!=='-' && k!=='+') return;
       if(k==='-'||k==='+') { ev.preventDefault(); if(!ev.repeat) a.ajusta('octava',e.octava+(k==='+'?1:-1));return; }
     } else if (ev.target.matches('input,textarea,select')) return;
     if(ev.repeat) return;
