@@ -36,7 +36,11 @@ window.creaVoces = function creaVoces(ac) {
   const pastilla = onda(1, .85, -.47, -.11, .26, -.28, .092, .034, .16, -.158, .07, .047, .035, -.068, .06, -.037);
   const arco = onda(1, -.59, .34, -.26, .27, -.16, .13, -.15, .09, -.12, .07, -.055, .08, -.04, .035, -.05, .033, -.023);
   const aire = onda(1, .42, .24, .12, .06, .038, .018, .013);
-  const glotis = onda(1, -.155, .077, -.047, .031, -.023, .017, -.013, .01, -.007, .005, -.004);
+  // Distribución de armónicos de las vocales sostenidas en las respuestas.
+  // El segundo armónico predomina en la vocal abierta de la subida.
+  const abierta = onda(.44,1,.205,-.105,.195,-.11,.058,.039,-.042,.029,.012,.008);
+  const suave = onda(1,.54,.156,-.091,.054,.041,-.028,.018,.009,.006);
+  const oscura = onda(.97,.36,.15,-.098,.023,.039,.014,-.009);
   const grave = onda(1, .37, .25, .085, .087, .035, .04, .02);
   const ruido = ac.createBuffer(1, Math.ceil(ac.sampleRate * .5), ac.sampleRate);
   const blanco = ruido.getChannelData(0);
@@ -49,7 +53,7 @@ window.creaVoces = function creaVoces(ac) {
   // estéreo sólo se solicitan al elegir el piano de cola.
   const grabaciones = new Map(), avisos = new Set();
   const teclas = Array.from({length: 30}, (_, i) => 21 + i * 3)
-    .sort((a, b) => Math.abs(a - 60) - Math.abs(b - 60));
+    .sort((a, b) => Math.abs(a - 63) - Math.abs(b - 63));
   let carga;
   async function cargaTecla(midi) {
     const nombre = ['C', 'Ds', 'Fs', 'A'][(midi % 12) / 3] + (Math.floor(midi / 12) - 1);
@@ -117,7 +121,60 @@ window.creaVoces = function creaVoces(ac) {
     return carga;
   }
 
-  function nota(destino, tipo, midi, tiempo, velocidad = 1, duracion = null, afinacion, anterior, curva) {
+  // FluidR3 GM de Frank Wen, MP3 de MIDI.js Soundfonts (CC BY 3.0).
+  // Dos vocales con ataques y resonancias distintos. Se cargan solo al
+  // poner el disco instrumental y no impiden tocar si falla la red.
+  const vocales = new Map();
+  const bancos = [[69,'A4'],[65,'F4'],[72,'C5'],[60,'C4'],[55,'G3']];
+  let cargaCoros;
+  async function cargaVocal(tipo,nombre) {
+    const url='https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/'+tipo+'-mp3/'+nombre+'.mp3';
+    const control=new AbortController();
+    const timeout=setTimeout(()=>control.abort(),12000);
+    try {
+      const r=await fetch(url,{signal:control.signal,referrerPolicy:'no-referrer'});
+      if (!r.ok) return;
+      const buffer=await ac.decodeAudioData(await r.arrayBuffer());
+      // Compara la parte sostenida, sin el inicio lento de la vocal abierta.
+      const z=buffer.getChannelData(0).subarray(.35*buffer.sampleRate,1.1*buffer.sampleRate);
+      let energia=0;
+      for (const x of z) energia+=x*x;
+      if (energia>0) {
+        // Prolonga el cuerpo para la última vocal con fundidos solapados.
+        // Repetir desde un cruce arbitrario de la onda daría un clic.
+        const sr=buffer.sampleRate, paso=Math.round(sr*1.5);
+        const inicio=Math.round(sr*.74), fundido=Math.round(sr*.31);
+        const largo=ac.createBuffer(buffer.numberOfChannels,sr*6,sr);
+        for (let ch=0;ch<buffer.numberOfChannels;ch++) {
+          const x=buffer.getChannelData(ch), y=largo.getChannelData(ch);
+          y.set(x.subarray(0,inicio));
+          for (let i=inicio;i<y.length;i++) {
+            const j=(i-inicio)%paso;
+            if (j>=fundido || i<inicio+paso) y[i]=x[inicio+j];
+            else {
+              const u=j*Math.PI/(2*fundido);
+              y[i]=x[inicio+j]*Math.sin(u)+x[inicio+paso+j]*Math.cos(u);
+            }
+          }
+        }
+        return {buffer:largo,nivel:limita(.088/Math.sqrt(energia/z.length),.4,6)};
+      }
+    } catch { /* La voz sintetizada cubre bancos que no se han descargado. */ }
+    finally { clearTimeout(timeout); }
+  }
+  function preparaCoros() {
+    if (!cargaCoros) cargaCoros=(async()=>{
+      for (const [m,nombre] of bancos) {
+        if (vocales.has(m)) continue;
+        const par=await Promise.all(['choir_aahs','voice_oohs'].map(k=>cargaVocal(k,nombre)));
+        if (par.every(Boolean)) vocales.set(m,par);
+      }
+      return vocales.size;
+    })().finally(()=>{ cargaCoros=null; });
+    return cargaCoros;
+  }
+
+  function nota(destino, tipo, midi, tiempo, velocidad = 1, duracion = null, afinacion, curva, fraccion = 0) {
     const t = Math.max(0, tiempo);
     const v = limita(velocidad, 0, 1);
     const f = 440 * 2 ** ((midi - 69) / 12);
@@ -223,9 +280,13 @@ window.creaVoces = function creaVoces(ac) {
         fuente.buffer = buffer;
         fuente.playbackRate.value = 2 ** ((midi - centro) / 12);
         afina(fuente);
-        envolvente(nivel, .002, 1, .1, .56);
+        // Pedal corto en las sílabas rápidas. Al reanudar una nota larga,
+        // continuar en el cuerpo de la muestra sin repetir el martillo.
+        const salto = fraccion ? hasta*fraccion/(1-fraccion) : 0;
+        const offset = Math.min(buffer.duration-.01, salto*fuente.playbackRate.value);
+        envolvente(nivel, fraccion ? .014 : .002, 1, .1, limita(hasta*1.03,.22,.62));
         fuente.connect(filtro(tono, 'lowpass', corte(2300 + v * v * 14500), -3));
-        fuente.start(t);
+        fuente.start(t,offset);
         fuentes.push(fuente);
         if (Number.isFinite(hasta)) soltar(t + hasta);
         return {soltar};
@@ -258,6 +319,19 @@ window.creaVoces = function creaVoces(ac) {
         oscilador(lp, pastilla, f);
         parcial(2.003, .26, .119, puente);
         soplo(1630, 1.3, .58, .007);
+        break;
+      }
+      case 'coda': {
+        // Piano eléctrico del cierre. Mantener el grave después del ataque
+        // y dejar que los agudos se apaguen antes de la siguiente frase.
+        const bajo=midi<55;
+        envolvente(bajo ? .24 : .22,.006,0,bajo ? 2.45 : midi<70 ? 1.55 : .63,bajo ? .82 : .48);
+        const caja=panorama(tono,limita((midi-61)*.012,-.32,.32));
+        oscilador(ganancia(caja,.92),lamina,f);
+        oscilador(ganancia(caja,.104),'sine',f*2.002);
+        parcial(3.008,.13*v,.132);
+        parcial(5.016,.098*v,.042);
+        soplo(1650,1.3,.22,.009);
         break;
       }
       case 'rhodes': {
@@ -319,63 +393,67 @@ window.creaVoces = function creaVoces(ac) {
         oscilador(lp, grave, f);
         break;
       }
-      case 'lead': {
-        // El disco puede llevar una curva de entonación y dinámica por sílaba.
-        // La rueda sigue sumándose a detune incluso con la curva automatizada.
-        const guiada = Number.isFinite(hasta) && (Array.isArray(curva) || ArrayBuffer.isView(curva)) && curva.length >= 3 &&
-          curva.length % 3 === 0 && curva.every(Number.isFinite);
-        const expresion = ganancia(tono, 1);
-        const compensa = limita((midi - 68) / 8, 0, 1);
-        const nivel = (guiada ? .208 : .183) * (1 - .26 * compensa);
-        if (guiada) envolvente(nivel, .012, .94, .094, .105);
-        else envolvente(nivel, .029, .8, .165, .21);
-        const aireVocal = filtro(expresion, 'peaking', 2780, 4);
-        aireVocal.gain.value = 6.7;
-        const vocal = filtro(aireVocal, 'peaking', 1480, 3.8);
-        vocal.gain.value = 4.7;
-        const boca = filtro(vocal, 'peaking', 495, 2.6);
-        boca.gain.value = 2.4 + 2.25 * v;
-        const ataque = Math.min(.083, hasta * .42);
-        boca.frequency.setValueAtTime(495, t);
-        boca.frequency.linearRampToValueAtTime(680 + v * 125, t + ataque);
-        boca.frequency.setTargetAtTime(600, t + ataque + .001, .155);
-        const o = oscilador(boca, glotis, f);
-        // Añade el brillo breve de una lámina al inicio de cada sílaba.
-        // Sigue la misma curva de altura que el cuerpo de la nota.
-        if (guiada) {
-          const brillo=ganancia(expresion, .2*v);
-          brillo.gain.setTargetAtTime(.034,t+.009,.071);
-          const octava=oscilador(brillo, lamina, f*2.002);
-          for (let j=0;j<curva.length;j+=3) {
-            const tiempo=t+hasta*curva[j]/255;
-            if (!j) octava.detune.setValueAtTime(curva[j+1],t);
-            octava.detune.linearRampToValueAtTime(curva[j+1],tiempo);
+      case 'lead':
+      case 'coro': {
+        // La mano y el solista se mantienen afinados. El coro se abre en
+        // estéreo con dos voces laterales y una central, sin LFO de tono.
+        const coro = tipo==='coro';
+        const corta = hasta < .35;
+        const ataque = coro ? (fraccion ? .014 : corta ? .043 : .066) : .016;
+        envolvente(coro ? .249 : .201, ataque, coro ? 1 : .82, .135, coro ? (corta ? .24 : .46) : .18);
+        const expresion = ganancia(tono,1);
+        if (coro && curva?.length>=4) {
+          const puntos=expresion.gain;
+          const pos=fraccion*255;
+          let i=2;
+          while(i+2<curva.length && curva[i]<pos) i+=2;
+          const u=limita((pos-curva[i-2])/Math.max(1,curva[i]-curva[i-2]),0,1);
+          puntos.setValueAtTime((curva[i-1]+u*(curva[i+1]-curva[i-1]))/100,t);
+          for(;i<curva.length;i+=2) {
+            puntos.linearRampToValueAtTime(curva[i+1]/100,t+hasta*(curva[i]-pos)/(255-pos));
           }
         }
-        const distancia = Number.isFinite(anterior) ? anterior - midi : 0;
-        const une = distancia !== 0 && Math.abs(distancia) <= 12;
-        if (guiada) {
-          // Triples [posición 0–255, cents relativos, amplitud 0–100].
-          // Interpolar en cents conserva el dibujo al cambiar de BPM.
-          const comienzo = t + hasta * limita(curva[0] / 255, 0, 1);
-          o.detune.setValueAtTime(curva[1], t);
-          expresion.gain.setValueAtTime(limita(curva[2] / 100, 0, 1), t);
-          if (comienzo > t) {
-            o.detune.setValueAtTime(curva[1], comienzo);
-            expresion.gain.setValueAtTime(limita(curva[2] / 100, 0, 1), comienzo);
+        let raiz;
+        if (coro) for (const n of vocales.keys()) {
+          if (Math.abs(n-midi)<=4 && (raiz==null || Math.abs(n-midi)<Math.abs(raiz-midi))) raiz=n;
+        }
+        if (raiz!=null) {
+          const par=vocales.get(raiz);
+          // Una respuesta breve necesita la vocal ya abierta en el ataque.
+          // En un doblaje largo se conserva el inicio del conjunto.
+          const capas=corta ? [.93,.4] : [.94,.28];
+          const tiempoTranscurrido=hasta*fraccion/(1-fraccion);
+          for (let i=0;i<2;i++) {
+            const {buffer,nivel}=par[i];
+            const fuente=ac.createBufferSource();
+            fuente.buffer=buffer;
+            fuente.playbackRate.value=2**((midi-raiz)/12);
+            const arranque=i ? .139 : corta ? .35 : .238;
+            const pos=arranque+tiempoTranscurrido*fuente.playbackRate.value;
+            const pan=panorama(expresion,i ? .31 : -.31);
+            fuente.connect(ganancia(pan,nivel*capas[i]/.249));
+            afina(fuente);
+            fuente.start(t,Math.min(buffer.duration-.01,pos));
+            fuentes.push(fuente);
           }
-          for (let i = 3; i < curva.length; i += 3) {
-            const instante = t + hasta * limita(curva[i] / 255, 0, 1);
-            o.detune.linearRampToValueAtTime(curva[i + 1], instante);
-            expresion.gain.linearRampToValueAtTime(limita(curva[i + 2] / 100, 0, 1), instante);
-          }
+          break;
+        }
+        const boca = filtro(expresion,'lowpass',corte(f*2.6),-1.6);
+        boca.frequency.setValueAtTime(corte(f*2.6),t);
+        boca.frequency.linearRampToValueAtTime(corte(1600+v*3600),t+Math.min(hasta*.46,.094));
+        boca.frequency.setTargetAtTime(corte(1250+1400*v),t+Math.min(.185,hasta*.7),.12);
+        if (coro) {
+          const centro = ganancia(boca,.56);
+          centro.gain.setTargetAtTime(.38,t+.075,.16);
+          oscilador(centro, abierta, f);
+          oscilador(ganancia(panorama(boca,-.73),.39), suave,f,-2.3);
+          oscilador(ganancia(panorama(boca,.73),.41), oscura,f,2.1);
         } else {
-          o.detune.setValueAtTime(une ? distancia * 100 : -15, t);
-          o.detune.linearRampToValueAtTime(0, t + (une ? .035 + Math.abs(distancia) * .0016 : .053));
-          vibrato(o, 5.16 + Math.random() * .28, 16, .179);
+          oscilador(ganancia(boca,.85),suave,f);
+          oscilador(ganancia(boca,.15),abierta,f);
         }
-        soplo(2650, 1.84, guiada ? .36 : une ? .12 : .31, .038, expresion);
-        soplo(1150, 2.1, guiada ? .23 : une ? .09 : .25, .099, expresion);
+        soplo(2440,1.33,.62,.045,expresion);
+        soplo(3700,.8,.27,.15,expresion);
         break;
       }
       case 'marimba': {
@@ -502,5 +580,5 @@ window.creaVoces = function creaVoces(ac) {
     s.connect(g);
     s.start(tiempo);
   }
-  return { nota, pad, precarga, get muestras() { return grabaciones.size; }, totalMuestras: teclas.length };
+  return { nota, pad, precarga, preparaCoros, get muestras() { return grabaciones.size; }, totalMuestras: teclas.length };
 };

@@ -4,8 +4,7 @@ Pulsa el teclado 3D o la etiqueta «Sintetizador» para abrir el instrumento a p
 Esc o «Escritorio» permite volver sin interrumpir el disco. En el panel Música hay otro acceso.
 La vista de dos dimensiones también permite tocar si el dispositivo carece de WebGL.
 
-Todo suena con Web Audio. `voces.js` sintetiza los instrumentos y la percusión
-en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los efectos.
+Todo suena con Web Audio. `voces.js` combina muestras de piano y coros con instrumentos sintetizados y percusión en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los efectos.
 
 ## Ritmos y discos
 
@@ -28,7 +27,8 @@ La edición por pistas y los silencios individuales están disponibles en la ver
 
 ### Borrowed Colors (`discos/borrowed-colors.json`)
 
-El tocadiscos arranca en el modo instrumental al cargar esta partitura. En el modo
+El tocadiscos arranca en el modo instrumental con el piano de cola como solista.
+El selector de Mezcla permite cambiarlo sin cambiar el sonido de las teclas manuales. En el modo
 original las notas sirven para animar el teclado mientras suena la grabación.
 El arreglo se escribió por frases a partir de la escucha y del espectro de la
 mezcla estéreo `public/assets/music/Borrowed Colors.mp3`. La voz se ha contrastado con el WAV original, una separación vocal de la mezcla y los stems de Suno. Solo se guardan las notas y sus matices.
@@ -39,15 +39,19 @@ mezcla estéreo `public/assets/music/Borrowed Colors.mp3`. La voz se ha contrast
 - En las pausas de los primeros tarareos, las estrofas y el estribillo, los
   efectos del sintetizador prolongan las vocales sin disparar sus ecos como
   sílabas nuevas. En la primera subida las respuestas picadas del coro
-  alternan Sol# y La# en su propia pista.
+  alternan Sol# y La# en su propia pista. A los 248,36 s, una sola nota de
+  4,62 s recoge la cola de la vocal y sus ecos en la curva de amplitud.
+  El coro sostiene también las dos notas largas sobre los redobles de las
+  últimas subidas. La coda emplea un piano eléctrico más suave con caída
+  más larga en los graves y un acorde final abierto de cinco notas.
 - La estrofa gira sobre Sol#m · Si · Fa# · Do#. En los estribillos se distingue
   la tercera menor de Sol#m y Re#m. Los redobles se detienen antes del ataque
   vocal y el primer bombo del estribillo entra a los 64,574 s.
 - La rejilla de 139 compases cubre 268,92 s incluida la coda. La referencia de
   tempo del control es 123,78 bpm. Los intervalos entre golpes cambian siguiendo
   la grabación. El control de tempo escala esos intervalos proporcionalmente.
-- Hay 403 articulaciones vocales, 44 notas de coro, 341 de metal, 109 de piano,
-  344 de bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 153
+- Hay 451 notas de melodía, 277 notas de coro, 341 de metal, 111 de piano,
+  343 de bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 153
   charles cerrados, 153 abiertos, 153 cierres suaves y 68 golpes de redoble.
 
 #### Regenerar el disco y el MIDI
@@ -60,14 +64,16 @@ El script actualiza `discos/borrowed-colors.json` y `borrowed-colors.mid`.
    Entre anclas se interpola la rejilla de semicorcheas.
 2. `fraseo_borrowed.json` contiene la transcripción revisada de melodía y coros.
    Cada fila guarda inicio y fin en centésimas de segundo, nota MIDI y fuerza.
-   La melodía incluye una quinta columna con la curva de cada articulación.
-   Se conservan las sílabas que repiten nota. El vibrato y los arrastres se
-   interpretan dentro de la nota. Los ataques poco sonoros se han estimado
-   de oído y con la rejilla. `voces()` convierte los tiempos a pasos del disco.
+   La quinta columna de los coros contiene una curva de intensidad por nota.
+   En la melodía se articulan las sílabas repetidas y los cambios de altura
+   definidos, incluidas las apoyaturas. El piano mantiene la afinación de
+   cada nota. Los ataques poco sonoros se han estimado de oído y con la rejilla. `voces()` convierte los tiempos a pasos del disco.
 3. `mapa`, `acompanamiento` y `percusion` describen la armonía por secciones,
    los patrones, los silencios, la dinámica y los cambios de registro.
 4. El MIDI lleva un mapa de tempo y siete pistas musicales, con batería en el
-   canal 10 y pitch bend de ±2 semitonos en la melodía. Los programas General MIDI son aproximaciones a los timbres web.
+   canal 10, piano en el canal 1 y automatización CC11 en los canales de
+   acompañamiento. Las envolventes vocales individuales corresponden al motor
+   web. Los programas General MIDI son aproximaciones a los timbres web.
    Para contrastar el resultado, comparar la entrada, las subidas y las
    respuestas del estribillo con un render Web Audio al tempo original.
 
@@ -85,9 +91,14 @@ estudiar pistas separadas de otras canciones. No intervienen en esta versión.
   de paso. Intensidad de 0 a 1 y desfase de 0 a menos de 1 paso son opcionales.
   Si una nota cae fuera del teclado visible se ilumina la misma nota de la
   octava visible más cercana. El sonido conserva su registro.
-- `expresion` contiene una curva por nota de melodía. Cada triple indica
-  posición relativa (0–255), desvío de afinación en cents y amplitud (0–100).
-  La voz «Voz de seda» interpola los puntos en el reloj de Web Audio.
+- `envolventesCoros` guarda una curva por nota de coro. Cada par indica posición
+  relativa (0–255) e intensidad (0–100).
+- `dinamica` contiene las curvas de ganancia de acordes, arpegio, bajo, piano
+  y batería. Los pares representan centésimas de segundo de la grabación
+  y ganancia lineal. Se midieron los niveles de las pistas y la mezcla en
+  ventanas cortas, suavizando el resultado y respetando los cortes. La
+  automatización se interpola en la rejilla del disco y tiene su propio
+  control de ganancia, independiente del mezclador y la atenuación por bombo.
 - `nombres` asocia `[paso, símbolo de acorde]` para la pantalla.
 - `bombo`, `caja`, `aro`, `charles`, `abiertos` y `cierres` son listas de pasos. `redoble` contiene
   parejas `[paso, intensidad]` que disparan la caja, en lugar de las palmas.
@@ -114,12 +125,14 @@ El audio pasa por buses de ganancia independientes. Las pistas melódicas alimen
 ## Instrumentos y percusión
 
 `const motor = creaVoces(ac)` crea un banco para un contexto de Web Audio.
-Cada llamada a `motor.nota(destino, tipo, midi, t, velocidad, duracion, afinacion, anterior, curva)`
+Cada llamada a `motor.nota(destino, tipo, midi, t, velocidad, duracion, afinacion, curva, fraccion)`
 toca una nota en el canal elegido. El inicio y la duración se expresan en segundos
 del contexto. La velocidad va de 0 a 1 y afecta al volumen y al timbre.
 Con una duración de `null`, la tecla permanece pulsada hasta llamar a
 `voz.soltar(ac.currentTime)` sobre el objeto devuelto. Las notas con duración
-fija también se pueden soltar antes.
+fija también se pueden soltar antes. `fraccion` indica la parte de la nota que
+ya había transcurrido al buscar o reanudar. Permite continuar una vocal o una
+nota de piano sin repetir el ataque.
 
 La señal de `afinacion`, en cents, se suma a la afinación de todos los osciladores
 tonales de la voz. Al terminar la nota, la conexión se libera. La percusión conserva
@@ -132,17 +145,25 @@ su afinación al mover la rueda.
 | `clavinet` | Clavinet | Cuerda pulsada con pastilla, ataque percusivo y resonancia corta. |
 | `piano` | Piano de fieltro | Dos cuerdas ligeramente desafinadas, parciales inarmónicos y ruido de martillo. El brillo y la caída dependen del registro. |
 | `rhodes` | Piano eléctrico | Modulación de frecuencia con relación 2,003 a 1. La intensidad de pulsación modifica el golpe inicial de la lámina. |
-| `lead` | Voz de seda | Soplo, tres formantes y curva vocal si se suministra. En ausencia de curva, si recibe la nota MIDI `anterior` a una octava o menos, enlaza ambas alturas en 35–54 ms. |
+| `lead` | Voz de seda | Dos formas de onda vocales filtradas y soplo. Se mantiene la altura de la nota. |
 | `pluck` | Metal suave | Dos sierras a ±3 cents. La velocidad abre el filtro resonante para el crescendo del arpegio inicial de Borrowed Colors. |
 | `cuerdas` | Cuerdas | Dos voces estéreo con vibratos independientes y ruido de arco. |
 | `pad` | Nube | Fondo estéreo con ataque de hasta 480 ms, modulación lenta y cola de 950 ms. |
 | `bajo` | Bajo profundo | Onda de armónicos graves con filtro de ataque breve. |
 | `marimba` | Marimba | Barra percutida con modos a 4,01 y 9,86 veces la frecuencia fundamental y golpe de maza. |
 
+La pista de coros usa los bancos **Choir Aahs** y **Voice Oohs** de FluidR3 GM
+de Frank Wen, con [muestras de MIDI.js Soundfonts](https://github.com/gleitz/midi-js-soundfonts)
+bajo [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Se cargan al
+reproducir el disco instrumental. Se combinan dos vocales por nota, con
+transposición, fundidos, ajuste estéreo y una envolvente de amplitud propia.
+Si no cargan, el motor genera tres voces de apoyo. El efecto de chorus
+está inicialmente al 0 % y sigue disponible en Efectos.
+
 El piano de cola usa [Salamander Grand Piano de Alexander Holm](https://github.com/sfzinstruments/SalamanderGrandPiano),
 con licencia [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 Las [muestras MP3 de Tone.js](https://tonejs.github.io/audio/salamander/) se solicitan al abrir el instrumento
-con este timbre o al seleccionarlo. Se ajustan inicio, duración, afinación, nivel y filtro
+con este timbre, al seleccionarlo o al tocar la partitura con piano de cola. Se ajustan inicio, duración, afinación, nivel y filtro
 en memoria. Si faltan muestras, se usa una vecina a cuatro semitonos como máximo
 o se genera el sonido localmente.
 
