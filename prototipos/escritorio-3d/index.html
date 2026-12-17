@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="fosky.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escritorio de Daniel</title>
 <meta name="claude:search" content="Prototipo de portada en 3D para un portfolio personal: un escritorio de madera visto desde arriba con portátil, móvil, teclado MIDI, tocadiscos, lámpara, libreta, sobre, funda de disco, auriculares y una máquina recreativa con un juego de ritmo. Cada objeto abre una sección, la lámpara cambia entre modo día y noche, el tocadiscos pone la canción «Borrowed Colors» pasada a notas o un ritmo lo-fi, y el teclado MIDI toca lo que suena y también al tocarlo. Estilo diorama isométrico, portfolio interactivo.">
@@ -390,6 +391,7 @@ setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -417,6 +419,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Las luces cambian de intensidad, pero su punto de vista permanece fijo.
+renderer.shadowMap.autoUpdate = false;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(28, 1, .1, 200);
@@ -431,7 +435,7 @@ await Promise.race([
 /* ---------- utilidades ---------- */
 const ANISO = renderer.capabilities.getMaxAnisotropy();
 const mat = (color, rough = .5, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o });
-function caja(w, h, d, r, m, seg = 3) {
+function caja(w, h, d, r, m, seg = 2) {
   const rr = Math.min(r, Math.min(w, h, d) / 2 - .001);
   const me = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, seg, rr), m);
   me.castShadow = me.receiveShadow = true; return me;
@@ -446,6 +450,63 @@ function lienzo(w, h, dibuja, color = true) {
 function encima(m, u = -4) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = u; return m; }
 function plano(w, d, m) { if (!Array.isArray(m)) encima(m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); me.rotation.x = -Math.PI / 2; me.receiveShadow = true; return me; }
 const ancla = (padre, x, y, z) => { const a = new THREE.Object3D(); a.position.set(x, y, z); padre.add(a); return a; };
+
+const fisico = (color, rough, metal, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: metal, ...o });
+function pon(grupo, mesh, x, y, z) {
+  mesh.position.set(x, y, z); grupo.add(mesh); return mesh;
+}
+function torno(perfil, m, segmentos = 32) {
+  const puntos = perfil.map(([r, y]) => new THREE.Vector2(r, y));
+  return malla(new THREE.LatheGeometry(puntos, segmentos), m);
+}
+
+// El radio de las esquinas en planta es independiente del espesor del canto.
+function placa(w, h, d, r, m, bisel = .004, seg = 5) {
+  const b = Math.min(bisel, h * .45, r * .8);
+  const x = w / 2 - b, z = d / 2 - b, a = r - b;
+  const forma = new THREE.Shape();
+  forma.moveTo(-x + a, -z);
+  forma.lineTo(x - a, -z); forma.quadraticCurveTo(x, -z, x, -z + a);
+  forma.lineTo(x, z - a); forma.quadraticCurveTo(x, z, x - a, z);
+  forma.lineTo(-x + a, z); forma.quadraticCurveTo(-x, z, -x, z - a);
+  forma.lineTo(-x, -z + a); forma.quadraticCurveTo(-x, -z, -x + a, -z);
+  const geo = new THREE.ExtrudeGeometry(forma, {
+    depth: h - 2 * b, curveSegments: seg, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1
+  });
+  geo.rotateX(-Math.PI / 2).translate(0, b - h / 2, 0);
+  const { position, uv } = geo.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + position.getX(i) / w, .5 - position.getZ(i) / d);
+  return malla(geo, m);
+}
+
+// Agrupa en coordenadas locales, antes de registrar el raycast. Conserva los nodos
+// de las luces y las anclas, y separa los conjuntos que se animan entre sí.
+function fusiona(raiz, independientes = []) {
+  raiz.updateWorldMatrix(true, true);
+  const inversa = raiz.matrixWorld.clone().invert(), lotes = new Map();
+  function visita(n) {
+    if (independientes.includes(n)) return;
+    if (n.isMesh && !Array.isArray(n.material) && !n.isInstancedMesh) {
+      const clave = [n.material.id, n.castShadow, n.receiveShadow, n.renderOrder].join('/');
+      if (!lotes.has(clave)) lotes.set(clave, []);
+      lotes.get(clave).push(n);
+    }
+    n.children.forEach(visita);
+  }
+  raiz.children.forEach(visita);
+  for (const lote of lotes.values()) {
+    if (lote.length < 2) continue;
+    const geos = lote.map(n => {
+      const geo = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
+      return geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inversa, n.matrixWorld));
+    });
+    const modelo = lote[0], grupo = new THREE.Mesh(mergeGeometries(geos), modelo.material);
+    grupo.castShadow = modelo.castShadow; grupo.receiveShadow = modelo.receiveShadow;
+    grupo.renderOrder = modelo.renderOrder;
+    for (const n of lote) n.removeFromParent();
+    raiz.add(grupo);
+  }
+}
 
 /* ---------- texturas ---------- */
 const madera = lienzo(1024, 512, (x, w, h) => {
@@ -1163,6 +1224,7 @@ function aplicaLayout(n) {
   montaHabitacion(L);
   OB.lampara.updateMatrixWorld(true);
   lamparaCab.lookAt(focoObjetivo.position);
+  renderer.shadowMap.needsUpdate = true;
 }
 function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs(x - ax) < aw / 2 && Math.abs(z - az) < ad / 2; }
 
@@ -1286,6 +1348,7 @@ function calculaRegion() {
   aplicaLayout(region.w / region.h > 1.12 ? 'h' : 'v');
   renderer.setSize(W, H, false);
   composer.setSize(W, H);
+  bloom.setSize(Math.ceil(W * renderer.getPixelRatio() / 2), Math.ceil(H * renderer.getPixelRatio() / 2));
   camera.aspect = W / H;
   const R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
   let pts = [];
@@ -1483,6 +1546,11 @@ function frame() {
     ud.salto = (ud.salto || 0) * Math.exp(-dt * 5);
     const bote = quieto ? 0 : Math.sin((1 - ud.salto) * Math.PI * 3) * ud.salto * .08;
     o.position.y = (ud.y0 || 0) + ud.hov * .14 + Math.abs(bote);
+    // Una sola actualización al llegar al nuevo apoyo, sin recalcular por cada nota.
+    if (ud.elevado !== (ud.hov > .5)) {
+      ud.elevado = ud.hov > .5;
+      renderer.shadowMap.needsUpdate = true;
+    }
     if (id === 'taza' || id === 'planta' || id === 'boli') o.scale.y = 1 + (quieto ? 0 : pulso * .035);
   }
   for (const e of ETQ) e.el.classList.toggle('on', sobreObj === e.id && !sobreTecla || enfoque === OB[e.id]);
