@@ -592,7 +592,8 @@ const contacto = lienzo(1536, 1024, () => {});
 const apoyo = plano(1, 1, new THREE.MeshBasicMaterial({
   map: contacto, color: '#1e1126', transparent: true, depthWrite: false
 }));
-scene.add(apoyo);
+// Está por encima del tablero y por debajo del papel, sin sesgo de profundidad.
+apoyo.material.polygonOffset = false; scene.add(apoyo);
 function pintaContactos(L) {
   const x = contacto.userData.ctx, { width, height } = x.canvas;
   x.clearRect(0, 0, width, height);
