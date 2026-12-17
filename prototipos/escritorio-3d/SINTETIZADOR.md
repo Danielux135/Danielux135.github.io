@@ -9,6 +9,16 @@ en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los 
 
 ## Ritmos y discos
 
+### Original con voz
+
+El tocadiscos arranca con la mezcla estéreo publicada en `https://danielux.es/assets/music/Borrowed%20Colors.mp3`.
+Se pide al pulsar reproducir. El máster entra por un canal de grabación independiente que solo pasa por el volumen general y el analizador.
+Su reloj determina la posición y la iluminación del teclado. Los eventos del JSON no disparan instrumentos en este modo.
+Los efectos del sinte se aplican a lo tocado en directo. En Mezcla se ajustan por separado la grabación, las teclas y los pads.
+
+El selector de acompañamiento permite alternar entre el original y la versión de sintetizador manteniendo el punto de escucha durante la reproducción.
+La edición por pistas y los silencios individuales están disponibles en la versión instrumental.
+
 ### Lo-fi (función `lofi`)
 - 84 bpm, swing del 18 % en las semicorcheas pares.
 - Bucle de 4 compases sobre ii–V–I–vi en Do: Rem9 · Sol13 · Domaj9 · Lam11
@@ -18,20 +28,25 @@ en memoria. `audio.js` organiza la interpretación, los ritmos, la mezcla y los 
 
 ### Borrowed Colors (`discos/borrowed-colors.json`)
 
-La versión del tocadiscos es un arreglo instrumental de la mezcla estéreo
-`public/assets/music/Borrowed Colors.mp3`. La melodía se escribió por frases a
-partir de la escucha y del espectro de la mezcla. El sinte interpreta esa línea
-en lugar de reproducir la voz grabada. La web solo necesita los datos del disco.
+El modo instrumental interpreta esta partitura con el sintetizador. En el modo
+original las notas sirven para animar el teclado mientras suena la grabación.
+El arreglo se escribió por frases a partir de la escucha y del espectro de la
+mezcla estéreo `public/assets/music/Borrowed Colors.mp3`.
 
-- La entrada del metal cae a los 2,146 s. Alterna Si3 y Sol#2, con dos respuestas
-  cortas en torno a 5,34 y 5,70 s. El filtro se abre con la intensidad.
+- La entrada del metal cae a los 2,146 s. Alterna Si3 y Sol#2. A los 5,34 s
+  suenan juntos los parciales de 104, 311, 416 y 520 Hz del Sol#2. El Re#4
+  aislado entra a los 5,80 s. El filtro se abre con la intensidad.
+- En las pausas de los primeros tarareos, las estrofas y el estribillo, los
+  efectos del sintetizador prolongan las vocales sin disparar sus ecos como
+  sílabas nuevas. En la primera subida se mantiene el Sol# del fondo mientras
+  el La# de la voz marca las negras con intensidad decreciente.
 - La estrofa gira sobre Sol#m · Si · Fa# · Do#. En los estribillos se distingue
   la tercera menor de Sol#m y Re#m. Los redobles se detienen antes del ataque
   vocal y el primer bombo del estribillo entra a los 64,574 s.
 - La rejilla de 139 compases cubre 268,92 s incluida la coda. La referencia de
   tempo del control es 123,78 bpm. Los intervalos entre golpes cambian siguiendo
   la grabación. El control de tempo escala esos intervalos proporcionalmente.
-- La versión incluye 484 notas de melodía, 377 de metal, 109 de piano, 321 de
+- La versión incluye 471 notas de melodía, 376 de metal, 109 de piano, 321 de
   bajo, 72 entradas de fondo, 308 bombos, 183 palmas, 16 aros, 306 charles
   y 68 golpes de redoble.
 
@@ -82,7 +97,7 @@ estudiar pistas separadas de otras canciones. No intervienen en esta versión.
 - Arrastra los mandos de volumen, filtro, reverb o eco en vertical o usa la rueda del ratón. La semirrueda mueve las notas tocadas hasta dos semitonos y vuelve al centro al soltarla. En Efectos se puede afinar hasta ±50 cents y transportar hasta ±12 semitonos todos los instrumentos tonales. La octava solo afecta a las teclas manuales.
 - Acompañamiento selecciona el disco o el ritmo programado. La barra del disco salta a una posición de la grabación de referencia y arranca desde la semicorchea correspondiente.
 - Ritmos incluye House, Lo-fi, Funk, Pop y Bossa, además de un patrón vacío. Elige la pista de percusión y activa pasos del 1 al 16. Cada patrón ocupa un compás en 4/4. Cambiar de patrón sustituye las ediciones. El ritmo se puede personalizar de 45 a 200 bpm y aplicar swing de 0 a 60 %.
-- Mezcla ajusta y silencia teclado, melodía, piano, arpegio, fondo, bajo, batería y pads. «Melodía del disco» sustituye el instrumento de la voz de Borrowed Colors a partir de la próxima nota.
+- En la versión instrumental, Mezcla ajusta y silencia teclado, melodía, piano, arpegio, fondo, bajo, batería y pads. «Melodía del disco» sustituye el instrumento de la voz de Borrowed Colors a partir de la próxima nota.
 - Los valores se mantienen al salir y volver a entrar mientras la página siga abierta.
 
 ## Procesamiento
