@@ -1,6 +1,31 @@
 {
   "editions": [
     {
+      "date": "2026-12-17",
+      "title": {
+        "es": "Cisco afronta un fallo crítico explotado, las bolsas rebotan y Bitcoin pierde los 44.000 dólares",
+        "en": "Cisco faces an exploited critical flaw, stocks rebound and Bitcoin loses $44,000",
+        "val": "Cisco afronta una fallada crítica explotada, les borses reboten i Bitcoin perd els 44.000 dòlars"
+      },
+      "file": "2026-12-17.json",
+      "tags": [
+        "gaming",
+        "gratis",
+        "codigo",
+        "ciencia",
+        "economia",
+        "cripto",
+        "radar",
+        "ia",
+        "hardware",
+        "security",
+        "entretenimiento",
+        "curiosidades",
+        "ofertas",
+        "anime"
+      ]
+    },
+    {
       "date": "2026-12-16",
       "title": {
         "es": "Next.js corrige ocho fallos, Bitcoin sigue bajo presión y Epic reabre el debate sobre la IA",
