@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escritorio de Daniel</title>
+<meta name="claude:search" content="Prototipo de portada en 3D para un portfolio personal: un escritorio de madera visto desde arriba con portátil, móvil, teclado MIDI, tocadiscos, lámpara, libreta, sobre, funda de disco, auriculares y una máquina recreativa con un juego de ritmo. Cada objeto abre una sección, la lámpara cambia entre modo día y noche, el tocadiscos pone la canción «Borrowed Colors» pasada a notas o un ritmo lo-fi, y el teclado MIDI toca lo que suena y también al tocarlo. Estilo diorama isométrico, portfolio interactivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{--bg:#080d1a;--ink:#dde4f0;--muted:#93a0b8;--a1:#00c8ff;--a2:#8b5cf6;--card:rgba(10,15,30,.74);--line:rgba(255,255,255,.12);--sobre:#04121c;color-scheme:dark}
+body.dia{--bg:#f3eee8;--ink:#1a2035;--muted:#55627f;--a1:#0099cc;--a2:#6d35d9;--card:rgba(255,255,255,.82);--line:rgba(16,28,56,.14);--sobre:#fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;transition:background-color .9s,color .9s}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px}
+#escena{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s;touch-action:manipulation}
+body.listo #escena{opacity:1}
+
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 clamp(16px,3vw,40px);z-index:6}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1 Montserrat,sans-serif;text-decoration:none;color:var(--ink)}
+.logo img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button,.tema{background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font:600 14px Montserrat,sans-serif;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+nav button:hover,nav button[aria-current=true]{color:var(--ink);background:var(--card)}
+.tema{display:flex;align-items:center;gap:8px;color:var(--ink);border:1px solid var(--line);background:var(--card);margin-left:8px}
+.tema i{color:var(--a1)}
+
+.lado{position:fixed;left:clamp(16px,4.5vw,72px);top:clamp(96px,16vh,170px);width:min(430px,35vw);z-index:5}
+.intro,.panel{transition:opacity .35s,transform .35s,visibility .35s}
+body.con-panel .intro{opacity:0;visibility:hidden;transform:translateY(-8px)}
+.panel{position:absolute;inset:0 0 auto 0;opacity:0;visibility:hidden;transform:translateY(8px)}
+body.con-panel .panel{opacity:1;visibility:visible;transform:none}
+.hola{font:700 15px Montserrat,sans-serif;color:var(--a1);margin:0 0 8px}
+h1{font:800 clamp(36px,4.4vw,58px)/1.03 Montserrat,sans-serif;margin:0;letter-spacing:-.015em}
+.rol{font-size:clamp(17px,1.35vw,20px);line-height:1.45;margin:16px 0 18px;max-width:30ch}
+.rol b{color:var(--a1);font-weight:600}
+.estado{display:inline-flex;align-items:center;gap:9px;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);margin:0 0 22px}
+.estado span{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:12px;font:700 15px Montserrat,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.prim{border:0;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 24px -10px var(--a2)}
+.pista{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:15px;margin:22px 0 0}
+.pista i{color:var(--a1)}
+.redes{display:flex;gap:4px;margin:14px 0 0 -10px}
+.redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--muted);font-size:19px;transition:color .2s}
+.redes a:hover{color:var(--a1)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px 24px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:calc(100svh - 190px);overflow:auto}
+.volver{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:8px 10px;margin:-8px 0 6px -10px;min-height:44px;border-radius:10px;color:var(--muted);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.volver:hover{color:var(--ink)}
+.panel h2{font:800 clamp(28px,2.8vw,40px)/1.05 Montserrat,sans-serif;margin:0 0 12px}
+.panel p{margin:0 0 12px;max-width:62ch}
+.panel p.sub{color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:4px 0 16px}
+.chips li{font:600 13px Montserrat,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn[aria-pressed=true]{border-color:var(--a1);box-shadow:inset 0 0 0 1px var(--a1)}
+.btn[hidden]{display:none}
+
+#etiquetas{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .8s .4s}
+body.listo #etiquetas{opacity:1}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:34px;padding:0 13px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:700 13px Montserrat,sans-serif;white-space:nowrap;cursor:pointer;will-change:transform;transition:background .2s,color .2s,border-color .2s}
+.tag::before{content:"";position:absolute;inset:-6px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--a1);flex:none}
+.tag.on,.tag:hover,.tag:focus-visible{background:var(--a1);color:var(--sobre);border-color:transparent}
+.tag.on i,.tag:hover i,.tag:focus-visible i{background:var(--sobre)}
+.tag.suena i{animation:latido .5s ease-in-out infinite alternate}
+@keyframes latido{to{transform:scale(1.7)}}
+
+#cargando{position:fixed;left:62%;top:54%;transform:translate(-50%,-50%);color:var(--muted);font:600 15px Montserrat,sans-serif;z-index:3;text-align:center;max-width:300px;transition:opacity .5s}
+body.listo #cargando{opacity:0;pointer-events:none}
+.nota{position:fixed;right:16px;bottom:12px;margin:0;font-size:13px;color:var(--muted);z-index:5}
+
+#velo{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .9s}
+.lado,.nota{transition:opacity .9s}
+body.intro .lado,body.intro #etiquetas,body.intro .nota,body.intro #velo{opacity:0!important;pointer-events:none}
+.saltar{position:fixed;right:16px;bottom:16px;z-index:7;display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 14px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+body.intro .saltar{display:inline-flex}
+@media (max-width:1080px){nav{display:none}.tema{margin-left:auto}}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .lado{left:16px;right:16px;top:70px;width:auto}
+  h1{font-size:clamp(30px,8.4vw,44px)}
+  .hola{margin-bottom:4px}
+  .rol{margin:10px 0 12px;font-size:16px}
+  .estado{margin-bottom:14px;font-size:13px}
+  .btn{min-height:44px;padding:0 16px;font-size:14px}
+  .pista,.redes{display:none}
+  .panel{padding:16px 18px 18px;max-height:calc(100svh - 120px)}
+  .tema span{display:none}
+  .tag{min-height:30px;padding:0 10px 0 8px;gap:6px}
+  #cargando{left:50%;top:72%}
+  .nota{left:16px;right:auto}
+}
+@media (hover:none){.raton{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+body.sin3d #cargando{opacity:1}
+</style>
+</head>
+<body class="noche">
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="velo"></div>
+
+<header>
+  <a class="logo" href="https://danielux.es" aria-label="danielux.es"><img src="fosky.png" alt="">Danielux</a>
+  <nav aria-label="Secciones">
+    <button type="button" data-abrir="sobre-mi">Sobre mí</button>
+    <button type="button" data-abrir="musica">Música</button>
+    <button type="button" data-abrir="legado">Gestión musical</button>
+    <button type="button" data-abrir="proyectos">Proyectos</button>
+    <button type="button" data-abrir="webs">Webs</button>
+    <button type="button" data-abrir="juegos">Juegos</button>
+    <button type="button" data-abrir="contacto">Contacto</button>
+  </nav>
+  <button type="button" class="tema" id="tema"><i class="fa-solid fa-lightbulb"></i><span>Modo día</span></button>
+</header>
+
+<div class="lado" id="lado">
+  <div class="intro" id="intro">
+    <p class="hola">Hola, soy</p>
+    <h1>Daniel Bort Guzmán</h1>
+    <p class="rol">Hago música como <b>Danielux</b> y desarrollo webs a medida.</p>
+    <p class="estado"><span></span>Disponible · webs a medida, mantenimiento y rediseños</p>
+    <div class="cta">
+      <button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button>
+      <button type="button" class="btn" data-abrir="proyectos"><i class="fa-solid fa-code"></i>Ver proyectos</button>
+    </div>
+    <p class="pista"><i class="fa-solid fa-hand-pointer"></i>Toca cualquier objeto del escritorio.</p>
+    <div class="redes">
+      <a href="https://github.com/Danielux135" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/daniel-bort-guzm%C3%A1n-3727b8122/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T" target="_blank" rel="noopener" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+      <a href="https://www.twitch.tv/danielux135" target="_blank" rel="noopener" aria-label="Twitch"><i class="fa-brands fa-twitch"></i></a>
+      <a href="https://www.youtube.com/@danielux135" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    </div>
+  </div>
+  <section class="panel" id="panel" aria-labelledby="ptitulo" tabindex="-1">
+    <button type="button" class="volver" id="volver"><i class="fa-solid fa-arrow-left"></i>Volver</button>
+    <h2 id="ptitulo"></h2>
+    <div id="pcuerpo"></div>
+    <div class="acciones" id="pacciones"></div>
+  </section>
+</div>
+
+<div id="etiquetas"></div>
+<p id="cargando">Montando el escritorio…</p>
+<p class="nota">Prototipo del nuevo inicio de danielux.es</p>
+<button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
+
+<script>
+{
+/* ---------- sonido: ritmo lo-fi, piano y pads (Web Audio, sin archivos) ---------- */
+const AUDIO = (() => {
+  let ac, bus, an, datos, ruidoBuf, sonando = false, reloj, paso = 0, siguiente = 0, siseo;
+  const SEMI_LOFI = 60 / 84 / 4;
+  let SEMI = SEMI_LOFI, disco = 'lofi', cancion = null;
+  const enCancion = () => disco !== 'lofi' && !!cancion;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  function init() {
+    if (ac) return true;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return false;
+    ac = new C();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+    bus = ac.createGain(); bus.gain.value = .85;
+    an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .72;
+    datos = new Uint8Array(an.frequencyBinCount);
+    bus.connect(an); an.connect(comp); comp.connect(ac.destination);
+    ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function env(g, t, a, pico, cae) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + cae); }
+  function nota(m, t, vel = 1, dur = 1.6) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(Math.max(380, f * 2), t + dur * .6);
+    env(g, t, .008, .2 * vel, dur);
+    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 7;
+    const o3 = ac.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 4;
+    const g3 = ac.createGain(); env(g3, t, .002, .25, .22);
+    o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2, o3]) { o.start(t); o.stop(t + dur + .1); }
+  }
+  function ruido(t, dur, pico, tipo, frec, q = 1) {
+    const s = ac.createBufferSource(); s.buffer = ruidoBuf;
+    const f = ac.createBiquadFilter(); f.type = tipo; f.frequency.value = frec; f.Q.value = q;
+    const g = ac.createGain(); env(g, t, .002, pico, dur);
+    s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+  }
+  function tono(t, f0, f1, dur, pico, tipo = 'sine') {
+    const o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .5);
+    const g = ac.createGain(); env(g, t, .003, pico, dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function bajo(m, t, dur) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const g = ac.createGain(); env(g, t, .012, .42, dur); o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  // lead «Borrowed»: sierra y cuadrada desafinadas, filtro con golpe y vibrato que entra tarde
+  function lead(m, t, dur, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 3;
+    lp.frequency.setValueAtTime(f * 1.5, t); lp.frequency.exponentialRampToValueAtTime(Math.min(7000, f * 7), t + .025); lp.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.6), t + .025 + Math.max(.1, dur * .8));
+    const pico = .11 * vel, fin = t + Math.max(.06, dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + .015); g.gain.setValueAtTime(pico * .8, fin - .03); g.gain.exponentialRampToValueAtTime(.0001, fin + .16);
+    const vib = ac.createOscillator(); vib.frequency.value = 5.5;
+    const prof = ac.createGain(); prof.gain.setValueAtTime(0, t); prof.gain.linearRampToValueAtTime(dur > .35 ? 16 : 0, t + .3); vib.connect(prof);
+    const o1 = ac.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = f; o1.detune.value = -6;
+    const o2 = ac.createOscillator(); o2.type = 'square'; o2.frequency.value = f; o2.detune.value = 6;
+    const g2 = ac.createGain(); g2.gain.value = .45;
+    prof.connect(o1.detune); prof.connect(o2.detune);
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2, vib]) { o.start(t); o.stop(fin + .2); }
+  }
+  // pluck del arpegio: cuadrada y triángulo a la octava, filtro resonante que se cierra rápido
+  function pluck(m, t, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 1.4), t + .16);
+    env(g, t, .003, .045 * vel, .22);
+    const o1 = ac.createOscillator(); o1.type = 'square'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2; o2.detune.value = 4;
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2]) { o.start(t); o.stop(t + .3); }
+  }
+  // pad: dos sierras muy filtradas con ataque lento, para los acordes de fondo
+  function pad(m, t, dur, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(1800, f * 3);
+    const a = Math.min(.35, dur * .4), fin = t + dur, nivel = .016 * vel;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(nivel, t + a); g.gain.setValueAtTime(nivel, Math.max(t + a, fin - .1)); g.gain.linearRampToValueAtTime(.0001, fin + .25);
+    for (const d of [-9, 9]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(fin + .3); }
+    lp.connect(g); g.connect(bus);
+  }
+  const PADS = [
+    t => tono(t, 150, 45, .42, .95),
+    t => { ruido(t, .17, .42, 'highpass', 1400); tono(t, 210, 160, .1, .22, 'triangle'); },
+    t => ruido(t, .05, .2, 'highpass', 7500),
+    t => ruido(t, .32, .16, 'highpass', 6500),
+    t => { for (let i = 0; i < 3; i++) ruido(t + i * .012, .09, .32, 'bandpass', 1300, 1.2); },
+    t => tono(t, 120, 72, .35, .6),
+    t => tono(t, 190, 120, .28, .55),
+    t => { tono(t, 880, 860, .05, .25, 'square'); ruido(t, .03, .14, 'bandpass', 3000, 3); }
+  ];
+  const ACORDES = [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [55, 59, 60, 64]];
+  const BAJOS = [38, 43, 36, 45];
+  const MELODIA = { 1: [[2, 72], [6, 69], [10, 67], [13, 64]], 3: [[0, 67], [3, 69], [6, 72], [9, 69], [12, 67]] };
+  function avisa(detalle, t) {
+    const ms = Math.max(0, (t - ac.currentTime) * 1000);
+    setTimeout(() => dispatchEvent(new CustomEvent('golpe', { detail: detalle })), ms);
+  }
+  function programa(s, t) {
+    const b = s % 16, compas = Math.floor(s / 16) % 4;
+    t += (b % 2) ? SEMI * .18 : 0;
+    if (b === 0 || b === 10 || (b === 7 && compas % 2)) { PADS[0](t); avisa({ pad: 0 }, t); }
+    if (b === 4 || b === 12) { PADS[1](t); avisa({ pad: 1 }, t); }
+    if (b % 2 === 0) { ruido(t, .04, b % 4 ? .09 : .14, 'highpass', 8000); avisa({ pad: 2 }, t); }
+    if (b === 14 && compas === 3) { PADS[3](t); avisa({ pad: 3 }, t); }
+    if (b === 0) { ACORDES[compas].forEach((m, i) => nota(m, t + i * .014, .55, SEMI * 15)); avisa({ notas: ACORDES[compas], dur: SEMI * 14 }, t); }
+    if (b === 0 || b === 8) bajo(BAJOS[compas], t, b === 0 ? SEMI * 7 : SEMI * 5);
+    for (const [p, m] of (MELODIA[compas] || [])) if (p === b) { nota(m, t, .42, .9); avisa({ notas: [m], dur: .25 }, t); }
+  }
+  // disco de una canción: todos los golpes indexados por semicorchea
+  function preparaCancion(d) {
+    const por = new Map(), pon = (s, ev) => { if (!por.has(s)) por.set(s, []); por.get(s).push(ev); };
+    d.melodia.forEach(([s, n, l]) => pon(s, ['m', n, l]));
+    (d.piano || []).forEach(([s, n, l, v]) => pon(s, ['p', n, l, v]));
+    (d.arpegio || []).forEach(([s, n]) => pon(s, ['r', n]));
+    d.acordes.forEach(([s, v, l]) => pon(s, ['a', v, l]));
+    d.bajo.forEach(([s, n, l]) => { while (n > 47) n -= 12; while (n < 28) n += 12; pon(s, ['b', n, l]); });
+    d.bombo.forEach(s => pon(s, ['k'])); d.caja.forEach(s => pon(s, ['c'])); d.charles.forEach(s => pon(s, ['h']));
+    return { titulo: d.titulo, bpm: d.bpm, semi: 60 / d.bpm / 4, pasos: d.pasos, por, nombres: new Map(d.nombres) };
+  }
+  function programaCancion(s, t) {
+    const c = cancion, st = s % c.pasos, S = c.semi, piano = [];
+    for (const ev of c.por.get(st) || []) {
+      switch (ev[0]) {
+        case 'm': lead(ev[1], t, Math.min(ev[2] * S, 2.2)); avisa({ notas: [ev[1]], dur: Math.max(.12, ev[2] * S * .9) }, t); break;
+        case 'p': nota(ev[1], t, .25 + ev[3] * .35, Math.min(2.6, ev[2] * S * 1.2)); piano.push(ev[1]); break;
+        case 'r': pluck(ev[1], t); break;
+        case 'a': ev[1].forEach(m => pad(m, t, ev[2] * S)); avisa({ acorde: c.nombres.get(st) }, t); break;
+        case 'b': bajo(ev[1], t, Math.min(ev[2] * S, 1.4)); break;
+        case 'k': PADS[0](t); avisa({ pad: 0 }, t); break;
+        case 'c': PADS[4](t); avisa({ pad: 4 }, t); break;
+        case 'h': ruido(t, .09, .1, 'highpass', 7500); avisa({ pad: 2 }, t); break;
+      }
+    }
+    if (piano.length) avisa({ notas: piano, dur: .3 }, t);
+  }
+  function bucle() { const f = enCancion() ? programaCancion : programa; while (siguiente < ac.currentTime + .12) { f(paso, siguiente); siguiente += SEMI; paso++; } }
+  function ponSiseo(on) {
+    if (on) {
+      siseo = ac.createBufferSource(); siseo.buffer = ruidoBuf; siseo.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .7;
+      const g = ac.createGain(); g.gain.value = .012; siseo.connect(f); f.connect(g); g.connect(bus); siseo.start();
+    } else if (siseo) { siseo.stop(); siseo = null; }
+  }
+  function estado() { dispatchEvent(new CustomEvent('musica', { detail: sonando })); }
+  return {
+    play() { if (!init() || sonando) return; ac.resume(); sonando = true; paso = 0; SEMI = enCancion() ? cancion.semi : SEMI_LOFI; siguiente = ac.currentTime + .08; reloj = setInterval(bucle, 25); ponSiseo(!enCancion()); estado(); },
+    stop() { if (!sonando) return; sonando = false; clearInterval(reloj); ponSiseo(false); estado(); },
+    alternar() { sonando ? this.stop() : this.play(); },
+    ponDisco(id) { if (id === disco || (id !== 'lofi' && !cancion)) return; const iba = sonando; if (iba) this.stop(); disco = id; dispatchEvent(new CustomEvent('disco', { detail: id })); if (iba) this.play(); },
+    cargaCancion(d) { cancion = preparaCancion(d); if (!sonando) disco = 'borrowed'; dispatchEvent(new CustomEvent('disco', { detail: disco })); },
+    get disco() { return disco; },
+    get nombreDisco() { return enCancion() ? cancion.titulo : 'lo-fi 84 bpm'; },
+    get hayCancion() { return !!cancion; },
+    tocar(m) { if (!init()) return; ac.resume(); nota(m, ac.currentTime, 1, 1.4); dispatchEvent(new CustomEvent('golpe', { detail: { notas: [m], dur: .22, mano: true } })); },
+    pad(i) { if (!init()) return; ac.resume(); PADS[i](ac.currentTime); dispatchEvent(new CustomEvent('golpe', { detail: { pad: i, mano: true } })); },
+    niveles() { if (!an) return null; an.getByteFrequencyData(datos); return datos; },
+    get on() { return sonando; }
+  };
+})();
+window.AUDIO = AUDIO;
+
+/* ---------- interfaz: paneles, tema y botones ---------- */
+const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
+const P = {
+  'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos hay dos discos: «Borrowed Colors», una canción mía pasada a notas (voz, piano, arpegio, bajo y batería), y un ritmo lo-fi. El teclado toca lo que suena.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Borrowed Colors</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
+  proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
+  webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
+  juegos: { t: 'Minijuegos', h: '<p>Minijuegos musicales hechos por mí que se generan en tiempo real con los golpes de cada canción. Sin descargas, sin registro.</p><ul class="chips"><li>Beat Striker</li><li>Bass Invaders</li><li>BPM Hunter</li><li>Wave Rider</li><li>Ring Escape</li><li>Echo Sequence</li></ul><p class="sub">La maquinita del escritorio juega sola al ritmo del tocadiscos.</p>', url: 'https://danielux.es/#arcadePromo', urlTxt: 'Jugar en danielux.es', icono: 'fa-gamepad' },
+  contacto: { t: 'Contacto', h: '<p>Disponibilidad completa e incorporación inmediata. ¿Hablamos?</p><p class="sub">El formulario de contacto está en danielux.es.</p>', extra: '<a class="btn" href="https://www.linkedin.com/in/daniel-bort-guzm%C3%A1n-3727b8122/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>LinkedIn</a>' }
+};
+const $ = s => document.querySelector(s);
+const body = document.body, panel = $('#panel'), tema = $('#tema');
+let abierto = null, origen = null;
+
+function abrir(id, desde) {
+  const d = P[id]; if (!d) return;
+  abierto = id; origen = desde || document.activeElement;
+  $('#ptitulo').textContent = d.t;
+  $('#pcuerpo').innerHTML = d.h;
+  $('#pacciones').innerHTML = `<a class="btn${d.extra ? '' : ' prim'}" href="${d.url || 'https://danielux.es/#' + id}" target="_blank" rel="noopener"><i class="fa-solid ${d.icono || 'fa-arrow-up-right-from-square'}"></i>${d.urlTxt || 'Ver en danielux.es'}</a>` + (d.extra || '');
+  body.classList.add('con-panel');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.abrir === id));
+  pintaMusica();
+  panel.focus({ preventScroll: true });
+  dispatchEvent(new CustomEvent('panel', { detail: id }));
+}
+function cerrar() {
+  if (!abierto) return;
+  abierto = null; body.classList.remove('con-panel');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', false));
+  if (origen && origen.focus && document.contains(origen)) origen.focus({ preventScroll: true });
+  dispatchEvent(new CustomEvent('panel', { detail: null }));
+}
+function ponTema(noche) {
+  body.classList.toggle('noche', noche); body.classList.toggle('dia', !noche);
+  tema.querySelector('span').textContent = noche ? 'Modo día' : 'Modo noche';
+  tema.setAttribute('aria-label', noche ? 'Encender la luz del día' : 'Pasar a modo noche');
+  dispatchEvent(new CustomEvent('tema', { detail: noche }));
+}
+function pintaMusica() {
+  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco !== 'lofi' && !AUDIO.hayCancion; });
+  document.querySelectorAll('[data-musica]').forEach(b => {
+    b.querySelector('i').className = 'fa-solid ' + (AUDIO.on ? 'fa-pause' : 'fa-play');
+    b.querySelector('span').textContent = AUDIO.on ? 'Parar la música' : 'Poner música';
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-abrir]'); if (a) abrir(a.dataset.abrir, a);
+  if (e.target.closest('[data-musica]')) AUDIO.alternar();
+  const dd = e.target.closest('[data-disco]'); if (dd) AUDIO.ponDisco(dd.dataset.disco);
+});
+$('#volver').addEventListener('click', cerrar);
+tema.addEventListener('click', () => ponTema(!body.classList.contains('noche')));
+addEventListener('musica', pintaMusica);
+addEventListener('disco', pintaMusica);
+fetch('discos/borrowed-colors.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => console.warn('El disco de Borrowed Colors no ha cargado:', err));
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+const raiz = document.documentElement;
+const leeTema = () => raiz.dataset.theme ? raiz.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+ponTema(leeTema());
+new MutationObserver(() => ponTema(leeTema())).observe(raiz, { attributes: true, attributeFilter: ['data-theme'] });
+
+window.UI = { abrir, cerrar, ponTema, get noche() { return body.classList.contains('noche'); }, get abierto() { return abierto; } };
+setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando').textContent = 'El escritorio en 3D no ha podido cargar. El menú y los botones siguen funcionando.'; } }, 20000);
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const UI = window.UI, AUDIO = window.AUDIO;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactil = matchMedia('(hover: none)').matches;
+const canvas = document.getElementById('escena');
+
+function falla(err) {
+  console.error(err);
+  document.body.classList.add('sin3d');
+  document.getElementById('cargando').textContent = 'Tu navegador no puede mostrar el escritorio en 3D. El menú y los botones siguen funcionando.';
+}
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) { falla(e); throw e; }
+window.__3d = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, .1, 200);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+
+await Promise.race([
+  Promise.all(['800 40px Montserrat', '600 40px Caveat', '500 20px Inter'].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 2500))
+]);
+
+/* ---------- utilidades ---------- */
+const ANISO = renderer.capabilities.getMaxAnisotropy();
+const mat = (color, rough = .5, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o });
+function caja(w, h, d, r, m, seg = 3) {
+  const rr = Math.min(r, Math.min(w, h, d) / 2 - .001);
+  const me = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, seg, rr), m);
+  me.castShadow = me.receiveShadow = true; return me;
+}
+function malla(geo, m, sombra = true) { const me = new THREE.Mesh(geo, m); me.castShadow = me.receiveShadow = sombra; return me; }
+function lienzo(w, h, dibuja, color = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); dibuja(x, w, h);
+  const t = new THREE.CanvasTexture(c); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  t.userData.ctx = x; return t;
+}
+function encima(m, u = -4) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = u; return m; }
+function plano(w, d, m) { if (!Array.isArray(m)) encima(m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); me.rotation.x = -Math.PI / 2; me.receiveShadow = true; return me; }
+const ancla = (padre, x, y, z) => { const a = new THREE.Object3D(); a.position.set(x, y, z); padre.add(a); return a; };
+
+/* ---------- texturas ---------- */
+const madera = lienzo(1024, 512, (x, w, h) => {
+  const img = x.createImageData(w, h), d = img.data;
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const vetas = Array.from({ length: 9 }, () => [rnd() * h, .6 + rnd() * 2.2, rnd() * 6]);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const ond = Math.sin(i * .0055 + j * .0021) * 3.4 + Math.sin(i * .019) * .7;
+    let v = .9 + Math.sin(j * .085 + ond) * .05 + Math.sin(j * .75 + Math.sin(i * .028) * 2) * .025;
+    for (const [y0, a, f] of vetas) { const dy = j - y0 - Math.sin(i * .004 + f) * 14; v -= Math.exp(-(dy * dy) / (a * 6)) * .07; }
+    v += (rnd() - .5) * .035;
+    const k = (j * w + i) * 4; d[k] = 205 * v; d[k + 1] = 160 * v; d[k + 2] = 114 * v; d[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+});
+madera.wrapS = madera.wrapT = THREE.RepeatWrapping;
+
+/* ---------- escena base ---------- */
+const sol = new THREE.DirectionalLight('#fff3e2', 2.6);
+sol.position.set(-14, 9.5, -1.5);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 50 });
+sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
+scene.add(sol, sol.target);
+const hemi = new THREE.HemisphereLight('#dde8ff', '#5b4636', 1);
+scene.add(hemi);
+
+// sombra suave bajo la mesa (el suelo no recibe sombras: así la lámpara apagada no deja manchas)
+const sombraTex = lienzo(256, 256, (x, w, h) => {
+  x.shadowColor = '#000'; x.shadowBlur = 26; x.shadowOffsetX = 1000;
+  x.fillStyle = '#000'; x.beginPath(); x.roundRect(44 - 1000, 44, w - 88, h - 88, 30); x.fill();
+});
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#000', map: sombraTex, transparent: true, depthWrite: false, opacity: .2 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.set(.35, -.46, .3); scene.add(suelo);
+
+const mesaMat = mat('#ffffff', .62, 0, { map: madera });
+const mesa = new THREE.Mesh(new THREE.BufferGeometry(), mesaMat); mesa.receiveShadow = mesa.castShadow = true; scene.add(mesa);
+const alfombra = new THREE.Mesh(new THREE.BufferGeometry(), mat('#2c3345', .95)); alfombra.receiveShadow = true; scene.add(alfombra);
+
+/* ---------- habitación ---------- */
+const SUELO_Y = -6, GROSOR = .5, ALTO = 9.5;
+const paredMat = mat('#2b3452', .92), fondoMat = mat('#2b3452', .92);
+const marcoMat = mat('#e8e4dc', .45), zocaloMat = mat('#d9d4ca', .6), patasMat = mat('#2b2f38', .35, .6);
+const baseSueloMat = mat('#20263a', .8);
+const tablas = lienzo(1024, 1024, (x, w, h) => {
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const filas = 8, alto = h / filas;
+  for (let r = 0; r < filas; r++) {
+    let px = -rnd() * 400;
+    while (px < w) {
+      const largo = 300 + rnd() * 380, t = .8 + rnd() * .24;
+      x.fillStyle = `rgb(${198 * t | 0},${152 * t | 0},${110 * t | 0})`; x.fillRect(px, r * alto, largo, alto);
+      x.lineWidth = 2;
+      for (let g = 0; g < 6; g++) { const gy = r * alto + rnd() * alto; x.strokeStyle = `rgba(55,36,22,${.06 + rnd() * .07})`; x.beginPath(); x.moveTo(px, gy); x.bezierCurveTo(px + largo * .3, gy + (rnd() - .5) * 9, px + largo * .6, gy + (rnd() - .5) * 9, px + largo, gy); x.stroke(); }
+      x.fillStyle = 'rgba(28,18,10,.55)'; x.fillRect(px, r * alto, 3, alto);
+      px += largo;
+    }
+    x.fillStyle = 'rgba(28,18,10,.6)'; x.fillRect(0, r * alto, w, 3);
+  }
+});
+tablas.wrapS = tablas.wrapT = THREE.RepeatWrapping;
+const tablasMat = encima(mat('#ffffff', .6, 0, { map: tablas }), -2), alfMat = encima(mat('#ffffff', .95), -2);
+const alfTex = lienzo(512, 512, (x, w) => {
+  const c = w / 2;
+  [['#f1ecfa', 256], ['#ddd3f5', 232], ['#f1ecfa', 214], ['#9b7ff5', 150], ['#f1ecfa', 141], ['#22c3e6', 84], ['#f1ecfa', 75], ['#ddd3f5', 40]].forEach(([col, r]) => { x.fillStyle = col; x.beginPath(); x.arc(c, c, r, 0, 7); x.fill(); });
+  for (let i = 0; i < 160; i++) { const a = i / 160 * Math.PI * 2; x.fillStyle = i % 2 ? '#c9bdf0' : '#ffffff'; x.beginPath(); x.arc(c + Math.cos(a) * 244, c + Math.sin(a) * 244, 4, 0, 7); x.fill(); }
+});
+const neonTex = lienzo(1024, 300, (x, w, h) => {
+  x.font = '600 236px Caveat'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = x.lineCap = 'round';
+  const gr = x.createLinearGradient(170, 0, w - 170, 0); gr.addColorStop(0, '#22d3ee'); gr.addColorStop(1, '#a78bfa');
+  const ty = h / 2 + 8;
+  x.save(); x.globalAlpha = .22; x.shadowColor = '#56d8ff'; x.shadowBlur = 18; x.lineWidth = 15; x.strokeStyle = gr; x.strokeText('Danielux', w / 2, ty); x.restore();
+  x.lineWidth = 9; x.strokeStyle = gr; x.strokeText('Danielux', w / 2, ty);
+  x.lineWidth = 2.6; x.strokeStyle = 'rgba(236,250,255,.7)'; x.strokeText('Danielux', w / 2, ty);
+});
+const neonMat = new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, toneMapped: false });
+const luzNeon = new THREE.PointLight('#9fd0ff', 0, 10, 1.5); scene.add(luzNeon);
+const ledMat = new THREE.MeshBasicMaterial({ color: '#00c8ff', toneMapped: false });
+const ledLuces = [0, 1].map(() => { const l = new THREE.PointLight('#00c8ff', 0, 16, 1.3); scene.add(l); return l; });
+let rackLeds = [], vista = null;
+
+// lo que se ve por la ventana: cielo y mar calculados por píxel, con olas en perspectiva y reflejos
+const marU = { uT: { value: 0 }, uDia: { value: 0 }, uMarY: { value: SUELO_Y - 130 }, uAz: { value: 0 }, uLuz: { value: new THREE.Vector3(-1, .05, 0) }, uOjo: { value: new THREE.Vector3() } };
+const marMat = new THREE.ShaderMaterial({
+  uniforms: marU,
+  vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform float uT, uDia, uMarY, uAz;
+uniform vec3 uLuz, uOjo;
+varying vec3 vP;
+float h11(float n) { return fract(sin(n) * 43758.5453); }
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float ruido(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * ruido(p); p *= 2.03; a *= .5; } return v; }
+// degradado del cielo y halo de la luna o el sol
+vec3 base(vec3 d) {
+  float e = max(d.y, 0.);
+  vec3 cN = mix(vec3(.09, .12, .24), vec3(.012, .022, .07), pow(smoothstep(0., .12, e), .6));
+  vec3 cD = mix(vec3(.62, .80, .95), vec3(.26, .52, .88), pow(smoothstep(0., .08, e), .7));
+  vec3 c = mix(cN, cD, uDia);
+  float mu = max(dot(d, uLuz), 0.);
+  c += mix(vec3(.55, .62, .85) * (pow(mu, 120.) * .18 + pow(mu, 2500.) * .35), vec3(1., .9, .7) * (pow(mu, 30.) * .25 + pow(mu, 400.) * .5), uDia);
+  return c;
+}
+// cabo lejano a la derecha de la ventana
+float costa(float rel) {
+  float m = smoothstep(.03, .09, rel) * (1. - smoothstep(.55, .8, rel));
+  return m * (.018 + .006 * sin(rel * 37.) + .003 * sin(rel * 91.) + .022 * exp(-pow((rel - .2) / .07, 2.)));
+}
+vec3 cielo(vec3 d, bool astros) {
+  vec3 c = base(d);
+  float e = max(d.y, 0.), mu = max(dot(d, uLuz), 0.);
+  if (astros) {
+    float disco = smoothstep(.99989, .99993, mu);
+    c = mix(c, mix(vec3(1.15, 1.12, 1.02), vec3(2.6, 2.2, 1.6), uDia), disco);
+    vec3 q = floor(d * 520.);
+    float hs = h31(q);
+    c += vec3(smoothstep(.9965, 1., hs) * smoothstep(.004, .03, e) * (.6 + .4 * sin(uT * 1.7 + hs * 80.)) * 1.4 * (1. - uDia));
+  }
+  if (e > 0.) {
+    vec2 p = vec2(d.x, d.z) / (e + .05) * .35 + vec2(uT * .004, 0.);
+    float n = smoothstep(.5, .82, fbm(p)) * smoothstep(0., .03, e);
+    vec3 nube = mix(vec3(.12, .15, .27) + vec3(.35, .38, .5) * pow(mu, 20.), vec3(1., .93, .84) + vec3(.2, .1, 0.) * pow(mu, 8.), uDia);
+    c = mix(c, nube, n * mix(.45, .7, uDia));
+  }
+  float rel = atan(d.z, -d.x) - uAz;
+  float hc = costa(rel);
+  if (d.y < hc && d.y > -.001) {
+    vec3 m = mix(vec3(.03, .04, .08), mix(vec3(.55, .55, .6), base(vec3(-1., 0., 0.)), .45), uDia);
+    float l = step(.82, h11(floor(rel * 2600.))) * step(d.y, .0035) * (1. - uDia);
+    c = m + vec3(1., .72, .38) * l * 1.3;
+  }
+  return c;
+}
+void main() {
+  vec3 d = normalize(vP - uOjo);
+  vec3 col;
+  if (d.y >= 0.) col = cielo(d, true);
+  else {
+    float t = (uMarY - uOjo.y) / d.y;
+    vec3 p = uOjo + d * t;
+    float paso = t * .0009 / max(-d.y, .02);
+    vec2 g = vec2(0.);
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float lam = 220. * pow(.72, fi);
+      float a = (h11(fi * 7.3 + 1.) - .5) * 2.4;
+      vec2 dir = vec2(cos(a), sin(a));
+      float k = 6.2831 / lam, w = sqrt(78.4 * k) * .75;
+      float at = clamp(1. - paso / (lam * .3), 0., 1.);
+      g += dir * .15 * pow(.9, fi) * at * cos(dot(dir, p.xz) * k - w * uT + fi * 1.7);
+    }
+    vec3 n = normalize(vec3(-g.x, 1., -g.y));
+    vec3 r = reflect(d, n); r.y = abs(r.y);
+    float fr = .02 + .98 * pow(1. - max(dot(n, -d), 0.), 5.);
+    vec3 agua = mix(vec3(.004, .012, .035), vec3(.02, .22, .48), uDia);
+    col = mix(agua, cielo(r, false), fr * mix(1., .28, uDia));
+    float mu = max(dot(r, uLuz), 0.);
+    col += mix(vec3(1., .96, .85) * .95, vec3(1., .85, .6) * 1.8, uDia) * pow(mu, 900.);
+    col += mix(vec3(.5, .55, .75) * .1, vec3(1., .8, .5) * .25, uDia) * pow(mu, 90.);
+    col = mix(col, base(normalize(vec3(d.x, 0., d.z))), 1. - exp(-t * .00025));
+  }
+  gl_FragColor = vec4(pow(max(col, 0.), vec3(2.2)) * .62, 1.);
+}
+`
+});
+
+const hab = new THREE.Group(); scene.add(hab);
+function montaHabitacion(L) {
+  for (const c of [...hab.children]) hab.remove(c);
+  rackLeds = [];
+  const xl = -L.W / 2 - 1.1, xr = L.W / 2 + 3.4, zb = -L.D / 2 - .3, zf = L.D / 2 + 3;
+  const fw = xr - xl + GROSOR, fd = zf - zb + GROSOR, fx = (xl - GROSOR + xr) / 2, fz = (zb - GROSOR + zf) / 2;
+  const pon = (m, x, y, z) => { m.position.set(x, y, z); hab.add(m); return m; };
+  const bloque = (sx, sy, sz, m) => malla(new THREE.BoxGeometry(sx, sy, sz), m);
+  // suelo de tablas sobre una base
+  pon(caja(fw, .6, fd, .06, baseSueloMat), fx, SUELO_Y - .3, fz);
+  tablas.repeat.set(fw / 7, fd / 7);
+  const tab = new THREE.Mesh(new THREE.PlaneGeometry(fw - .02, fd - .02), tablasMat); tab.rotation.x = -Math.PI / 2; tab.receiveShadow = true; pon(tab, fx, SUELO_Y + .002, fz);
+  // techo invisible: solo da sombra, para que el sol entre únicamente por la ventana
+  const techo = new THREE.Mesh(new THREE.BoxGeometry(fw + 8, .3, fd + 8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  techo.castShadow = true; pon(techo, fx, ALTO + .15, fz);
+  // pared del fondo
+  const alto = ALTO - SUELO_Y + .6, yC = (ALTO + SUELO_Y - .6) / 2;
+  pon(bloque(xr - xl + GROSOR, alto, GROSOR, fondoMat), (xl - GROSOR + xr) / 2, yC, zb - GROSOR / 2);
+  // pared izquierda con ventana
+  const winW = Math.min(6.4, (zf - zb) * .44), winZc = zb + (zf - zb) * .37, winY0 = 1.4, winY1 = 7.4;
+  const winZ0 = winZc - winW / 2, winZ1 = winZc + winW / 2, winYc = (winY0 + winY1) / 2, winH = winY1 - winY0, xW = xl - GROSOR / 2;
+  const trozo = (z0, z1, y0, y1) => pon(bloque(GROSOR, y1 - y0, z1 - z0, paredMat), xW, (y0 + y1) / 2, (z0 + z1) / 2);
+  trozo(zb, winZ0, SUELO_Y - .6, ALTO); trozo(winZ1, zf, SUELO_Y - .6, ALTO);
+  trozo(winZ0, winZ1, SUELO_Y - .6, winY0); trozo(winZ0, winZ1, winY1, ALTO);
+  const fr = .14, pf = GROSOR + .1, marco = (sx, sy, sz, y, z) => pon(bloque(sx, sy, sz, marcoMat), xW, y, z);
+  marco(pf, fr, winW, winY0 + fr / 2, winZc); marco(pf, fr, winW, winY1 - fr / 2, winZc);
+  marco(pf, winH, fr, winYc, winZ0 + fr / 2); marco(pf, winH, fr, winYc, winZ1 - fr / 2);
+  marco(.12, .09, winW, winYc, winZc); marco(.12, winH, .09, winYc, winZc);
+  pon(bloque(GROSOR + .7, .12, winW + .5, marcoMat), xW + .1, winY0 - .06, winZc);
+  // rodapiés
+  pon(bloque(xr - xl, .4, .08, zocaloMat), (xl + xr) / 2, SUELO_Y + .2, zb + .04);
+  pon(bloque(.08, .4, zf - zb, zocaloMat), xl + .04, SUELO_Y + .2, (zb + zf) / 2);
+  // patas de la mesa
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) pon(caja(.3, -.45 - SUELO_Y, .3, .04, patasMat), sx * (L.W / 2 - .55), (SUELO_Y - .45) / 2, sz * (L.D / 2 - .55));
+  pon(caja(L.W - 1.1, .2, .12, .03, patasMat), 0, SUELO_Y + 1.3, -(L.D / 2 - .55));
+  // neón con el nombre
+  const nW = Math.min(6.2, L.W * .52), nH = nW * 300 / 1024;
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(nW, nH), neonMat); neon.renderOrder = 2; pon(neon, -L.W * .1, 5.9, zb + .05);
+  luzNeon.position.set(neon.position.x, 5.5, zb + 1.5);
+  // estantería con vinilos y un altavoz
+  const eW = Math.min(4.8, L.W * .36), ex = L.W / 2 - eW / 2 - .3, ey = 3.95, ez = zb + .58;
+  pon(caja(eW, .14, 1.15, .03, mat('#7a5436', .55, 0, { map: madera })), ex, ey, ez);
+  for (const k of [-1, 1]) pon(caja(.08, .45, .9, .02, patasMat), ex + k * (eW / 2 - .45), ey - .28, zb + .46);
+  const COLS = ['#00c8ff', '#8b5cf6', '#f59e8b', '#e9e4da', '#34d399', '#c35f2b', '#1f2433', '#ffd36b', '#5b3fd0', '#ef476f', '#2a9d8f', '#e2e8f0', '#0e8fb8'];
+  let px = ex - eW / 2 + .2;
+  for (let i = 0; i < COLS.length && px < ex + eW / 2 - 1.15; i++) {
+    const g = .07 + (i % 3) * .014; pon(caja(g, 1.02, 1.02, .008, mat(COLS[i], .62)), px + g / 2, ey + .58, ez); px += g + .012;
+  }
+  const alt = pon(caja(.78, 1.08, .82, .07, mat('#1b1e26', .5)), ex + eW / 2 - .62, ey + .61, ez);
+  const cono = malla(new THREE.CylinderGeometry(.25, .25, .04, 28), mat('#2c303b', .6)); cono.rotation.x = Math.PI / 2; pon(cono, alt.position.x, alt.position.y - .12, ez + .42);
+  const tw = malla(new THREE.CylinderGeometry(.09, .09, .04, 20), mat('#3a3f4b', .4, .4)); tw.rotation.x = Math.PI / 2; pon(tw, alt.position.x, alt.position.y + .3, ez + .42);
+  // tira LED en lo alto de las paredes
+  pon(new THREE.Mesh(new THREE.BoxGeometry(xr - xl, .05, .05), ledMat), (xl + xr) / 2, ALTO - .35, zb + .06);
+  pon(new THREE.Mesh(new THREE.BoxGeometry(.05, .05, zf - zb), ledMat), xl + .06, ALTO - .35, (zb + zf) / 2);
+  ledLuces[0].position.set((xl + xr) / 2, ALTO - 1, zb + 1.3); ledLuces[1].position.set(xl + 1.3, ALTO - 1, (zb + zf) / 2 + 1);
+  // rack de servidores con luces
+  const rk = new THREE.Group(); rk.rotation.y = -.22; pon(rk, L.W / 2 + 2, SUELO_Y, zb + 1.5);
+  const rc = caja(1.9, 4.4, 2.2, .06, mat('#151924', .45, .35)); rc.position.y = 2.2; rk.add(rc);
+  for (let i = 0; i < 5; i++) {
+    const y = .62 + i * .78;
+    const u = caja(1.7, .62, .08, .02, mat(i === 4 ? '#262c3b' : '#1d2230', .4, .5)); u.position.set(0, y, 1.1); rk.add(u);
+    const rej = new THREE.Mesh(new THREE.PlaneGeometry(.8, .34), encima(mat('#0e1118', .85), -2)); rej.position.set(.38, y, 1.145); rk.add(rej);
+    for (let j = 0; j < 4; j++) {
+      const led = new THREE.Mesh(new THREE.BoxGeometry(.07, .07, .04), new THREE.MeshBasicMaterial({ toneMapped: false }));
+      led.position.set(-.68 + j * .13, y + .1, 1.16); led.userData.col = new THREE.Color(j === 3 ? '#00c8ff' : j === 2 ? '#ffb347' : '#34d399'); led.userData.on = Math.random() < .6;
+      rk.add(led); rackLeds.push(led);
+    }
+  }
+  // alfombra y planta grande
+  alfMat.map = alfTex; const alf = new THREE.Mesh(new THREE.CircleGeometry(3.3, 64), alfMat); alf.rotation.x = -Math.PI / 2; alf.receiveShadow = true;
+  pon(alf, L.W * .08, SUELO_Y + .01, L.D / 2 + 1.5);
+  const silla = new THREE.Group(); silla.rotation.y = -1.95; pon(silla, L.W / 2 + 1.2, SUELO_Y, L.D * .12);
+  const tela = mat('#2a2f45', .85), negro = mat('#16181f', .45, .3);
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const br = caja(1.6, .14, .22, .05, negro); br.position.set(Math.cos(a) * .8, .38, Math.sin(a) * .8); br.rotation.y = -a; silla.add(br);
+    const ru = malla(new THREE.SphereGeometry(.17, 12, 8), negro); ru.position.set(Math.cos(a) * 1.55, .17, Math.sin(a) * 1.55); silla.add(ru);
+  }
+  const piston = malla(new THREE.CylinderGeometry(.12, .16, 2.4, 16), mat('#9aa3b5', .3, .8)); piston.position.y = 1.6; silla.add(piston);
+  const asiento = caja(3.2, .55, 3.1, .25, tela); asiento.position.y = 3.05; silla.add(asiento);
+  const soporte = caja(.5, 1.7, .25, .08, negro); soporte.position.set(0, 3.7, -1.5); silla.add(soporte);
+  const respaldo = caja(3, 3.6, .45, .3, tela); respaldo.position.set(0, 5.3, -1.5); respaldo.rotation.x = -.12; silla.add(respaldo);
+  const franja = new THREE.Mesh(new THREE.BoxGeometry(.18, 3.1, .47), new THREE.MeshStandardMaterial({ color: '#00c8ff', emissive: '#00c8ff', emissiveIntensity: .35, roughness: .5 })); franja.position.copy(respaldo.position); franja.rotation.x = -.12; silla.add(franja);
+  // vistas
+  vista = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), marMat); vista.rotation.y = Math.PI / 2; pon(vista, xl - GROSOR + .01, winYc, winZc);
+  hab.userData = { xl, xr, zb, zf, winYc, winZc, winW, winH, winY1, winZ1, neonX: neon.position.x, neonTop: 5.9 + nH / 2, estX: ex + eW / 2, estTop: ey + 1.2 };
+  suelo.position.set(fx + .6, SUELO_Y - .62, fz + .4); suelo.scale.set(fw * 1.22, fd * 1.28, 1);
+}
+
+/* ---------- objetos ---------- */
+const objetos = {};            // id -> grupo interactivo
+const tocables = [];           // mallas para el raycast
+function registra(g, id) {
+  g.userData.id = id; objetos[id] = g;
+  g.traverse(c => { if (c.isMesh) { c.userData.obj = id; tocables.push(c); } });
+  scene.add(g); return g;
+}
+function decora(g) { scene.add(g); return g; }
+
+// portátil
+let pantallaTex, pantallaMat, luzPantalla;
+function portatil() {
+  const g = new THREE.Group();
+  const alu = mat('#b9bec7', .32, .75);
+  const base = caja(3, .1, 2.05, .05, alu); base.position.y = .05; g.add(base);
+  const tec = lienzo(512, 184, (x, w, h) => {
+    x.fillStyle = '#12151b'; x.fillRect(0, 0, w, h); x.fillStyle = '#2a2f38';
+    const filas = [14, 14, 13, 12, 9], kh = 30, gap = 5;
+    filas.forEach((n, r) => { const kw = (w - 16 - (n - 1) * gap) / n; for (let i = 0; i < n; i++) { x.beginPath(); x.roundRect(8 + i * (kw + gap), 8 + r * (kh + gap), kw, kh, 5); x.fill(); } });
+  });
+  const teclas = plano(2.62, .94, mat('#ffffff', .7, 0, { map: tec })); teclas.position.set(0, .101, -.36); g.add(teclas);
+  const pad = plano(1.05, .62, mat('#a6abb5', .28, .6)); pad.position.set(0, .101, .56); g.add(pad);
+  const bis = new THREE.Group(); bis.position.set(0, .1, -1); bis.rotation.x = -.3; g.add(bis);
+  const tapa = caja(3, 2, .07, .04, alu); tapa.position.y = 1; bis.add(tapa);
+  const cristal = new THREE.Mesh(new THREE.PlaneGeometry(2.93, 1.93), encima(mat('#07090d', .25, .2), -2)); cristal.position.set(0, 1, .038); bis.add(cristal);
+  pantallaTex = lienzo(1024, 640, () => { });
+  pantallaMat = encima(new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: pantallaTex, roughness: .6 }), -8);
+  const pant = new THREE.Mesh(new THREE.PlaneGeometry(2.76, 1.72), pantallaMat); pant.position.set(0, 1.04, .042); bis.add(pant);
+  luzPantalla = new THREE.PointLight('#79d4ff', 0, 7, 1.8); luzPantalla.position.set(0, .8, 1.9); bis.add(luzPantalla);
+  g.userData.ancla = ancla(bis, 0, 2.3, 0);
+  return registra(g, 'portatil');
+}
+
+// código que se va escribiendo en la pantalla
+const CODIGO = [
+  [['// escritorio.js · danielux.es', '#64708c']],
+  [],
+  [['const ', '#c792ea'], ['daniel', '#82aaff'], [' = {', '#c8d3f5']],
+  [['  musica: ', '#c8d3f5'], ["'Danielux'", '#c3e88d'], [',', '#c8d3f5']],
+  [['  web: ', '#c8d3f5'], ["'fullstack'", '#c3e88d'], [',', '#c8d3f5']],
+  [['  stack: [', '#c8d3f5'], ["'Linux'", '#c3e88d'], [', ', '#c8d3f5'], ["'Java'", '#c3e88d'], [', ', '#c8d3f5'], ["'JS'", '#c3e88d'], ['],', '#c8d3f5']],
+  [['  disponible: ', '#c8d3f5'], ['true', '#ff966c']],
+  [['};', '#c8d3f5']],
+  [],
+  [['function ', '#c792ea'], ['crear', '#82aaff'], ['(idea) {', '#c8d3f5']],
+  [['  return ', '#c792ea'], ['musica', '#82aaff'], ['(idea) + ', '#c8d3f5'], ['codigo', '#82aaff'], ['(idea);', '#c8d3f5']],
+  [['}', '#c8d3f5']]
+];
+const TOTAL = CODIGO.reduce((n, l) => n + l.reduce((a, [s]) => a + s.length, 0) + 1, 0);
+function pintaPantalla(chars, cursor) {
+  const x = pantallaTex.userData.ctx, w = 1024, h = 640;
+  x.fillStyle = '#0d1220'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#151c2e'; x.fillRect(0, 0, w, 54);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(30 + i * 26, 27, 8, 0, 7); x.fill(); });
+  x.fillStyle = '#0d1220'; x.beginPath(); x.roundRect(120, 12, 230, 42, [10, 10, 0, 0]); x.fill();
+  x.font = '500 21px Inter'; x.fillStyle = '#c8d3f5'; x.fillText('escritorio.js', 146, 40);
+  x.font = '500 27px ui-monospace, Menlo, Consolas, monospace';
+  let quedan = chars, cx = 80, cy = 102, hecho = false;
+  CODIGO.forEach((linea, i) => {
+    if (hecho) return;
+    const y = 102 + i * 41;
+    x.fillStyle = '#3b4560'; x.fillText(String(i + 1).padStart(2, ' '), 22, y);
+    let xx = 80;
+    for (const [s, c] of linea) {
+      if (quedan <= 0) break;
+      const parte = s.slice(0, quedan); quedan -= parte.length;
+      x.fillStyle = c; x.fillText(parte, xx, y); xx += x.measureText(parte).width;
+    }
+    cx = xx; cy = y;
+    if (quedan <= 0) hecho = true;
+    quedan -= 1;
+  });
+  if (cursor) { x.fillStyle = '#00c8ff'; x.fillRect(cx + 2, cy - 24, 14, 30); }
+  pantallaTex.needsUpdate = true;
+}
+
+// móvil con una web en pantalla
+function movil() {
+  const g = new THREE.Group();
+  const cuerpo = caja(.8, .08, 1.6, .1, mat('#1b1d23', .35, .45)); cuerpo.position.y = .04; g.add(cuerpo);
+  const t = lienzo(360, 740, (x, w, h) => {
+    x.fillStyle = '#080d1a'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#1c2540'; x.beginPath(); x.arc(42, 50, 18, 0, 7); x.fill();
+    x.fillStyle = '#dde4f0'; x.font = '800 22px Montserrat'; x.fillText('Danielux', 70, 58);
+    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
+    x.font = '800 40px Montserrat'; x.fillStyle = '#dde4f0'; x.fillText('Tu web,', 26, 160); x.fillStyle = gr; x.fillText('a medida', 26, 206);
+    x.fillStyle = '#5a6880'; [250, 274].forEach((y, i) => { x.fillRect(26, y, i ? 200 : 290, 10); });
+    x.fillStyle = gr; x.beginPath(); x.roundRect(26, 312, 170, 48, 12); x.fill();
+    x.fillStyle = '#fff'; x.font = '700 18px Montserrat'; x.fillText('Ver demos', 58, 343);
+    [[26, 400], [188, 400], [26, 560], [188, 560]].forEach(([cx, cy], i) => {
+      x.fillStyle = '#121a2e'; x.beginPath(); x.roundRect(cx, cy, 146, 140, 14); x.fill();
+      x.fillStyle = ['#00c8ff', '#8b5cf6', '#f59e8b', '#34d399'][i]; x.globalAlpha = .75; x.beginPath(); x.roundRect(cx + 12, cy + 12, 122, 70, 9); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = '#5a6880'; x.fillRect(cx + 12, cy + 98, 90, 8); x.fillRect(cx + 12, cy + 116, 60, 8);
+    });
+  });
+  const pant = plano(.72, 1.48, new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: t, roughness: .18 }));
+  pant.position.y = .084; g.add(pant);
+  g.userData.ancla = ancla(g, 0, .3, -.95);
+  return registra(g, 'movil');
+}
+
+// teclado MIDI con pads
+const teclas = [], pads = [];
+let oledTex;
+function teclado() {
+  const g = new THREE.Group();
+  const cuerpo = caja(6.3, .3, 1.95, .1, mat('#d9d7d1', .55, .05)); cuerpo.position.y = .15; g.add(cuerpo);
+  const x0 = -1.33, kw = .29;
+  let wi = 0;
+  for (let m = 48; m <= 72; m++) {
+    const negra = [1, 3, 6, 8, 10].includes(m % 12);
+    let k;
+    if (!negra) {
+      k = caja(.27, .14, 1.15, .025, mat('#f3f2ee', .38), 2);
+      k.position.set(x0 + wi * kw + kw / 2, .35, .36); wi++;
+    } else {
+      k = caja(.17, .14, .7, .02, mat('#121318', .35), 2);
+      k.position.set(x0 + wi * kw, .43, .13);
+    }
+    k.userData.nota = m; k.userData.y0 = k.position.y; k.userData.pulsa = 0; k.userData.negra = negra;
+    g.add(k); teclas.push(k);
+  }
+  for (let i = 0; i < 8; i++) {
+    const c = i % 4, r = Math.floor(i / 4);
+    const color = i % 2 ? '#8b5cf6' : '#00c8ff';
+    const p = caja(.31, .07, .31, .04, mat('#2a2e38', .6, 0, { emissive: color, emissiveIntensity: .2 }), 2);
+    p.position.set(-2.88 + c * .37, .33, -.02 + r * .4); p.userData.pad = i; p.userData.golpe = 0; p.userData.color = color;
+    g.add(p); pads.push(p);
+  }
+  for (let i = 0; i < 4; i++) {
+    const n = malla(new THREE.CylinderGeometry(.1, .11, .1, 28), mat('#3a3f4b', .4, .5)); n.position.set(-2.88 + i * .37, .35, -.62); n.rotation.y = i * .9; g.add(n);
+    const marca = malla(new THREE.BoxGeometry(.02, .012, .07), mat('#f3f2ee', .4), false); marca.position.set(0, .056, .045); n.add(marca);
+  }
+  oledTex = lienzo(512, 120, () => { });
+  const oled = plano(1.5, .35, new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: oledTex, roughness: .3 }));
+  oled.position.set(.35, .302, -.6); g.add(oled);
+  const marcaT = lienzo(256, 64, (x) => { x.font = '800 34px Montserrat'; x.fillStyle = '#6b7385'; x.fillText('Danielux', 26, 44); });
+  const lg = plano(.9, .225, new THREE.MeshStandardMaterial({ map: marcaT, transparent: true, roughness: .6 })); lg.position.set(2.35, .302, -.6); g.add(lg);
+  g.userData.ancla = ancla(g, 0, .5, -1.05);
+  return registra(g, 'teclado');
+}
+function pintaOled(texto) {
+  const x = oledTex.userData.ctx; x.fillStyle = '#02060c'; x.fillRect(0, 0, 512, 120);
+  x.fillStyle = '#7fe3ff'; x.font = '700 40px ui-monospace, Menlo, Consolas, monospace'; x.fillText(texto, 26, 76);
+  oledTex.needsUpdate = true;
+}
+
+// tocadiscos
+let vinilo, brazo, surcosTex, portadaBC = null;
+// etiqueta del disco que suena: la portada de Borrowed Colors o el degradado del lo-fi
+function etiquetaVinilo(x) {
+  const bc = AUDIO.disco !== 'lofi' && AUDIO.hayCancion;
+  x.save(); x.beginPath(); x.arc(256, 256, 84, 0, 7); x.clip();
+  if (bc && portadaBC) { x.drawImage(portadaBC, 172, 172, 168, 168); x.fillStyle = 'rgba(4,14,24,.3)'; x.fillRect(172, 172, 168, 168); }
+  else { const eti = x.createLinearGradient(170, 170, 342, 342); eti.addColorStop(0, bc ? '#0e4a5c' : '#00c8ff'); eti.addColorStop(1, bc ? '#0a1d33' : '#8b5cf6'); x.fillStyle = eti; x.fillRect(172, 172, 168, 168); }
+  x.restore();
+  x.save(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = bc ? 6 : 0;
+  if (bc) { x.font = '800 23px Montserrat'; x.fillText('Borrowed', 256, 224); x.fillText('Colors', 256, 247); x.font = '600 16px Inter'; x.fillText('Danielux · 124 bpm', 256, 296); }
+  else { x.font = '800 30px Montserrat'; x.fillText('Danielux', 256, 238); x.font = '600 18px Inter'; x.fillText('lo-fi · 84 bpm', 256, 296); }
+  x.restore();
+  x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 7, 0, 7); x.fill();
+}
+function repintaVinilo() { if (!surcosTex) return; etiquetaVinilo(surcosTex.userData.ctx); surcosTex.needsUpdate = true; }
+addEventListener('disco', repintaVinilo);
+{ const img = new Image(); img.onload = () => { portadaBC = img; repintaVinilo(); }; img.src = 'discos/borrowed-colors.jpg'; }
+function tocadiscos() {
+  const g = new THREE.Group();
+  const base = caja(2.75, .24, 2.25, .07, mat('#6b4329', .45, 0, { map: madera })); base.position.y = .12; g.add(base);
+  const tapaSup = caja(2.65, .02, 2.15, .01, mat('#23262d', .5, .2)); tapaSup.position.y = .245; g.add(tapaSup);
+  const plato = malla(new THREE.CylinderGeometry(.98, .98, .06, 72), mat('#c9ccd2', .28, .85)); plato.position.set(-.3, .285, 0); g.add(plato);
+  const surcos = surcosTex = lienzo(512, 512, (x, w) => {
+    x.fillStyle = '#0b0b0d'; x.fillRect(0, 0, w, w);
+    for (let r = 40; r < 256; r += 2.2) { x.strokeStyle = `rgba(255,255,255,${.025 + (r % 7) * .004})`; x.beginPath(); x.arc(256, 256, r, 0, 7); x.stroke(); }
+    const gr = x.createLinearGradient(0, 0, w, w); gr.addColorStop(.35, 'rgba(255,255,255,0)'); gr.addColorStop(.5, 'rgba(255,255,255,.08)'); gr.addColorStop(.65, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, w, w);
+    etiquetaVinilo(x);
+    x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 7, 0, 7); x.fill();
+  });
+  vinilo = malla(new THREE.CylinderGeometry(.9, .9, .018, 72), [mat('#0b0b0d', .4), mat('#ffffff', .32, .1, { map: surcos }), mat('#0b0b0d', .4)]);
+  vinilo.position.set(-.3, .325, 0); g.add(vinilo);
+  const eje = malla(new THREE.CylinderGeometry(.022, .022, .08, 12), mat('#d8dbe0', .2, .9)); eje.position.set(-.3, .36, 0); g.add(eje);
+  const pivote = malla(new THREE.CylinderGeometry(.13, .15, .14, 28), mat('#c9ccd2', .3, .85)); pivote.position.set(.95, .32, -.72); g.add(pivote);
+  brazo = new THREE.Group(); brazo.position.set(.95, .43, -.72); g.add(brazo);
+  const L = 1.45;
+  const tubo = malla(new THREE.CylinderGeometry(.025, .025, L + .3, 12), mat('#d8dbe0', .2, .9)); tubo.rotation.x = Math.PI / 2; tubo.position.z = L / 2 - .15; brazo.add(tubo);
+  const capsula = caja(.13, .05, .26, .02, mat('#22252c', .4, .3)); capsula.position.set(0, -.02, L); brazo.add(capsula);
+  const contrapeso = malla(new THREE.CylinderGeometry(.08, .08, .16, 20), mat('#3a3f4b', .35, .6)); contrapeso.rotation.x = Math.PI / 2; contrapeso.position.z = -.3; brazo.add(contrapeso);
+  const boton = malla(new THREE.CylinderGeometry(.13, .13, .03, 28), mat('#c9ccd2', .3, .8)); boton.position.set(-1.05, .27, .82); g.add(boton);
+  const led = malla(new THREE.SphereGeometry(.035, 12, 8), mat('#300', .4, 0, { emissive: '#ff3b3b', emissiveIntensity: .2 }), false); led.position.set(-.78, .27, .86); g.add(led);
+  g.userData.led = led;
+  g.userData.ancla = ancla(g, 0, .45, -1.2);
+  return registra(g, 'tocadiscos');
+}
+
+// lámpara de flexo
+let foco, bombilla, interior, lamparaCab, focoObjetivo;
+function lampara() {
+  const g = new THREE.Group();
+  const cuerpo = mat('#ece9e2', .5, .05), junta = mat('#2b2f38', .35, .6);
+  const base = malla(new THREE.CylinderGeometry(.52, .6, .14, 48), cuerpo); base.position.y = .07; g.add(base);
+  const j0 = malla(new THREE.SphereGeometry(.1, 20, 14), junta); j0.position.y = .2; g.add(j0);
+  const b1 = new THREE.Group(); b1.position.y = .2; b1.rotation.z = -.36; g.add(b1);
+  const L1 = 2.3, L2 = 2.05;
+  const a1 = malla(new THREE.CylinderGeometry(.055, .055, L1, 16), cuerpo); a1.position.y = L1 / 2; b1.add(a1);
+  const j1 = malla(new THREE.SphereGeometry(.1, 20, 14), junta); j1.position.y = L1; b1.add(j1);
+  const b2 = new THREE.Group(); b2.position.y = L1; b2.rotation.z = -1.0; b1.add(b2);
+  const a2 = malla(new THREE.CylinderGeometry(.05, .05, L2, 16), cuerpo); a2.position.y = L2 / 2; b2.add(a2);
+  const j2 = malla(new THREE.SphereGeometry(.09, 20, 14), junta); j2.position.y = L2; b2.add(j2);
+  lamparaCab = new THREE.Group(); lamparaCab.position.y = L2; b2.add(lamparaCab);
+  const pantG = new THREE.CylinderGeometry(.5, .2, .7, 48, 1, true); pantG.rotateX(Math.PI / 2); pantG.translate(0, 0, .3);
+  const exterior = malla(pantG, mat('#ece9e2', .45, .05, { side: THREE.FrontSide })); lamparaCab.add(exterior);
+  interior = new THREE.Mesh(pantG, new THREE.MeshStandardMaterial({ color: '#f6efe2', roughness: .6, side: THREE.BackSide, emissive: '#ffd9a0', emissiveIntensity: 0 }));
+  lamparaCab.add(interior);
+  const tapaG = new THREE.SphereGeometry(.2, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2); tapaG.rotateX(-Math.PI / 2); tapaG.translate(0, 0, -.05);
+  lamparaCab.add(malla(tapaG, cuerpo));
+  bombilla = new THREE.Mesh(new THREE.SphereGeometry(.16, 24, 16), new THREE.MeshStandardMaterial({ color: '#fff8ec', emissive: '#ffd49a', emissiveIntensity: .2, roughness: .3 }));
+  bombilla.position.z = .42; lamparaCab.add(bombilla);
+  foco = new THREE.SpotLight('#ffd08f', 0, 0, .66, .75, 1.6);
+  foco.position.z = .42; foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024);
+  foco.shadow.camera.near = .2; foco.shadow.camera.far = 14; foco.shadow.bias = -.0008; foco.shadow.normalBias = .02;
+  lamparaCab.add(foco);
+  focoObjetivo = new THREE.Object3D(); scene.add(focoObjetivo); foco.target = focoObjetivo;
+  g.userData.ancla = ancla(b1, 0, L1 + .45, 0);
+  return registra(g, 'lampara');
+}
+
+// máquina recreativa con un juego de ritmo en pantalla
+let arcadeTex, arcadeT = 0;
+const ARC = { notas: [], destellos: [0, 0, 0, 0], combo: 0, demo: 0 };
+function arcade() {
+  const g = new THREE.Group();
+  const A = 1.05, perfil = new THREE.Shape();
+  [[0, 0], [1, 0], [1, .9], [1.15, 1.05], [.8, 1.22], [.65, 1.95], [.95, 2.05], [.95, 2.3], [0, 2.3]].forEach(([d, h], i) => i ? perfil.lineTo(d, h) : perfil.moveTo(d, h));
+  const geo = new THREE.ExtrudeGeometry(perfil, { depth: A, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 2 });
+  geo.rotateY(-Math.PI / 2); geo.translate(A / 2, 0, -.575);
+  const cuerpo = malla(geo, mat('#171c2e', .5, .15)); g.add(cuerpo);
+  const capa = (w, h, m, d, y, rx, n) => { const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), encima(m, n)); me.position.set(0, y, d - .575); me.rotation.x = rx; g.add(me); return me; };
+  // pantalla inclinada
+  arcadeTex = lienzo(160, 112, () => { });
+  arcadeTex.magFilter = THREE.NearestFilter; arcadeTex.minFilter = THREE.LinearFilter; arcadeTex.generateMipmaps = false;
+  const nx = .9795, ny = .2013;
+  capa(A - .14, .62, new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: arcadeTex, roughness: .25 }), .725 + nx * .03, 1.585 + ny * .03, -Math.asin(ny), -6).userData.pantalla = true;
+  // marquesina
+  const marq = lienzo(512, 96, (x, w, h) => {
+    x.fillStyle = '#0a0e1c'; x.fillRect(0, 0, w, h);
+    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
+    x.fillStyle = gr; x.font = '800 58px Montserrat'; x.textAlign = 'center'; x.fillText('ARCADE', w / 2, 70);
+    x.fillRect(16, 10, w - 32, 4); x.fillRect(16, h - 14, w - 32, 4);
+  });
+  const marqMat = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: marq, roughness: .4 });
+  capa(A - .06, .22, marqMat, .95 + .028, 2.175, 0, -4);
+  // puerta de monedas con ranuras encendidas
+  const puerta = lienzo(128, 128, (x) => {
+    x.fillStyle = '#0d1120'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#2b3350'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 116);
+    [[30, 34], [76, 34]].forEach(([a, b]) => { x.fillStyle = '#ff7a3d'; x.fillRect(a, b, 22, 34); x.fillStyle = '#0d1120'; x.fillRect(a + 9, b + 6, 4, 22); });
+    x.fillStyle = '#4b5578'; x.fillRect(40, 92, 48, 8);
+  });
+  capa(.42, .42, new THREE.MeshStandardMaterial({ color: '#fff', map: puerta, emissive: '#fff', emissiveMap: puerta, emissiveIntensity: .35, roughness: .5 }), 1 + .028, .5, 0, -4);
+  // tiras de luz en los cantos
+  const tira = new THREE.MeshStandardMaterial({ color: '#00c8ff', emissive: '#00c8ff', emissiveIntensity: 1.2 });
+  for (const lx of [-1, 1]) { const t = caja(.03, .9, .03, .01, tira); t.position.set(lx * (A / 2 + .02), .45, 1 - .575 + .02); g.add(t); }
+  // mandos: palanca y botones en el panel inclinado
+  const panel = new THREE.Group(); panel.position.set(0, 1.135 + .9 * .03, .975 - .575 + .437 * .03); panel.rotation.x = Math.asin(.437); g.add(panel);
+  const base = malla(new THREE.CylinderGeometry(.07, .08, .03, 20), mat('#0b0d14', .4)); base.position.set(-.26, .015, 0); panel.add(base);
+  const palo = malla(new THREE.CylinderGeometry(.018, .018, .2, 10), mat('#c9ccd2', .25, .85)); palo.position.set(-.26, .1, 0); palo.rotation.x = -.18; panel.add(palo);
+  const bola = malla(new THREE.SphereGeometry(.065, 18, 12), mat('#ff4d6d', .3)); bola.position.set(-.26, .2, -.018); panel.add(bola);
+  [['#00c8ff', .06], ['#8b5cf6', .26]].forEach(([c, x]) => {
+    const b = malla(new THREE.CylinderGeometry(.06, .06, .05, 20), mat(c, .35, 0, { emissive: c, emissiveIntensity: .5 })); b.position.set(x, .02, 0); panel.add(b); g.userData.botones = (g.userData.botones || []).concat(b);
+  });
+  g.scale.setScalar(1.2);
+  g.userData.ancla = ancla(g, 0, 2.55, 0);
+  return registra(g, 'arcade');
+}
+addEventListener('golpe', e => {
+  const d = e.detail;
+  if (d.pad === 0) ARC.notas.push({ c: 0, y: -6 }); else if (d.pad === 1 || d.pad === 4) ARC.notas.push({ c: 3, y: -6 });
+  else if (d.notas && d.notas.length === 1) ARC.notas.push({ c: 1 + (d.notas[0] % 2), y: -6 });
+});
+function pintaArcade(dt) {
+  const x = arcadeTex.userData.ctx, w = 160, h = 112, LIN = 92, COL = ['#00c8ff', '#8b5cf6', '#00c8ff', '#8b5cf6'];
+  if (!AUDIO.on) { ARC.demo -= dt; if (ARC.demo <= 0) { ARC.notas.push({ c: Math.floor(Math.random() * 4), y: -6 }); ARC.demo = .32 + Math.random() * .4; } }
+  const vel = 70;
+  for (const n of ARC.notas) { n.y += vel * dt; if (!n.hit && n.y >= LIN - 3) { n.hit = true; ARC.destellos[n.c] = 1; ARC.combo++; } }
+  ARC.notas = ARC.notas.filter(n => !n.hit).slice(-40);
+  x.fillStyle = '#060912'; x.fillRect(0, 0, w, h);
+  const ancho = 24, x0 = 32;
+  for (let c = 0; c < 4; c++) {
+    const lx = x0 + c * ancho;
+    x.fillStyle = c % 2 ? '#121b3a' : '#162246'; x.fillRect(lx, 12, ancho, h - 12); x.fillStyle = '#26345f'; x.fillRect(lx, 12, 1, h - 12);
+    const f = ARC.destellos[c]; ARC.destellos[c] = Math.max(0, f - dt * 4);
+    if (f > 0) { x.globalAlpha = f * .55; x.fillStyle = COL[c]; x.fillRect(lx, 12, ancho, h - 12); x.globalAlpha = 1; }
+    x.fillStyle = f > .3 ? '#ffffff' : COL[c]; x.fillRect(lx + 3, LIN, ancho - 6, 4);
+  }
+  for (const n of ARC.notas) { x.fillStyle = COL[n.c]; x.fillRect(x0 + n.c * ancho + 3, Math.round(n.y), ancho - 6, 7); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(x0 + n.c * ancho + 4, Math.round(n.y), ancho - 8, 1); }
+  x.fillStyle = '#060912'; x.fillRect(0, 0, w, 12);
+  x.font = '700 9px ui-monospace, Consolas, monospace'; x.fillStyle = '#7fe3ff'; x.fillText('BEAT STRIKER', 4, 9);
+  x.fillStyle = '#ffd36b'; x.textAlign = 'right'; x.fillText('COMBO ' + String(ARC.combo % 1000).padStart(3, '0'), w - 4, 9); x.textAlign = 'left';
+  arcadeTex.needsUpdate = true;
+}
+
+// auriculares de estudio
+function auriculares() {
+  const g = new THREE.Group();
+  const negro = mat('#1d2027', .55, .15), cojin = mat('#2a2d35', .85), acento = mat('#00b4e6', .35, .2), metal = mat('#c9ccd2', .25, .85);
+  for (const lado of [-1, 1]) {
+    const copa = malla(new THREE.CylinderGeometry(.5, .52, .26, 40), negro); copa.position.set(lado * .78, .13, 0); g.add(copa);
+    const almoh = malla(new THREE.TorusGeometry(.38, .1, 14, 40), cojin); almoh.rotation.x = -Math.PI / 2; almoh.position.set(lado * .78, .28, 0); g.add(almoh);
+    const aro = malla(new THREE.TorusGeometry(.5, .022, 8, 48), acento, false); aro.rotation.x = -Math.PI / 2; aro.position.set(lado * .78, .2, 0); g.add(aro);
+    const horq = malla(new THREE.CylinderGeometry(.03, .03, .34, 10), metal); horq.rotation.z = Math.PI / 2; horq.position.set(lado * .78, .13, -.62); g.add(horq);
+  }
+  const arco = malla(new THREE.TorusGeometry(.78, .075, 14, 60, Math.PI), negro); arco.rotation.x = -Math.PI / 2; arco.scale.set(1, 1.05, 1); arco.position.set(0, .1, -.6); g.add(arco);
+  const banda = malla(new THREE.TorusGeometry(.78, .05, 10, 60, Math.PI * .7), cojin); banda.rotation.x = -Math.PI / 2; banda.rotation.z = Math.PI * .15; banda.position.set(0, .16, -.6); g.add(banda);
+  const cable = new THREE.CatmullRomCurve3([[.78, .06, .48], [.9, .02, 1], [.5, .02, 1.45], [-.2, .02, 1.35], [-.6, .02, 1.7]].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  g.add(malla(new THREE.TubeGeometry(cable, 40, .025, 8), negro));
+  return decora(g);
+}
+
+// libreta, boli, sobre, funda de disco
+function libreta() {
+  const g = new THREE.Group();
+  const hojas = caja(1.44, .12, 1.94, .04, mat('#f3ecdc', .9)); hojas.position.y = .08; g.add(hojas);
+  const tapa = caja(1.52, .035, 2.02, .03, mat('#5b3fd0', .55)); tapa.position.y = .155; g.add(tapa);
+  const fondo = caja(1.52, .035, 2.02, .03, mat('#5b3fd0', .55)); fondo.position.y = .018; g.add(fondo);
+  const goma = caja(.06, .2, 2.05, .02, mat('#191b22', .6)); goma.position.set(.52, .09, 0); g.add(goma);
+  const eti = lienzo(320, 140, (x, w, h) => { x.fillStyle = '#f7f1e3'; x.beginPath(); x.roundRect(0, 0, w, h, 18); x.fill(); x.fillStyle = '#2a2140'; x.font = '600 70px Caveat'; x.fillText('Daniel', 52, 96); });
+  const e = plano(.78, .34, mat('#ffffff', .8, 0, { map: eti, transparent: true })); e.position.set(-.12, .177, -.45); g.add(e);
+  g.userData.ancla = ancla(g, 0, .45, -1.15);
+  return registra(g, 'libreta');
+}
+function boli() {
+  const g = new THREE.Group();
+  const c = malla(new THREE.CylinderGeometry(.05, .05, 1.15, 16), mat('#8b5cf6', .35, .2)); c.rotation.z = Math.PI / 2; c.position.y = .05; g.add(c);
+  const p = malla(new THREE.ConeGeometry(.05, .16, 16), mat('#d8dbe0', .25, .8)); p.rotation.z = -Math.PI / 2; p.position.set(.655, .05, 0); g.add(p);
+  const clip = caja(.5, .02, .03, .01, mat('#d8dbe0', .25, .8)); clip.position.set(-.25, .1, 0); g.add(clip);
+  return decora(g);
+}
+function sobre() {
+  const g = new THREE.Group();
+  const cuerpo = caja(1.75, .04, 1.12, .01, mat('#f4eee2', .85)); cuerpo.position.y = .02; g.add(cuerpo);
+  const t = lienzo(560, 360, (x, w, h) => {
+    x.fillStyle = '#f4eee2'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(120,100,70,.35)'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(6, 6); x.lineTo(w / 2, h * .58); x.lineTo(w - 6, 6); x.stroke();
+    x.beginPath(); x.moveTo(6, h - 6); x.lineTo(w * .4, h * .5); x.moveTo(w - 6, h - 6); x.lineTo(w * .6, h * .5); x.stroke();
+  });
+  const cara = plano(1.73, 1.1, mat('#ffffff', .85, 0, { map: t })); cara.position.y = .044; g.add(cara);
+  const sello = malla(new THREE.CylinderGeometry(.16, .17, .05, 28), mat('#8b5cf6', .4, .1)); sello.position.set(0, .06, .08); g.add(sello);
+  const ar = lienzo(128, 128, (x) => { x.fillStyle = '#7a4fe8'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#e9e0ff'; x.font = '800 70px Montserrat'; x.textAlign = 'center'; x.fillText('@', 64, 88); });
+  const arr = plano(.3, .3, mat('#ffffff', .5, 0, { map: ar })); arr.position.set(0, .087, .08); g.add(arr);
+  g.userData.ancla = ancla(g, 0, .35, -.7);
+  return registra(g, 'sobre');
+}
+function funda() {
+  const g = new THREE.Group();
+  const disco = malla(new THREE.CylinderGeometry(.9, .9, .016, 64), mat('#0b0b0d', .35)); disco.position.set(.6, .025, 0); g.add(disco);
+  const t = lienzo(512, 512, (x, w, h) => {
+    const fondo = x.createLinearGradient(0, 0, 0, h); fondo.addColorStop(0, '#cf6a32'); fondo.addColorStop(1, '#a9441f'); x.fillStyle = fondo; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,230,190,.18)'; x.beginPath(); x.arc(360, 150, 120, 0, 7); x.fill();
+    x.save(); x.translate(250, 250); x.rotate(-.62); x.fillStyle = '#f5e4c3';
+    x.beginPath(); x.ellipse(0, 70, 78, 90, 0, 0, 7); x.ellipse(0, -40, 60, 66, 0, 0, 7); x.fill();
+    x.fillRect(-12, -200, 24, 160); x.beginPath(); x.roundRect(-20, -250, 40, 60, 8); x.fill();
+    x.fillStyle = '#a9441f'; x.beginPath(); x.arc(0, 20, 26, 0, 7); x.fill(); x.fillRect(-30, 110, 60, 12);
+    x.strokeStyle = '#a9441f'; x.lineWidth = 1.6; for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(i * 4, -250); x.lineTo(i * 4, 116); x.stroke(); }
+    x.restore();
+    x.fillStyle = '#fff3dd'; x.font = '800 46px Montserrat'; x.fillText('Eduardo Bort', 34, 470);
+  });
+  const f = caja(2, .05, 2, .015, mat('#c35f2b', .7)); f.position.y = .025; g.add(f);
+  const cara = plano(1.98, 1.98, mat('#ffffff', .7, 0, { map: t })); cara.position.y = .054; g.add(cara);
+  g.userData.ancla = ancla(g, 0, .35, -1.1);
+  return registra(g, 'funda');
+}
+
+// taza con vapor, planta y nota adhesiva
+function taza() {
+  const g = new THREE.Group();
+  const perfil = [[0, 0], [.29, 0], [.32, .03], [.33, .66], [.3, .66], [.29, .07], [0, .07]].map(([a, b]) => new THREE.Vector2(a, b));
+  g.add(malla(new THREE.LatheGeometry(perfil, 48), mat('#ece8e1', .5)));
+  const cafe = new THREE.Mesh(new THREE.CircleGeometry(.29, 40), mat('#3a2315', .18)); cafe.rotation.x = -Math.PI / 2; cafe.position.y = .55; g.add(cafe);
+  const asa = malla(new THREE.TorusGeometry(.16, .042, 12, 28, Math.PI), mat('#ece8e1', .5)); asa.rotation.z = -Math.PI / 2; asa.position.set(.32, .34, 0); g.add(asa);
+  const banda = new THREE.Mesh(new THREE.CylinderGeometry(.333, .333, .07, 48, 1, true), mat('#00b4e6', .4)); banda.position.y = .48; g.add(banda);
+  return decora(g);
+}
+function planta() {
+  const g = new THREE.Group();
+  const perfil = [[0, 0], [.32, 0], [.4, .5], [.44, .52], [.44, .57], [.39, .57], [.36, .52], [0, .52]].map(([a, b]) => new THREE.Vector2(a, b));
+  g.add(malla(new THREE.LatheGeometry(perfil, 40), mat('#e9e3d8', .55)));
+  const tierra = new THREE.Mesh(new THREE.CircleGeometry(.37, 32), mat('#3a2a20', .95)); tierra.rotation.x = -Math.PI / 2; tierra.position.y = .53; g.add(tierra);
+  const hojaG = new THREE.SphereGeometry(.1, 14, 10); hojaG.scale(1.05, .42, 3.4); hojaG.translate(0, 0, .3);
+  const verde = [mat('#5f8f57', .55), mat('#77a86a', .55)];
+  for (let i = 0; i < 13; i++) {
+    const anillo = i < 8 ? 0 : 1;
+    const h = malla(hojaG, verde[i % 2]);
+    h.position.y = .58 + anillo * .08;
+    h.rotation.set(0, i * 2.4, 0, 'YXZ');
+    h.rotateX(-(anillo ? 1.05 : .55) - Math.sin(i) * .1);
+    h.scale.setScalar(anillo ? .8 : 1);
+    g.add(h);
+  }
+  return decora(g);
+}
+let notaAdh;
+function nota() {
+  const t = lienzo(256, 256, (x, w, h) => {
+    x.fillStyle = '#ffe27a'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(0, 0, w, 26);
+    x.fillStyle = '#3a3220'; x.font = '600 50px Caveat'; x.fillText('Toca lo', 34, 110); x.fillText('que quieras', 26, 166);
+    x.strokeStyle = '#3a3220'; x.lineWidth = 4; x.beginPath(); x.moveTo(150, 196); x.quadraticCurveTo(190, 226, 222, 198); x.stroke();
+  });
+  notaAdh = plano(.85, .85, mat('#ffffff', .85, 0, { map: t })); notaAdh.position.y = .006; notaAdh.castShadow = false;
+  return decora(notaAdh);
+}
+
+const OB = {
+  portatil: portatil(), movil: movil(), teclado: teclado(), tocadiscos: tocadiscos(), lampara: lampara(), auriculares: auriculares(), arcade: arcade(),
+  libreta: libreta(), boli: boli(), sobre: sobre(), funda: funda(), taza: taza(), planta: planta(), nota: nota()
+};
+pintaPantalla(quieto ? TOTAL : 0, true);
+pintaOled('Danielux');
+
+/* ---------- distribución: horizontal y vertical ---------- */
+const LAYOUT = {
+  h: {
+    W: 15, D: 8.6, pitch: .64, yaw: .5,
+    portatil: [-1.15, -1.3, 0], movil: [1.65, -.45, -.22], teclado: [-.35, 2.4, 0], tocadiscos: [4.35, -1.5, -.07],
+    lampara: [-6.4, -3.2, 0], auriculares: [-5.7, .2, .5], arcade: [1.95, -3.2, -.3], libreta: [-6.1, 2.75, .16], boli: [-6.05, 4.0, .08],
+    sobre: [-3.9, 3.55, -.1], funda: [5.4, 2.35, .15], taza: [-3.5, .25, 0], planta: [6.6, -3.25, 0], nota: [-.55, .55, .14],
+    alfombra: [-.35, 2.4, 7.3, 2.75], luzA: [-3.3, .1]
+  },
+  v: {
+    W: 8.8, D: 12.8, pitch: 1.0, yaw: .14,
+    portatil: [.3, -4.3, 0], movil: [-.9, -1.35, -.2], teclado: [0, 1.75, 0], tocadiscos: [2.4, -1.45, -.06],
+    lampara: [-3.5, -5.55, 0], auriculares: [-2.75, -1.75, .45], arcade: [2.75, -3.95, -.3], libreta: [-2.8, 4.45, .14], boli: [-2.7, 5.8, .06],
+    sobre: [-.15, 5.45, -.08], funda: [2.55, 4.35, .14], taza: [-.35, 3.65, 0], planta: [3.45, -5.6, 0], nota: null,
+    alfombra: [0, 1.75, 7.3, 2.75], luzA: [-1.2, -2.7]
+  }
+};
+let disposicion = null, L = LAYOUT.h;
+function aplicaLayout(n) {
+  if (disposicion === n) return;
+  disposicion = n; L = LAYOUT[n];
+  mesa.geometry.dispose(); mesa.geometry = new RoundedBoxGeometry(L.W, .45, L.D, 4, .18); mesa.position.y = -.225;
+  madera.repeat.set(1, L.D > L.W ? 1.4 : 1);
+  const [ax, az, aw, ad] = L.alfombra;
+  alfombra.geometry.dispose(); alfombra.geometry = new RoundedBoxGeometry(aw, .03, ad, 2, .012); alfombra.position.set(ax, .015, az);
+  for (const [id, o] of Object.entries(OB)) {
+    const p = L[id];
+    o.visible = !!p; if (!p) continue;
+    const y = ['portatil', 'movil', 'teclado', 'tocadiscos', 'libreta', 'boli', 'sobre', 'funda', 'taza', 'planta', 'nota'].includes(id) && inAlfombra(p[0], p[1]) ? .03 : 0;
+    o.position.set(p[0], y + (id === 'nota' ? .003 : 0), p[1]); o.rotation.y = p[2]; o.userData.y0 = o.position.y;
+  }
+  // la lámpara apunta a su zona de luz
+  const lp = OB.lampara.position, [tx, tz] = L.luzA;
+  OB.lampara.rotation.y = Math.atan2(-(tz - lp.z), tx - lp.x);
+  focoObjetivo.position.set(tx, 0, tz);
+  montaHabitacion(L);
+  OB.lampara.updateMatrixWorld(true);
+  lamparaCab.lookAt(focoObjetivo.position);
+}
+function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs(x - ax) < aw / 2 && Math.abs(z - az) < ad / 2; }
+
+/* ---------- etiquetas ---------- */
+const ETQ = [
+  { id: 'teclado', txt: 'Música', panel: 'musica' },
+  { id: 'tocadiscos', txt: 'Poner música', accion: 'musica' },
+  { id: 'portatil', txt: 'Proyectos', panel: 'proyectos' },
+  { id: 'movil', txt: 'Webs', panel: 'webs' },
+  { id: 'funda', txt: 'Gestión musical', panel: 'legado' },
+  { id: 'libreta', txt: 'Sobre mí', panel: 'sobre-mi' },
+  { id: 'sobre', txt: 'Contacto', panel: 'contacto' },
+  { id: 'arcade', txt: 'Juegos', panel: 'juegos' },
+  { id: 'lampara', txt: 'Modo día', accion: 'tema' }
+];
+const capa = document.getElementById('etiquetas');
+for (const e of ETQ) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tag';
+  b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = e.txt;
+  b.addEventListener('click', () => accion(e.id, b));
+  b.addEventListener('pointerenter', () => { etiquetaSobre = e.id; });
+  b.addEventListener('pointerleave', () => { etiquetaSobre = null; });
+  b.addEventListener('focus', () => { etiquetaSobre = e.id; });
+  b.addEventListener('blur', () => { etiquetaSobre = null; });
+  capa.appendChild(b); e.el = b;
+}
+const etq = id => ETQ.find(e => e.id === id);
+function textosEtiquetas() {
+  etq('lampara').el.querySelector('span').textContent = UI.noche ? 'Modo día' : 'Modo noche';
+  const t = etq('tocadiscos').el;
+  t.querySelector('span').textContent = AUDIO.on ? 'Parar música' : 'Poner música';
+  t.classList.toggle('suena', AUDIO.on);
+}
+function accion(id, desde) {
+  const e = etq(id);
+  if (!e) return;
+  OB[id].userData.salto = 1;
+  if (e.panel) UI.abrir(e.panel, desde);
+  else if (e.accion === 'musica') AUDIO.alternar();
+  else if (e.accion === 'tema') UI.ponTema(!UI.noche);
+}
+
+/* ---------- temas día y noche ---------- */
+const TEMAS = {
+  dia: { solColor: new THREE.Color('#ffd6a8'), bg: new THREE.Color('#f3eee8'), hemi: .95, sol: 4.2, env: .26, foco: 0, bombilla: .25, interior: 0, pantalla: .8, pantallaLuz: 0, bloom: .1, pads: .18, sombraSuelo: .28, pared: new THREE.Color('#f5efe7'), fondo: new THREE.Color('#e8e2f4'), tSuelo: new THREE.Color('#ffffff'), tAlf: new THREE.Color('#ffffff'), hemiSuelo: new THREE.Color('#c9b49a'), hemiCielo: new THREE.Color('#fff2e2'), neon: .72, led: 0, luzNeon: 0, ledLuz: 0, dia: 1 },
+  noche: { solColor: new THREE.Color('#7f9fff'), bg: new THREE.Color('#080d1a'), hemi: .22, sol: .55, env: .15, foco: 34, bombilla: 7, interior: 1.4, pantalla: 1.2, pantallaLuz: 2.4, bloom: .85, pads: .7, sombraSuelo: .6, pared: new THREE.Color('#2b3452'), fondo: new THREE.Color('#29304d'), tSuelo: new THREE.Color('#8d8596'), tAlf: new THREE.Color('#5d5f86'), hemiSuelo: new THREE.Color('#5b4636'), hemiCielo: new THREE.Color('#dde8ff'), neon: 1, led: .85, luzNeon: 3, ledLuz: 4, dia: 0 }
+};
+const COLORES_TEMA = ['bg', 'solColor', 'pared', 'fondo', 'tSuelo', 'tAlf', 'hemiSuelo', 'hemiCielo'];
+const actual = { ...TEMAS.noche }; for (const c of COLORES_TEMA) actual[c] = TEMAS.noche[c].clone();
+let objetivoTema = TEMAS.noche;
+function fijaTema(noche, inmediato) {
+  objetivoTema = noche ? TEMAS.noche : TEMAS.dia;
+  if (inmediato) { Object.assign(actual, objetivoTema); for (const c of COLORES_TEMA) actual[c] = objetivoTema[c].clone(); }
+  textosEtiquetas();
+}
+fijaTema(UI.noche, true);
+addEventListener('tema', e => { fijaTema(e.detail); OB.lampara.userData.salto = 1; });
+addEventListener('musica', textosEtiquetas);
+
+/* ---------- posprocesado ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .8, .55, .82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- cámara y encuadre ---------- */
+const lado = document.getElementById('lado'), intro = document.getElementById('intro');
+let W = 1, H = 1, region = { x: 0, y: 0, w: 1, h: 1 };
+const CAMP = ['d', 'dx', 'dy', 'tx', 'ty', 'tz', 'yaw', 'pit', 'z'];
+const cam = { d: 40, dx: 0, dy: 0, tx: 0, ty: 0, tz: 0, yaw: .5, pit: .6, z: 1 };
+const camObj = { ...cam }, base = { tx: 0, ty: 0, tz: 0 };
+const velo = document.getElementById('velo');
+const camPrueba = new THREE.PerspectiveCamera(28, 1, .1, 500), vp = new THREE.Vector3();
+function situa(c, d, yaw, pit, t) {
+  c.position.set(t.x + Math.sin(yaw) * Math.cos(pit) * d, t.y + Math.sin(pit) * d, t.z + Math.cos(yaw) * Math.cos(pit) * d);
+  c.lookAt(t);
+}
+function encuadra(puntos, yaw, pit, t) {
+  camPrueba.aspect = W / H;
+  const mx = Math.max(10, region.w * .03), my = Math.max(10, region.h * .03);
+  const limites = (d, dx, dy) => {
+    situa(camPrueba, d, yaw, pit, t); camPrueba.setViewOffset(W, H, -dx, -dy, W, H); camPrueba.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ok = true;
+    for (const p of puntos) {
+      vp.copy(p).applyMatrix4(camPrueba.matrixWorldInverse); if (vp.z > -.5) ok = false;
+      vp.copy(p).project(camPrueba);
+      const px = (vp.x * .5 + .5) * W, py = (-vp.y * .5 + .5) * H;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { x0, x1, y0, y1, ok };
+  };
+  let d = 40, dx = region.x + region.w / 2 - W / 2, dy = region.y + region.h / 2 - H / 2;
+  for (let pasada = 0; pasada < 3; pasada++) {
+    let lo = 3, hi = 600;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2, b = limites(mid, dx, dy);
+      const cabe = b.ok && b.x1 - b.x0 <= region.w - 2 * mx && b.y1 - b.y0 <= region.h - 2 * my;
+      if (cabe) hi = mid; else lo = mid;
+    }
+    d = hi;
+    const b = limites(d, dx, dy);
+    dx += region.x + region.w / 2 - (b.x0 + b.x1) / 2;
+    dy += region.y + region.h / 2 - (b.y0 + b.y1) / 2;
+  }
+  return { d, dx, dy };
+}
+let primeraVez = true;
+function calculaRegion() {
+  W = innerWidth; H = innerHeight;
+  const horizontal = W >= 760 && W / H > 1.02;
+  if (horizontal) {
+    const r = lado.getBoundingClientRect();
+    const x = r.right + Math.max(16, W * .02);
+    region = { x, y: 64, w: W - x - 16, h: H - 64 - 36 };
+  } else {
+    const r = intro.getBoundingClientRect();
+    const y = Math.max(r.bottom, 200) + 6;
+    region = { x: 8, y, w: W - 16, h: H - y - 30 };
+  }
+  aplicaLayout(region.w / region.h > 1.12 ? 'h' : 'v');
+  renderer.setSize(W, H, false);
+  composer.setSize(W, H);
+  camera.aspect = W / H;
+  const R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  let pts = [];
+  if (disposicion === 'h') {
+    // encuadre centrado en la mesa: el resto del cuarto se sale por los bordes
+    for (const x of [-L.W / 2, L.W / 2]) for (const z of [-L.D / 2, L.D / 2]) pts.push(V(x, 0, z));
+    pts.push(V(-L.W / 2 + .6, -2.4, L.D / 2), V(L.W / 2 - .6, -2.4, L.D / 2));
+    // con poco alto, la mesa manda: el cuarto se sale por arriba
+    if (region.h > 440) pts.push(V(R.neonX, R.neonTop, R.zb), V(R.xl, R.winY1, R.winZ1), V(R.estX, R.estTop, R.zb));
+  } else {
+    for (const x of [-L.W / 2, L.W / 2]) for (const z of [-L.D / 2, L.D / 2]) pts.push(V(x, 0, z));
+    pts.push(V(-L.W / 2 + .5, -1.2, L.D / 2), V(L.W / 2 - .5, -1.2, L.D / 2), V(R.neonX, R.neonTop - .4, R.zb));
+  }
+  const caja3 = new THREE.Box3().setFromPoints(pts), centro = caja3.getCenter(new THREE.Vector3());
+  Object.assign(base, { tx: centro.x, ty: centro.y, tz: centro.z });
+  const f = encuadra(pts, L.yaw, L.pitch, centro);
+  Object.assign(camObj, { d: f.d, dx: f.dx, dy: f.dy, tx: centro.x, ty: centro.y, tz: centro.z, yaw: L.yaw, pit: L.pitch });
+  velo.style.background = horizontal
+    ? `linear-gradient(90deg, var(--bg) ${Math.max(0, region.x - 150)}px, transparent ${Math.max(1, region.x - 20)}px)`
+    : `linear-gradient(180deg, var(--bg) ${Math.max(0, region.y - 46)}px, transparent ${region.y + 4}px)`;
+  if (primeraVez) { Object.assign(cam, camObj); primeraVez = false; }
+}
+let pendiente = true;
+addEventListener('resize', () => { pendiente = true; });
+new ResizeObserver(() => { pendiente = true; }).observe(intro);
+
+let enfoque = null;
+
+const INTRO = { activa: !quieto, t: 0, dur: 5.6, prisa: false };
+const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const tramo = (u, a, b) => suave((u - a) / (b - a));
+let encNeon = INTRO.activa ? 0 : 1, encLampara = INTRO.activa ? 0 : 1, encLed = INTRO.activa ? 0 : 1;
+function terminaIntro() { INTRO.activa = false; encNeon = encLampara = encLed = 1; document.body.classList.remove('intro'); }
+document.getElementById('saltar').addEventListener('click', () => { INTRO.prisa = true; });
+for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { if (INTRO.activa && INTRO.t > .04) INTRO.prisa = true; }, { passive: true });
+addEventListener('panel', e => {
+  const id = e.detail ? ETQ.find(x => x.panel === e.detail)?.id : null;
+  enfoque = id ? OB[id] : null;
+});
+
+/* ---------- puntero ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(9, 9);
+let sobreObj = null, sobreTecla = null, etiquetaSobre = null, puntero = { x: 0, y: 0 }, abajo = null, hayPuntero = false;
+function prueba(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(tocables, false).find(i => i.object.parent && objVisible(i.object));
+  return h ? h.object : null;
+}
+function objVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+canvas.addEventListener('pointermove', e => {
+  hayPuntero = true;
+  puntero.x = e.clientX / W * 2 - 1; puntero.y = e.clientY / H * 2 - 1;
+  const m = prueba(e.clientX, e.clientY);
+  sobreTecla = m && (m.userData.nota !== undefined || m.userData.pad !== undefined) ? m : null;
+  sobreObj = m ? m.userData.obj : null;
+  canvas.style.cursor = m ? 'pointer' : 'default';
+});
+canvas.addEventListener('pointerleave', () => { sobreObj = sobreTecla = null; hayPuntero = false; });
+canvas.addEventListener('pointerdown', e => {
+  if (INTRO.activa) return;
+  const m = prueba(e.clientX, e.clientY);
+  abajo = { x: e.clientX, y: e.clientY, t: performance.now(), m };
+  if (m && m.userData.nota !== undefined) { AUDIO.tocar(m.userData.nota); abajo.tocado = true; }
+  else if (m && m.userData.pad !== undefined) { AUDIO.pad(m.userData.pad); abajo.tocado = true; }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!abajo) return;
+  const quieto2 = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) < 10 && performance.now() - abajo.t < 700;
+  if (quieto2 && !abajo.tocado && abajo.m) accion(abajo.m.userData.obj, null);
+  abajo = null;
+});
+const NOTAS_TECLADO = 'awsedftgyhujkolpñ';
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const k = e.key.toLowerCase(), i = NOTAS_TECLADO.indexOf(k);
+  if (i >= 0) AUDIO.tocar(48 + i);
+  else if (k >= '1' && k <= '8') AUDIO.pad(+k - 1);
+});
+
+/* ---------- reacción a la música ---------- */
+let pulso = 0, media = 0;
+addEventListener('golpe', e => {
+  const d = e.detail;
+  if (d.pad !== undefined && pads[d.pad]) pads[d.pad].userData.golpe = 1;
+  if (d.pad === 0) pulso = 1;
+  if (d.notas) for (const n of d.notas) { const k = teclas.find(t => t.userData.nota === n); if (k) { k.userData.pulsa = 1; k.userData.hasta = performance.now() + d.dur * 1000; } }
+});
+let oledDesde = 0;
+addEventListener('musica', e => { oledDesde = performance.now(); pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'); });
+addEventListener('disco', () => { if (AUDIO.on) { oledDesde = performance.now(); pintaOled('▶ ' + AUDIO.nombreDisco); } });
+addEventListener('golpe', e => { if (e.detail.acorde && AUDIO.on && performance.now() - oledDesde > 3500) pintaOled('♪ ' + e.detail.acorde); });
+
+/* ---------- bucle ---------- */
+const reloj = new THREE.Clock();
+const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
+let giro = 0, anguloBrazo = 0, tipeo = 0, tipeoT = 0, pausaTipeo = 0, cursorT = 0, visible = true, ultimoParpadeo = null;
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(canvas);
+const lerp = (a, b, k) => a + (b - a) * k;
+const LED_DIA = new THREE.Color('#e9e6e1'), colLed = new THREE.Color(), LED_A = new THREE.Color('#00c8ff'), LED_B = new THREE.Color('#8b5cf6');
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (!visible || document.hidden) { reloj.getDelta(); return; }
+  const dtReal = reloj.getDelta(), dt = Math.min(dtReal, .05), t = reloj.elapsedTime;
+  if (pendiente) { calculaRegion(); pendiente = false; }
+
+  // tema
+  const k = 1 - Math.exp(-dt * 3.2), ob = objetivoTema;
+  for (const p of ['hemi', 'sol', 'env', 'foco', 'bombilla', 'interior', 'pantalla', 'pantallaLuz', 'bloom', 'pads', 'sombraSuelo', 'neon', 'led', 'luzNeon', 'ledLuz', 'dia']) actual[p] = lerp(actual[p], ob[p], k);
+  paredMat.color.copy(actual.pared); fondoMat.color.copy(actual.fondo);
+  for (const c of COLORES_TEMA) actual[c].lerp(ob[c], k);
+  sol.color.copy(actual.solColor); tablasMat.color.copy(actual.tSuelo); alfMat.color.copy(actual.tAlf); hemi.groundColor.copy(actual.hemiSuelo); hemi.color.copy(actual.hemiCielo);
+  scene.background = actual.bg;
+  hemi.intensity = actual.hemi; sol.intensity = actual.sol; scene.environmentIntensity = actual.env;
+  foco.intensity = actual.foco * encLampara * (1 + pulso * .07);
+  bombilla.material.emissiveIntensity = actual.bombilla * Math.max(.04, encLampara) + (sobreObj === 'lampara' || etiquetaSobre === 'lampara' ? 1.2 : 0);
+  interior.material.emissiveIntensity = actual.interior * encLampara;
+  pantallaMat.emissiveIntensity = actual.pantalla; luzPantalla.intensity = actual.pantallaLuz;
+  bloom.strength = actual.bloom; suelo.material.opacity = actual.sombraSuelo;
+
+  // audio
+  const niv = AUDIO.niveles();
+  let bandas = null;
+  if (niv && AUDIO.on) {
+    let b = 0; for (let i = 1; i < 5; i++) b += niv[i]; b /= 4 * 255;
+    media = lerp(media, b, .05);
+    const R = [[1, 2], [3, 4], [5, 7], [8, 11], [12, 17], [18, 26], [27, 40], [41, 62]];
+    bandas = R.map(([a, z]) => { let s = 0; for (let i = a; i <= z; i++) s += niv[i]; return s / ((z - a + 1) * 255); });
+  }
+  pulso *= Math.exp(-dt * 7);
+  pads.forEach((p, i) => {
+    p.userData.golpe *= Math.exp(-dt * 6);
+    const sobre = sobreTecla === p ? .5 : 0;
+    p.material.emissiveIntensity = actual.pads * .5 + p.userData.golpe * 2.6 + (bandas ? bandas[i] * 1.4 : 0) + sobre;
+  });
+  const ahora = performance.now();
+  for (const tk of teclas) {
+    const ud = tk.userData;
+    if (ud.hasta && ahora > ud.hasta) { ud.hasta = 0; }
+    const objetivo = ud.hasta ? 1 : 0;
+    ud.pulsa = lerp(ud.pulsa, objetivo, 1 - Math.exp(-dt * (objetivo ? 40 : 14)));
+    tk.position.y = ud.y0 - .05 * ud.pulsa;
+    const em = ud.negra ? '#8b5cf6' : '#00c8ff';
+    tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.negra ? 1.4 : .5) + (sobreTecla === tk ? .12 : 0);
+  }
+
+  // neón, tira LED y rack
+  neonMat.color.setScalar(Math.max(.22, actual.neon * encNeon * (1 + pulso * .05)));
+  luzNeon.intensity = actual.luzNeon * encNeon;
+  const golpeLed = bandas ? bandas[0] * .9 + bandas[1] * .5 : 0;
+  colLed.copy(LED_A).lerp(LED_B, .5 + .5 * Math.sin(t * .35));
+  const nivelLed = actual.led * encLed * (1 + golpeLed * .8 + pulso * .3);
+  ledMat.color.copy(colLed).multiplyScalar(Math.max(.1, nivelLed)).lerp(LED_DIA, actual.dia);
+  for (const l of ledLuces) { l.color.copy(colLed); l.intensity = actual.ledLuz * encLed * (1 + golpeLed); }
+  for (const l of rackLeds) {
+    if (!quieto && Math.random() < dt * (AUDIO.on ? 7 : 1.4)) l.userData.on = !l.userData.on;
+    l.material.color.copy(l.userData.col).multiplyScalar(l.userData.on ? 2.2 : .22);
+  }
+
+  // tocadiscos
+  const velObj = AUDIO.on ? 3.49 : 0;
+  giro = lerp(giro, velObj, 1 - Math.exp(-dt * (AUDIO.on ? 1.6 : .9)));
+  vinilo.rotation.y -= giro * dt;
+  anguloBrazo = lerp(anguloBrazo, AUDIO.on ? -.47 : 0, 1 - Math.exp(-dt * 2.5));
+  brazo.rotation.y = anguloBrazo + (AUDIO.on ? Math.sin(t * .8) * .004 : 0);
+  OB.tocadiscos.userData.led.material.emissiveIntensity = AUDIO.on ? 3 : .2;
+
+  // pantalla que se escribe sola
+  if (!quieto) {
+    cursorT += dt;
+    if (tipeo < TOTAL) {
+      tipeoT += dt;
+      if (tipeoT > .055) { tipeoT = 0; tipeo = Math.min(TOTAL, tipeo + 1 + (Math.random() < .3 ? 1 : 0)); pintaPantalla(tipeo, true); if (tipeo >= TOTAL) pausaTipeo = 6; }
+    } else {
+      pausaTipeo -= dt;
+      const parpadeo = Math.floor(cursorT * 2) % 2 === 0;
+      if (parpadeo !== ultimoParpadeo) { ultimoParpadeo = parpadeo; pintaPantalla(TOTAL, parpadeo); }
+      if (pausaTipeo <= 0) tipeo = 0;
+    }
+  }
+
+  // máquina recreativa
+  arcadeT += dt;
+  if (arcadeT > 1 / 24) { pintaArcade(quieto ? 0 : arcadeT); arcadeT = 0; }
+  OB.arcade.userData.botones.forEach((b, i) => { b.material.emissiveIntensity = .25 + ARC.destellos[i * 2 + 1] * 1.1 + ARC.destellos[i * 2] * .6; });
+
+  // hover, saltos y latido
+  for (const [id, o] of Object.entries(OB)) {
+    const ud = o.userData;
+    const marcado = (sobreObj === id && !sobreTecla) || etiquetaSobre === id || (enfoque === o);
+    ud.hov = lerp(ud.hov || 0, marcado && id !== 'lampara' && id !== 'teclado' ? 1 : 0, 1 - Math.exp(-dt * 10));
+    ud.salto = (ud.salto || 0) * Math.exp(-dt * 5);
+    const bote = quieto ? 0 : Math.sin((1 - ud.salto) * Math.PI * 3) * ud.salto * .08;
+    o.position.y = (ud.y0 || 0) + ud.hov * .14 + Math.abs(bote);
+    if (id === 'taza' || id === 'planta' || id === 'boli') o.scale.y = 1 + (quieto ? 0 : pulso * .035);
+  }
+  for (const e of ETQ) e.el.classList.toggle('on', sobreObj === e.id && !sobreTecla || enfoque === OB[e.id]);
+
+  // cámara
+  const kc = 1 - Math.exp(-dt * 3);
+  const par = !quieto && !tactil && hayPuntero && !INTRO.activa;
+  camObj.yaw = L.yaw + (par ? -puntero.x * .04 : 0);
+  camObj.pit = L.pitch + (par ? puntero.y * .022 : 0);
+  const enfocando = enfoque && !quieto;
+  camObj.tx = base.tx + (enfocando ? (enfoque.position.x - base.tx) * .16 : 0);
+  camObj.ty = base.ty + (enfocando ? (enfoque.position.y + .6 - base.ty) * .16 : 0);
+  camObj.tz = base.tz + (enfocando ? (enfoque.position.z - base.tz) * .16 : 0);
+  camObj.z = enfocando ? .92 : 1;
+  if (INTRO.activa) Object.assign(cam, camObj); else for (const p of CAMP) cam[p] = lerp(cam[p], camObj[p], kc);
+  const dist = cam.d * cam.z;
+  v3.set(cam.tx, cam.ty, cam.tz);
+  situa(camera, dist, cam.yaw, cam.pit, v3);
+  let fov = 28, ox = cam.dx, oy = cam.dy, cerca = Math.max(1, dist - 24), lejos = dist + 45;
+  if (INTRO.activa) {
+    INTRO.t = Math.min(1, INTRO.t + Math.min(dtReal, .25) / INTRO.dur * (INTRO.prisa ? 5 : 1));
+    const u = INTRO.t, R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const vx = R.xl - GROSOR / 2, vy = R.winYc + 1.45, vz = R.winZc + 1.35;   // cruza por el cristal de arriba
+    const P0 = V(vx - 8.5, vy + .9, vz + 2.8), P1 = V(vx - 2.2, vy + .1, vz + .3), P2 = V(R.xl + 2.6, vy - .35, vz - .3);
+    const fin = camera.position.clone(), objFin = v3.clone();
+    const T0 = V(R.xl + 6.5, .9, R.winZc - .6), T1 = V(-L.W * .12, .6, -L.D * .08);
+    const uA = tramo(u, 0, .42), uB = tramo(u, .42, 1);
+    if (u < .42) camera.position.copy(new THREE.CatmullRomCurve3([P0, P1, P2]).getPointAt(uA));
+    else { const P3 = P2.clone().lerp(fin, .45); P3.y += 3; camera.position.copy(new THREE.CatmullRomCurve3([P2, P3, fin]).getPointAt(uB)); }
+    v3.copy(u < .42 ? T0.lerp(T1, uA) : T1.lerp(objFin, uB));
+    camera.lookAt(v3);
+    fov = lerp(52, 28, uB); ox = cam.dx * uB; oy = cam.dy * uB; cerca = .12; lejos = 140;
+    const fn = (u - .2) / .2;
+    encNeon = fn <= 0 ? 0 : fn >= 1 ? 1 : (Math.random() < .3 + fn * .55 ? 1 : .08);
+    encLampara = tramo(u, .3, .4); encLed = tramo(u, .38, .72);
+    if (u >= 1) terminaIntro();
+  }
+  if (camera.fov !== fov) camera.fov = fov;
+  camera.near = cerca; camera.far = lejos;
+  camera.setViewOffset(W, H, -ox, -oy, W, H);
+  if (vista) {
+    const R = hab.userData;
+    vista.visible = camera.position.x > R.xl - GROSOR + .02;
+    // el ojo virtual mira a la altura de la ventana: así se ve el horizonte
+    const ox = camera.position.x, oz = camera.position.z;
+    marU.uOjo.value.set(ox, R.winYc + .4 + (camera.position.y - R.winYc) * .03, oz);
+    const az = Math.atan2(R.winZc - oz, ox - (R.xl - GROSOR));
+    const el = lerp(.034, .09, actual.dia), aL = az - .012;
+    marU.uAz.value = az;
+    marU.uLuz.value.set(-Math.cos(el) * Math.cos(aL), Math.sin(el), Math.cos(el) * Math.sin(aL));
+    marU.uDia.value = actual.dia;
+    if (!quieto) marU.uT.value = t;
+  }
+
+  // etiquetas sobre los objetos
+  for (const e of ETQ) {
+    const o = OB[e.id];
+    if (!o.visible) { e.el.style.display = 'none'; continue; }
+    e.el.style.display = '';
+    o.userData.ancla.getWorldPosition(v3b).project(camera);
+    const x = (v3b.x * .5 + .5) * W, y = (-v3b.y * .5 + .5) * H;
+    e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+  }
+
+  composer.render();
+}
+
+calculaRegion();
+pendiente = false;
+if (INTRO.activa) document.body.classList.add('intro');
+document.body.classList.add('listo');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
