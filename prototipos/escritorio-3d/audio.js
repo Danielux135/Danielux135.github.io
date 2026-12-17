@@ -143,6 +143,11 @@ window.AUDIO = (() => {
     melodia: ['lead', .93], arpegio: ['pluck', 1], acordes: ['pad', .81],
     piano: ['rhodes', .78], bajo: ['bajo', .76]
   };
+  // Con la base de baile el metal necesita más armónicos para atravesar el bajo.
+  // Se conserva la apertura progresiva del filtro en la introducción.
+  function intensidad(k,s,v) {
+    return k === 'arpegio' && s >= 528 ? Math.min(.95,Math.sqrt(v)*1.16) : v;
+  }
   function preparaCancion(d) {
     const por = Array.from({length:d.pasos}, () => []);
     for (const k of Object.keys(capas)) {
@@ -177,7 +182,7 @@ window.AUDIO = (() => {
       for (const m of notas) {
         const previa = k === 'melodia' && anterior && Math.abs(inicio - anterior.fin) < .085 ? anterior.m : undefined;
         const nivel = k === 'melodia' && tipo === 'bajo' ? .59 : amp;
-        motor.nota(pistasDisco[k], tipo, m, inicio, v * nivel, dur, tono, previa);
+        motor.nota(pistasDisco[k], tipo, m, inicio, intensidad(k,s,v) * nivel, dur, tono, previa);
         if (k === 'melodia') anterior = {m, fin:inicio+dur};
       }
       if (!silencios.has(k) && k !== 'bajo') avisa({notas:notas.map(tecla), dur:Math.max(.09,dur*.92)},inicio);
@@ -234,7 +239,7 @@ window.AUDIO = (() => {
         for (const {k,n,l,v,delta} of cancion.por[s]) {
           if (!k || s+delta+l<=paso) continue;
           const [tipo,amp] = capas[k], dur = (cancion.segundo(s+delta+l)-cancion.segundo(paso))*cancion.bpm/estado.bpm;
-          for (const m of Array.isArray(n)?n:[n]) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,v*amp,dur,tono);
+          for (const m of Array.isArray(n)?n:[n]) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,intensidad(k,s,v)*amp,dur,tono);
         }
       }
     }
