@@ -1,12 +1,15 @@
 """Compara las pistas de Demucs con las de Suno sin fiarse de ninguna."""
+import sys
+from pathlib import Path
 import numpy as np, librosa
 from basic_pitch.inference import predict, Model
 from basic_pitch import ICASSP_2022_MODEL_PATH
 
 SR = 22050
 L = lambda p: librosa.load(p, sr=SR, mono=True)[0]
-mix = L('bc.mp3')
-D = {k: L(f'stems/htdemucs/bc/{k}.wav') for k in ['vocals', 'drums', 'bass', 'other']}
+mezcla = Path(sys.argv[1])
+mix = L(mezcla)
+D = {k: L(f'stems/htdemucs/{mezcla.stem}/{k}.wav') for k in ['vocals', 'drums', 'bass', 'other']}
 SU = {k: L(f'suno_stems/{f}.wav') for k, f in [('lead', '0 Lead Vocals'), ('backing', '1 Backing Vocals'), ('drums', '2 Drums'), ('bass', '3 Bass'),
                                                 ('keys', '4 Keyboard'), ('perc', '5 Percussion'), ('strings', '6 Strings'), ('synth', '7 Synth'), ('other', '8 Other')]}
 n = min(len(mix), *[len(v) for v in D.values()], *[len(v) for v in SU.values()])

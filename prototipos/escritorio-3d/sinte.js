@@ -6,7 +6,10 @@ window.SINTE = (() => {
   const nombres = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
   const menus = ['Sonidos','Ritmos','Mezcla','Efectos'];
   const fx = {filtro:'Filtro', reverb:'Reverb', eco:'Eco', chorus:'Chorus'};
-  const etiquetas = {...fx,...a.pistas, original:'Grabación', tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
+  const etiquetas = {...fx,...a.pistas, tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
+  const manosPiano = {melodia:'Derecha', piano:'Izquierda', teclas:'Teclado', pads:'Pads'};
+  const canales = () => a.esCancion ? manosPiano : a.disco==='ritmo'
+    ? {bateria:'Batería',teclas:'Teclado',pads:'Pads'} : a.pistas;
   const icono = n => `<i aria-hidden="true" class="fa-solid fa-${n}"></i>`;
   const boton = (id,txt,title) => `<button type="button" id="s-${id}" title="${title}" aria-label="${title}">${txt}</button>`;
   const rueda = (id,css='') => {
@@ -50,16 +53,16 @@ window.SINTE = (() => {
       <div id="s-trabajo">
         <section id="s-transporte" aria-label="Reproducción">
           <div class="s-track">
-            <label><span id="s-fuente">Versión sinte</span><select id="s-disco" aria-label="Acompañamiento">
-              <option value="borrowed">Borrowed Colors</option><option value="original">Original con voz</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
+            <label><span id="s-fuente">Kingdom Hearts II</span><select id="s-disco" aria-label="Acompañamiento">
+              <option value="passion">Passion</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
             </select></label>
           </div>
           <div id="s-display">
             <canvas width="840" height="132" aria-hidden="true"></canvas>
             <div><b id="s-voz"></b><span id="s-nota"></span></div>
           </div>
-          <label id="s-posicion"><span>0:00</span><input id="s-buscar" type="range" min="0" max="269" value="0" step=".1" aria-label="Posición en Borrowed Colors"><span>4:29</span></label>
-          <div id="s-leyenda" aria-label="Colores de las notas">${Object.entries(a.colores).map(([k,c])=>`<span style="--c:${c}">${k==='teclas'?'Tú':a.pistas[k]}</span>`).join('')}</div>
+          <label id="s-posicion"><span>0:00</span><input id="s-buscar" type="range" min="0" max="241" value="0" step=".1" aria-label="Posición en Passion"><span>4:01</span></label>
+          <div id="s-leyenda" aria-label="Colores de las notas">${Object.entries(a.colores).map(([k,c])=>`<span data-leyenda="${k}" style="--c:${c}">${k==='teclas'?'Tú':a.pistas[k]}</span>`).join('')}</div>
           <div class="s-linea">${pasos('bpm')}<label>${icono('volume-high')}${rueda('volumen')}${valor('volumen')}</label></div>
         </section>
         <div id="s-editor">
@@ -77,12 +80,8 @@ window.SINTE = (() => {
             <div id="s-celdas" role="group" aria-label="16 pasos del ritmo">${Array.from({length:16},(_,i)=>`<button data-paso="${i}">${i+1}</button>`).join('')}</div>
           </section>
           <section role="tabpanel" aria-labelledby="s-tab2" id="s-panel2" hidden>
-            <div id="s-mezcla-original">
-              <span>El original incluye voz y música. Para editar cada pista, cambia a la versión instrumental.</span>
-              <button id="s-editar-disco">Usar sintetizador</button>
-            </div>
-            <label id="s-melodia">Melodía del disco <select id="s-solista">${sonidos.map(k=>`<option value="${k}">${a.sonidos[k]}</option>`).join('')}</select></label>
-            ${Object.entries({original:'Grabación',...a.pistas}).map(([k,v])=>`<div class="s-canal" data-pista="${k}"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
+            <label id="s-melodia">Sonido del disco <select id="s-solista">${sonidos.map(k=>`<option value="${k}">${a.sonidos[k]}</option>`).join('')}</select></label>
+            ${Object.entries(a.pistas).map(([k,v])=>`<div class="s-canal" data-pista="${k}"><button data-mute="${k}" aria-label="Silenciar ${v.toLowerCase()}" title="Silenciar ${v.toLowerCase()}">${icono('volume-high')} ${v}</button>${rueda(k)}${valor(k)}</div>`).join('')}
           </section>
           <section role="tabpanel" aria-labelledby="s-tab3" id="s-panel3" hidden>
             ${Object.keys(fx).map(rotulo).join('')}
@@ -117,7 +116,8 @@ window.SINTE = (() => {
       <p><kbd>Tab</kbd> Recorrer controles · <kbd>← →</kbd> Ajustar</p>
       <p><kbd>Espacio</kbd> Pausa / reanudar · <kbd>0</kbd> Parar y volver al inicio</p>
       <p><kbd>Intro</kbd> Activar control · <kbd>Esc</kbd> Volver</p>
-      <p>Piano de cola · Salamander Grand Piano de Alexander Holm, vía Tone.js. Coros · FluidR3 GM de Frank Wen, vía <a href="https://github.com/gleitz/midi-js-soundfonts" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">MIDI.js Soundfonts</a>. Grabaciones ajustadas en tono, duración y dinámica bajo <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">CC BY 3.0</a>.</p>
+      <p>Passion · Hikaru Utada · Kingdom Hearts II. Transcripción de piano de <a href="https://ichigos.com/sheets/165" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">Andy Nguyen</a> para uso no comercial.</p>
+      <p>Piano de cola · Salamander Grand Piano de Alexander Holm, vía Tone.js. Grabaciones ajustadas en tono, duración y dinámica bajo <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">CC BY 3.0</a>.</p>
     </div>`;
   document.body.append(pantalla);
   const $ = sel => pantalla.querySelector(sel);
@@ -172,21 +172,29 @@ window.SINTE = (() => {
     if (!pantalla.open) return;
     if (!id || id==='octava' || id==='tono') rotulaNotas();
     if (!id) {
-      const original=a.disco==='original';
+      const nombres = canales();
+      Object.assign(etiquetas,nombres);
       $('#s-posicion').hidden=!a.esCancion;
-      $('#s-fuente').textContent=original?'Borrowed Colors':a.esCancion?'Versión sinte':a.disco==='ritmo'?a.nombreDisco:'Acompañamiento';
-      $('#s-panel2').classList.toggle('s-original',original);
-      $('#s-mezcla-original').hidden=!original;
-      $('#s-melodia').hidden=original;
-      $('#s-editar-disco').disabled=!a.hayCancion;
+      $('#s-fuente').textContent=a.esCancion?'Kingdom Hearts II':a.disco==='ritmo'?a.nombreDisco:'Acompañamiento';
+      $('#s-panel2').classList.toggle('s-piano',a.esCancion);
+      $('#s-melodia').hidden=!a.esCancion;
       for (const el of todos('[data-pista]')) {
-        const k=el.dataset.pista;
-        el.hidden=original ? !['original','teclas','pads'].includes(k) : k==='original';
+        const k=el.dataset.pista, nombre=nombres[k];
+        el.hidden=!nombre;
+        if (!nombre) continue;
+        const boton=el.querySelector('button');
+        boton.lastChild.textContent=' '+nombre;
+        boton.setAttribute('aria-label',boton.title='Silenciar '+nombre.toLowerCase());
+        el.querySelector('input').setAttribute('aria-label',nombre);
+        el.style.setProperty('--canal',a.colores[k]||'var(--letra)');
+      }
+      for (const el of todos('[data-leyenda]')) {
+        const k=el.dataset.leyenda;
+        el.hidden=!nombres[k];
+        el.textContent=k==='teclas'?'Tú':nombres[k];
       }
       $('.s-aviso').hidden=!a.aviso;
       $('.s-aviso').textContent=a.aviso;
-      if(original && modo.value==='3') {modo.value='0';rotulaPads()}
-      modo.options[3].disabled=original;
       cursor.max=a.duracion || 1;
       cursor.nextElementSibling.textContent=tiempo(Math.round(a.duracion));
       segundo=a.segundo;
@@ -198,7 +206,7 @@ window.SINTE = (() => {
       play.title=accion+' (Espacio)';
       play.setAttribute('aria-keyshortcuts','Space');
       $('#s-stop').setAttribute('aria-keyshortcuts','0');
-      $('#s-disco').querySelector('[value=borrowed]').disabled = !a.hayCancion;
+      $('#s-disco').querySelector('[value=passion]').disabled = !a.hayCancion;
       $('#s-disco').value = a.disco;
       $('#s-usar').innerHTML = a.disco==='ritmo' && a.on ? icono('pause')+' Pausar ritmo' : icono('play')+(a.disco==='ritmo' && a.pausado?' Reanudar ritmo':' Tocar ritmo');
       todos('[data-ritmo]').forEach((el,i)=>el.setAttribute('aria-pressed',a.disco==='ritmo' && i===a.ritmo));
@@ -241,7 +249,12 @@ window.SINTE = (() => {
       if (i<6) base(i);
       else if (i===6) a.alternar();
       else a.stop();
-    } else if (modo.value==='3') a.silencia(Object.keys(a.pistas)[i]);
+    } else if (modo.value==='3') {
+      const k=Object.keys(canales())[i];
+      if (k) a.silencia(k);
+      else if (i===6) a.alternar();
+      else if (i===7) a.stop();
+    }
     else {
       a.pad(i);
       if (seccion===1) { fila.value=i; actualizaPatron(); }
@@ -301,7 +314,6 @@ window.SINTE = (() => {
     }
   }
   addEventListener('musica',()=>{ if (!a.on) apagaDisco(); });
-  addEventListener('reposicion',apagaDisco);
   addEventListener('golpe',({detail:d})=>{
     if (d.segundo!==undefined) segundo=d.segundo;
     if (!pantalla.open) return;
@@ -310,7 +322,8 @@ window.SINTE = (() => {
       $('.s-ahora')?.classList.remove('s-ahora');
       $(`[data-paso="${d.paso}"]`).classList.add('s-ahora');
     }
-    if (d.acorde || d.mano && d.notas) $('#s-nota').textContent=d.acorde || nota(d.notas[0]+e.octava*12+e.tono);
+    if (d.mano && d.notas) $('#s-nota').textContent=nota(d.notas[0]+e.octava*12+e.tono);
+    else if (d.pista==='melodia') $('#s-nota').textContent=nota(d.notas[0]+e.tono);
     d.notas?.forEach(n=>enciende(n,d));
     if (d.pad!==undefined) {
       const el=$(`[data-pad="${d.pad}"]`);
@@ -394,10 +407,14 @@ window.SINTE = (() => {
     }
   }
   function rotulaPads() {
+    const transporte = [a.on?'Pausa':a.pausado?'Reanudar':'Tocar','Parar'];
+    const pistas=canales();
     todos('[data-pad]').forEach((el,i)=>{
-      const nombre = modo.value==='0'?a.pads[i]:modo.value==='1'?a.sonidos[sonidos[i]]:modo.value==='3'?Object.values(a.pistas)[i]:a.ritmos[i]?.[0]||[a.on?'Pausa':a.pausado?'Reanudar':'Tocar','Parar'][i-6];
+      const nombre = modo.value==='0'?a.pads[i]:modo.value==='1'?a.sonidos[sonidos[i]]:
+        (modo.value==='3'?Object.values(pistas)[i]:a.ritmos[i]?.[0]) || transporte[i-6] || '—';
+      el.disabled=nombre==='—';
       el.title=nombre; el.setAttribute('aria-label',`${i+1} · ${nombre}`);
-      el.classList.toggle('s-silencio',modo.value==='3' && a.silencios.has(Object.keys(a.pistas)[i]));
+      el.classList.toggle('s-silencio',modo.value==='3' && a.silencios.has(Object.keys(pistas)[i]));
       el.innerHTML=`${i+1}<small>${nombre}</small>`;
     });
   }
@@ -519,7 +536,6 @@ window.SINTE = (() => {
   for (const el of todos('.s-mando')) el.title=etiquetas[el.dataset.param];
 
   $('#s-disco').onchange=ev=>a.ponDisco(ev.target.value);
-  $('#s-editar-disco').onclick=()=>{a.ponDisco('borrowed');$('#s-solista').focus()};
   $('#s-solista').onchange=ev=>a.ajusta('vozDisco',ev.target.value);
   $('#s-play').onclick=()=>a.alternar();
   $('#s-stop').onclick=()=>a.stop();
@@ -528,7 +544,7 @@ window.SINTE = (() => {
     else { a.ponDisco('ritmo'); a.play(); }
   };
   $('#s-reset').onclick=()=>{
-    for(const [k,v] of Object.entries({filtro:97,reverb:28,eco:9,chorus:0,afinacion:0,tono:0})) a.ajusta(k,v);
+    for(const [k,v] of Object.entries({filtro:97,reverb:23,eco:0,chorus:0,afinacion:0,tono:0})) a.ajusta(k,v);
     status('Efectos restablecidos');
   };
   modo.onchange=()=>{rotulaPads(); status('Pads · '+modo.selectedOptions[0].textContent)};

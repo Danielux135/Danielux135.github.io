@@ -7,13 +7,14 @@ Saca: pulso (siguiendo el tempo real), melodía (voz principal), piano (teclado)
 arpegio (sinte), bajo, acordes y batería (bombo, caja, charles). Escribe <salida>.json (disco del teclado)
 y <salida>.mid (MIDI multipista, a tempo fijo).
 """
+from pathlib import Path
 import sys, json, numpy as np, librosa, mido
 from basic_pitch.inference import predict, Model
 from basic_pitch import ICASSP_2022_MODEL_PATH
 
 SR = 22050
 mezcla, carpeta, salida = sys.argv[1], sys.argv[2], sys.argv[3]
-TITULO = sys.argv[4] if len(sys.argv) > 4 else 'Borrowed Colors'
+TITULO = sys.argv[4] if len(sys.argv) > 4 else Path(mezcla).stem
 import os
 SUNO = {'vocals': '0 Lead Vocals', 'drums': '2 Drums', 'bass': '3 Bass', 'keys': '4 Keyboard', 'synth': '7 Synth',
         'strings': '6 Strings', 'other': '8 Other'}

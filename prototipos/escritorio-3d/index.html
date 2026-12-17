@@ -5,7 +5,7 @@
 <link rel="icon" href="fosky.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Escritorio de Daniel</title>
-<meta name="claude:search" content="Prototipo de portada en 3D para un portfolio personal: un escritorio de madera visto desde arriba con portátil, móvil, teclado MIDI, tocadiscos, lámpara, libreta, sobre, funda de disco, auriculares y una máquina recreativa con un juego de ritmo. Cada objeto abre una sección, la lámpara cambia entre modo día y noche, el tocadiscos pone la canción «Borrowed Colors» pasada a notas o un ritmo lo-fi, y el teclado MIDI toca lo que suena y también al tocarlo. Estilo diorama isométrico, portfolio interactivo.">
+<meta name="claude:search" content="Prototipo de portada en 3D para un portfolio personal: un escritorio de madera visto desde arriba con portátil, móvil, teclado MIDI, tocadiscos, lámpara, libreta, sobre, funda de disco, auriculares y una máquina recreativa con un juego de ritmo. Cada objeto abre una sección, la lámpara cambia entre modo día y noche, el tocadiscos pone «Passion» de Kingdom Hearts II al piano o un ritmo lo-fi, y el teclado MIDI toca lo que suena y también al tocarlo. Estilo diorama isométrico, portfolio interactivo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
@@ -102,7 +102,8 @@ body.intro .saltar{display:inline-flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 body.sin3d #cargando{opacity:1}
 </style>
-<link rel="stylesheet" href="sinte.css">
+<link rel="preconnect" href="https://tonejs.github.io" crossorigin>
+<link rel="stylesheet" href="sinte.css?v=passion1">
 </head>
 <body class="noche">
 <canvas id="escena" aria-hidden="true"></canvas>
@@ -156,8 +157,8 @@ body.sin3d #cargando{opacity:1}
 <button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
 
 <p id="aviso-disco" class="s-aviso" role="alert" hidden></p>
-<script src="voces.js"></script>
-<script src="audio.js"></script>
+<script src="voces.js?v=passion1"></script>
+<script src="audio.js?v=passion1"></script>
 <script>
 {
 const AUDIO = window.AUDIO;
@@ -166,7 +167,7 @@ const AUDIO = window.AUDIO;
 const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
 const P = {
   'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
-  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>El tocadiscos interpreta «Borrowed Colors» con el sintetizador. Puedes tocar encima, mezclar cada pista o cambiar al original con voz sin perder el punto de la canción.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="original" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Original con voz</button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-sliders"></i>Versión sinte</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos suena <b>Passion</b>, de Hikaru Utada para <i>Kingdom Hearts II</i>. En el sintetizador puedes seguir las dos manos en las teclas, silenciar una y tocar su parte.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="passion" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Passion · Piano</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
   legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
   proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
   webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
@@ -203,7 +204,7 @@ function ponTema(noche) {
   dispatchEvent(new CustomEvent('tema', { detail: noche }));
 }
 function pintaMusica() {
-  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco === 'borrowed' && !AUDIO.hayCancion; });
+  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco === 'passion' && !AUDIO.hayCancion; });
   document.querySelectorAll('[data-musica]').forEach(b => {
     b.querySelector('i').className = 'fa-solid ' + (AUDIO.on ? 'fa-pause' : 'fa-play');
     b.querySelector('span').textContent = AUDIO.on ? 'Pausar la música' : AUDIO.pausado ? 'Reanudar música' : 'Poner música';
@@ -222,7 +223,7 @@ addEventListener('avisoAudio', ({detail}) => {
   $('#aviso-disco').hidden = !detail;
   $('#aviso-disco').textContent = detail;
 });
-fetch('discos/borrowed-colors.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => console.warn('El disco de Borrowed Colors no ha cargado:', err));
+fetch('discos/passion.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => { AUDIO.errorCancion(); console.warn('No se pudo cargar Passion', err); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !window.SINTE?.abierto) cerrar(); });
 
 const raiz = document.documentElement;
@@ -235,7 +236,7 @@ setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando
 }
 </script>
 
-<script src="sinte.js"></script>
+<script src="sinte.js?v=passion1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1270,23 +1271,125 @@ function pintaOled(texto) {
 addEventListener('oled', () => pintaOled(AUDIO.on ? '▶ ' + AUDIO.nombreDisco : 'Danielux'));
 
 // tocadiscos
-let vinilo, brazo, surcosTex, portadaBC = null;
-// etiqueta del disco que suena: la portada de Borrowed Colors o el degradado del lo-fi
+let vinilo, brazo, surcosTex, marPassion;
+
+// La etiqueta y la funda comparten el paisaje. Se dibuja una sola vez.
+function marDePassion() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const x = c.getContext('2d');
+  let semilla = 612;
+  const azar = () => (semilla = Math.imul(1664525, semilla) + 1013904223 >>> 0) / 4294967296;
+  function circulo(u, v, r, tinta) {
+    x.fillStyle = tinta; x.beginPath(); x.arc(u, v, r, 0, 7); x.fill();
+  }
+  function franja(y, alto, colores) {
+    const g = x.createLinearGradient(0, y, 0, y + alto);
+    colores.forEach(([p, color]) => g.addColorStop(p, color));
+    x.fillStyle = g; x.fillRect(0, y, 1024, alto);
+  }
+  function estrella(u, v, r) {
+    x.fillStyle = '#fff4d9'; x.beginPath(); x.moveTo(u, v - 1.5 * r);
+    for (const [a, b] of [[1, 0], [0, 1.5], [-1, 0], [0, -1.5]]) x.quadraticCurveTo(u, v, u + a * r, v + b * r);
+    x.fill();
+  }
+  franja(0, 478, [[0, '#100f39'], [.42, '#244090'], [.71, '#8864bd'], [.92, '#ff999b'], [1, '#ffcf96']]);
+  const halo = x.createRadialGradient(512, 291, 130, 512, 291, 390);
+  halo.addColorStop(0, '#ffedafa8'); halo.addColorStop(.4, '#ffbac84d'); halo.addColorStop(1, '#ffa8b900');
+  circulo(512, 291, 390, halo);
+  for (let i = 0; i < 500; i++) circulo(1024 * azar(), 425 * azar(), .4 + 2.4 * azar() ** 3, '#fff0d6bb');
+  for (const [u, v, r] of [[115, 207, 16], [197, 97, 7], [276, 318, 12], [332, 146, 8],
+    [512, 67, 16], [714, 192, 12], [789, 106, 8], [885, 238, 19], [949, 137, 8]]) estrella(u, v, r);
+  // Dos estelas oblicuas y un fino halo grabado alrededor de la luna.
+  for (const [u, v, l] of [[192, 267, 151], [740, 284, 184]]) {
+    const g = x.createLinearGradient(u, v, u + l, v - l * .62);
+    g.addColorStop(0, '#fff6db'); g.addColorStop(1, '#fff6db00');
+    x.strokeStyle = g; x.lineWidth = 3; x.beginPath(); x.moveTo(u, v); x.lineTo(u + l, v - l * .62); x.stroke();
+    estrella(u, v, 7);
+  }
+  x.lineWidth = 2; x.strokeStyle = '#ffeac5b0';
+  x.beginPath(); x.arc(512, 291, 188, 0, 7); x.stroke();
+  const luna = x.createLinearGradient(0, 158, 0, 449);
+  luna.addColorStop(0, '#ffffed'); luna.addColorStop(.65, '#fff0c4'); luna.addColorStop(1, '#ffcd9b');
+  circulo(512, 291, 158, luna);
+
+  // Nubes y promontorios a ambos lados de la bahía.
+  for (const lado of [0, 1]) {
+    x.save();
+    if (lado) { x.translate(1024, 0); x.scale(-1, 1); }
+    for (const [v, l, color] of [[349, 280, '#67569f'], [396, 410, '#c87da8']]) {
+      const y = v - 23 * azar(), largo = l * (.8 + .33 * azar());
+      x.fillStyle = color; x.beginPath(); x.moveTo(0, y - 45);
+      for (let i = 1; i < 9; i++) {
+        const t = i / 9;
+        x.quadraticCurveTo((t - .06) * largo, y - (1 - t) * (30 + 72 * azar()),
+          t * largo, y - (1 - t) * (15 + 21 * azar()));
+      }
+      x.lineTo(largo, y); x.lineTo(0, y + 5); x.fill();
+      x.fillRect(.31 * largo, y + 9, largo * .53, 3);
+    }
+    for (const [v, l, color] of [[449, 369, '#553e8c'], [482, 244, '#1d2259']]) {
+      const y = v - 22 * azar(), largo = l * (.83 + azar() * .32);
+      x.fillStyle = color; x.beginPath(); x.moveTo(0, y - 59);
+      for (let i = 1; i < 15; i++) {
+        const t = i / 15;
+        x.lineTo(t * largo, y - (1 - t) * (32 + 43 * azar()) + 6 * Math.sin(i * 1.8));
+      }
+      x.lineTo(largo + 38, 478); x.lineTo(0, 478); x.fill();
+    }
+    x.restore();
+  }
+
+  franja(478, 546, [[0, '#e188a5'], [.13, '#705daa'], [.35, '#263185'], [.72, '#111845'], [1, '#0f1030']]);
+  // Ondas más largas y espaciadas en primer plano, luz fragmentada en el centro.
+  x.lineCap = 'round';
+  for (let i = 0; i < 1800; i++) {
+    const z = azar() ** 1.55, u = azar() * 1160 - 68, v = 478 + 510 * z;
+    const luz = Math.abs(u - 512) < (140 + 180 * z) * azar() && azar() > z * 1.6;
+    x.strokeStyle = luz ? (azar() < .63 ? '#fff1bddd' : '#ffc298cf') : (azar() < .5 ? '#11174366' : '#acb8ff6b');
+    x.lineWidth = 1 + (3 + 9 * z) * azar();
+    const largo = (10 + 64 * azar()) * (.6 + 2 * z);
+    x.beginPath(); x.moveTo(u - largo / 2, v);
+    x.quadraticCurveTo(u, v + 4 * z, u + largo / 2, v - 2 * azar()); x.stroke();
+  }
+  franja(556, 468, [[0, '#0a103100'], [.38, '#0a1031bd'], [.79, '#0a1031f0'], [1, '#141338']]);
+  for (const [u, v, r] of [[356, 565, 11], [422, 523, 6], [583, 590, 14], [694, 535, 9]]) estrella(u, v, r);
+  return c;
+}
+
+function portadaPassion(x, circular = false) {
+  marPassion ??= marDePassion();
+  x.save(); x.drawImage(marPassion, 0, 0);
+  x.strokeStyle = '#ffe3b3af'; x.lineWidth = 3;
+  if (circular) { x.beginPath(); x.arc(512, 512, 487, 0, 7); x.stroke(); }
+  else x.strokeRect(22, 22, 980, 980);
+  x.textAlign = 'center'; x.fillStyle = '#fff8dd';
+  x.font = 'italic bold 242px Georgia, serif';
+  x.fillText('Passion', 516, circular ? 738 : 801, circular ? 754 : 870);
+  x.font = '800 105px Montserrat, sans-serif'; x.fillStyle = '#ffd9a8';
+  x.fillText('Hikaru Utada', 512, circular ? 842 : 929, circular ? 551 : 790);
+  x.restore();
+}
+
 function etiquetaVinilo(x) {
-  const bc = AUDIO.esCancion;
-  x.save(); x.beginPath(); x.arc(256, 256, 84, 0, 7); x.clip();
-  if (bc && portadaBC) { x.drawImage(portadaBC, 172, 172, 168, 168); x.fillStyle = 'rgba(4,14,24,.3)'; x.fillRect(172, 172, 168, 168); }
-  else { const eti = x.createLinearGradient(170, 170, 342, 342); eti.addColorStop(0, bc ? '#0e4a5c' : '#00c8ff'); eti.addColorStop(1, bc ? '#0a1d33' : '#8b5cf6'); x.fillStyle = eti; x.fillRect(172, 172, 168, 168); }
+  // La geometría circular recorta la imagen. Se aprovecha la textura completa.
+  x.save();
+  if (AUDIO.esCancion) {
+    x.scale(.5, .5);
+    portadaPassion(x, true);
+  } else {
+    const eti = x.createLinearGradient(0, 0, 512, 512);
+    eti.addColorStop(0, '#00c8ff'); eti.addColorStop(1, '#8b5cf6');
+    x.fillStyle = eti; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#fff'; x.textAlign = 'center';
+    x.font = '800 76px Montserrat'; x.fillText('Danielux', 256, 201);
+    x.font = '600 49px Inter'; x.fillText(AUDIO.nombreDisco + ' · ' + Math.round(AUDIO.estado.bpm) + ' bpm', 256, 368, 433);
+  }
   x.restore();
-  x.save(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = bc ? 6 : 0;
-  if (bc) { x.font = '800 23px Montserrat'; x.fillText('Borrowed', 256, 224); x.fillText('Colors', 256, 247); x.font = '600 14px Inter'; x.fillText('Danielux · 124 bpm', 256, 293); }
-  else { x.font = '800 25px Montserrat'; x.fillText('Danielux', 256, 238); x.font = '600 16px Inter'; x.fillText(AUDIO.nombreDisco + ' · ' + Math.round(AUDIO.estado.bpm) + ' bpm', 256, 293); }
-  x.restore();
-  x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 7, 0, 7); x.fill();
+  x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 21, 0, 7); x.fill();
 }
 function repintaVinilo() { if (!surcosTex) return; etiquetaVinilo(surcosTex.userData.ctx); surcosTex.needsUpdate = true; }
 addEventListener('disco', repintaVinilo);
-{ const img = new Image(); img.onload = () => { portadaBC = img; repintaVinilo(); }; img.src = 'discos/borrowed-colors.jpg'; }
 // En el canal RG, la dirección radial del surco en coordenadas UV.
 // La rugosidad y la ligera modulación del color comparten el mismo paso.
 function materialDisco() {
@@ -1359,7 +1462,6 @@ function tocadiscos() {
   const cara = gira(malla(new THREE.CircleGeometry(.916, 96), pvcDisco), .434);
   cara.rotation.x = -Math.PI / 2;
   surcosTex = lienzo(512, 512, etiquetaVinilo);
-  surcosTex.repeat.setScalar(.325); surcosTex.offset.setScalar(.3375);
   const etiqueta = gira(malla(new THREE.CircleGeometry(.3, 64), mat('#fff', .6, 0, { map: surcosTex })), .436);
   etiqueta.rotation.x = -Math.PI / 2;
   pieza(torno([[.024, .436], [.024, .509], [.018, .516], [0, .516]], metal, 20), cx, 0, cz);
@@ -1772,34 +1874,12 @@ function sobre() {
 // El LP entra entre dos cartones unidos por el lomo izquierdo.
 function funda() {
   const g = new THREE.Group();
-  const carton = mat('#c35f2b', .72);
+  const carton = mat('#222047', .72);
   for (const y of [.006, .045]) pon(g, caja(2, .012, 2, .004, carton, 1), 0, y, 0);
   pon(g, caja(.02, .049, 2, .005, carton, 1), -.99, .025, 0);
   pon(g, malla(new THREE.CylinderGeometry(.9, .9, .018, 64), mat('#101017', .27)), .6, .024, 0);
   pon(g, malla(new THREE.CircleGeometry(.9, 64), pvcDisco, false), .6, .034, 0).rotation.x = -Math.PI / 2;
-  const t = lienzo(512, 512, (x, w, h) => {
-    const fondo = x.createLinearGradient(0, 0, 0, h);
-    fondo.addColorStop(0, '#ea8540'); fondo.addColorStop(1, '#9e321b');
-    x.fillStyle = fondo; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#faac56'; x.beginPath(); x.arc(355, 152, 108, 0, 7); x.fill();
-    x.lineWidth = 2; x.strokeStyle = '#ffcb85';
-    for (let r = 116; r < 142; r += 8) { x.beginPath(); x.arc(355, 152, r, 0, 7); x.stroke(); }
-    x.save(); x.translate(260, 241); x.rotate(-.64);
-    x.fillStyle = '#ffebbd';
-    x.beginPath(); x.moveTo(-10, -63);
-    x.bezierCurveTo(-85, -61, -41, 12, -48, 37); x.bezierCurveTo(-59, 70, -101, 84, -76, 142);
-    x.bezierCurveTo(-55, 190, 55, 190, 76, 142); x.bezierCurveTo(101, 84, 59, 70, 48, 37);
-    x.bezierCurveTo(41, 12, 85, -61, 10, -63); x.fill();
-    x.fillRect(-12, -211, 24, 180); x.beginPath(); x.roundRect(-17, -261, 34, 55, 8); x.fill();
-    x.fillStyle = '#8f2f25'; x.beginPath(); x.arc(0, 19, 28, 0, 7); x.fill(); x.fillRect(-30, 111, 60, 12);
-    x.strokeStyle = '#8f2f25'; x.lineWidth = 1.25;
-    for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(i * 4, -246); x.lineTo(i * 4, 116); x.stroke(); }
-    for (let i = -213; i < -30; i += 12) x.fillRect(-12, i, 24, 1.3);
-    x.restore();
-    x.fillStyle = '#fff3dd'; x.font = '800 48px Montserrat'; x.fillText('Eduardo Bort', 29, 471);
-    x.strokeStyle = 'rgba(255,230,184,.65)'; x.strokeRect(10, 10, 492, 492);
-    grano(x, 24, 96);
-  });
+  const t = lienzo(1024, 1024, x => { portadaPassion(x); grano(x, 15, 75); });
   pon(g, plano(1.99, 1.99, mat('#ffffff', .67, 0, { map: t })), 0, .052, 0);
   g.userData.ancla = ancla(g, 0, .35, -1.1);
   fusiona(g);
@@ -2236,14 +2316,11 @@ addEventListener('golpe', e => {
     if (d.dur) (ud.luces ??= {})[d.pista]=performance.now()+d.dur*1000;
   }
 });
-const prioridadLuz = ['melodia','coros','arpegio','bajo','piano','acordes'];
+const prioridadLuz = ['melodia','piano','bajo'];
 function apagaLuces() { for (const k of teclas) k.userData.luces=null; }
 addEventListener('musica',()=>{ if (!AUDIO.on) apagaLuces(); });
-addEventListener('reposicion',apagaLuces);
-let oledDesde = 0;
-addEventListener('musica', e => { oledDesde = performance.now(); pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'); });
-addEventListener('disco', () => { if (AUDIO.on) { oledDesde = performance.now(); pintaOled('▶ ' + AUDIO.nombreDisco); } });
-addEventListener('golpe', e => { if (e.detail.acorde && AUDIO.on && performance.now() - oledDesde > 3500) pintaOled('♪ ' + e.detail.acorde); });
+addEventListener('musica', e => pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'));
+addEventListener('disco', () => { if (AUDIO.on) pintaOled('▶ ' + AUDIO.nombreDisco); });
 
 /* ---------- bucle ---------- */
 const reloj = new THREE.Clock();
