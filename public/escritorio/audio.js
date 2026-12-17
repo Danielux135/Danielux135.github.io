@@ -1,0 +1,302 @@
+/* Sintetizador del escritorio. Las notas del disco y las que tocas comparten
+   instrumentos y efectos, pero tienen transportes y canales independientes. */
+window.AUDIO = (() => {
+  'use strict';
+  const sonidos = {
+    piano: 'Piano de fieltro', rhodes: 'Piano eléctrico', lead: 'Voz de seda', pluck: 'Metal suave',
+    cuerdas: 'Cuerdas', pad: 'Nube', bajo: 'Bajo profundo', marimba: 'Marimba'
+  };
+  const pads = ['Bombo', 'Caja', 'Charles', 'Abierto', 'Palmas', 'Tom grave', 'Tom agudo', 'Gota'];
+  const pistas = { teclas: 'Teclado', melodia: 'Melodía', piano: 'Piano', arpegio: 'Arpegio',
+    acordes: 'Fondo', bajo: 'Bajo', bateria: 'Batería', pads: 'Pads' };
+  const estado = {
+    sonido: 'piano', vozDisco: 'lead', volumen: 78, filtro: 97, reverb: 28, eco: 12, chorus: 8,
+    afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 84, swing: 0,
+    teclas: 88, melodia: 97, piano: 72, arpegio: 83, acordes: 62, bajo: 83, bateria: 76, pads: 88
+  };
+  const rango = {
+    afinacion: [-50, 50], tono: [-12, 12], octava: [-2, 2], bend: [-200, 200],
+    bpm: [45, 200], swing: [0, 60]
+  };
+  const ritmos = [
+    ['House', 124, ['1000100010001000', '', '0010001000100010', '0000000000000010', '0000100000001000']],
+    ['Lo-fi', 84, ['1000000100100000', '0000100000001000', '1010101010101010', '0000000000000010']],
+    ['Funk', 106, ['1001000000100100', '0000100100001000', '1010101110101011', '0000000001000000', '', '', '0000000000000001']],
+    ['Pop', 112, ['1000001010000000', '0000100000001000', '1010101010101010', '', '0000000000001000', '', '', '0001000000010000']],
+    ['Bossa', 96, ['1001000010010000', '', '1010101010101010', '', '', '0000001000000010', '', '1001001000100100']],
+    ['Vacío', 100, []]
+  ];
+  const patron = Array.from({length: 8}, () => Array(16).fill(false));
+  const evento = (tipo, detail) => dispatchEvent(new CustomEvent(tipo, {detail}));
+  let ac, motor, salida, filtro, mezcla, reverb, eco, chorus, delay, analizador, datos;
+  let tono, rueda, acento, buses = {}, pistasDisco, siseo, sonando = false;
+  let disco = 'lofi', cancion, paso, siguiente, reloj, sesion = 0, anterior, ritmo = 0;
+  let empezando = true, entrada = 0;
+  const manos = new Map(), silencios = new Set();
+  const ganancia = (v, destino) => {
+    const n = ac.createGain(); n.gain.value = v;
+    if (destino) n.connect(destino);
+    return n;
+  };
+  function suave(param, valor, segundos = .014) {
+    param.setTargetAtTime(valor, ac.currentTime, segundos);
+  }
+  function inicia() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return true; }
+    const Contexto = window.AudioContext || window.webkitAudioContext;
+    if (!Contexto) return false;
+    ac = new Contexto({latencyHint:'interactive'});
+    ac.resume();
+    motor = creaVoces(ac);
+    analizador = ac.createAnalyser();
+    analizador.fftSize = 256; analizador.smoothingTimeConstant = .68;
+    datos = new Uint8Array(analizador.frequencyBinCount);
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -12; comp.knee.value = 12; comp.ratio.value = 5;
+    comp.attack.value = .004; comp.release.value = .18;
+    salida = ganancia(0, analizador); analizador.connect(ac.destination);
+    comp.connect(salida);
+    filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.Q.value = -.5;
+    filtro.connect(comp);
+    mezcla = ganancia(1, filtro);
+    // El bajo y el bombo no pasan por los envíos para dejar limpio el ataque.
+    const envio = ganancia(1), grave = ac.createBiquadFilter();
+    grave.type = 'highpass'; grave.frequency.value = 190; envio.connect(grave);
+    for (const id of Object.keys(pistas)) {
+      const canal = buses[id] = ganancia(0, mezcla);
+      if (!['bajo', 'bateria', 'pads'].includes(id)) canal.connect(envio);
+    }
+    tono = ac.createConstantSource(); rueda = ac.createConstantSource();
+    tono.offset.value = rueda.offset.value = 0; tono.start(); rueda.start();
+    acento = ganancia(1); rueda.connect(acento); tono.connect(acento);
+    // Respuesta impulsional estéreo con reflexiones tempranas y cola difusa.
+    const sala = ac.createConvolver(), sr = ac.sampleRate;
+    const ir = ac.createBuffer(2, Math.floor(2.6 * sr), sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const c = ir.getChannelData(ch);
+      for (let i = Math.floor(sr * .022); i < c.length; i++) {
+        c[i] = (Math.random() * 2 - 1) * Math.exp(-i / (.42 * sr));
+      }
+      for (const t of [.014,.023,.039,.061]) c[Math.floor(sr * (t + ch * .002))] += 5;
+    }
+    sala.buffer = ir; reverb = ganancia(0, filtro); grave.connect(sala); sala.connect(reverb);
+    delay = ac.createDelay(2);
+    const repite = ac.createBiquadFilter(); repite.type = 'lowpass'; repite.frequency.value = 3200;
+    eco = ganancia(0, filtro); grave.connect(delay); delay.connect(repite);
+    repite.connect(ganancia(.31, delay)); repite.connect(eco);
+    const duplica = ac.createDelay(.1), lfo = ac.createOscillator();
+    duplica.delayTime.value = .018; lfo.frequency.value = .61;
+    lfo.connect(ganancia(.003, duplica.delayTime)); lfo.start();
+    chorus = ganancia(0, filtro); grave.connect(duplica); duplica.connect(chorus);
+    for (const k of Object.keys(estado)) aplica(k, true);
+    return true;
+  }
+  function aplica(k, directo = false) {
+    if (!ac) return;
+    const v = estado[k], fija = (p, valor) => directo ? p.value = valor : suave(p, valor);
+    if (buses[k]) fija(buses[k].gain, silencios.has(k) ? 0 : v / 100);
+    if (k === 'volumen') fija(salida.gain, v / 83);
+    if (k === 'filtro') fija(filtro.frequency, Math.min(ac.sampleRate * .47, 105 * 195 ** (v / 100)));
+    if (k === 'reverb') fija(reverb.gain, v / 72);
+    if (k === 'eco') fija(eco.gain, v / 124);
+    if (k === 'chorus') fija(chorus.gain, v / 150);
+    if (k === 'bpm') fija(delay.delayTime, 45 / v);
+    if (k === 'tono' || k === 'afinacion') fija(tono.offset, estado.tono * 100 + estado.afinacion);
+    if (k === 'bend') fija(rueda.offset, v);
+  }
+  function ajusta(k, valor) {
+    if (!Object.hasOwn(estado, k)) return;
+    if (k === 'sonido' || k === 'vozDisco') { if (!Object.hasOwn(sonidos, valor)) return; }
+    else {
+      if (!Number.isFinite(+valor)) return;
+      const [min, max] = rango[k] || [0, 100];
+      valor = Math.max(min, Math.min(max, +valor));
+      if (k !== 'bpm') valor = Math.round(valor);
+    }
+    estado[k] = valor; aplica(k); evento('ajuste', k);
+  }
+  function suelta(id) {
+    const voz = manos.get(id); if (!voz) return;
+    voz.nota.soltar(ac.currentTime);
+    manos.delete(id); evento('soltar', voz.m);
+  }
+  function pulsar(m, id, vel = .85) {
+    if (!inicia() || manos.has(id)) return;
+    if (manos.size >= 24) suelta(manos.keys().next().value);
+    const n = motor.nota(buses.teclas, estado.sonido, m + 12 * estado.octava, ac.currentTime, vel, null, acento);
+    manos.set(id, {nota:n, m}); evento('golpe', {notas:[m], mano:true, sostenida:true});
+  }
+  function avisa(d, t) {
+    const vez = sesion;
+    setTimeout(() => { if (sonando && sesion === vez) evento('golpe', d); }, Math.max(0, (t - ac.currentTime) * 1000));
+  }
+  function tecla(n) {
+    while (n > 72) n -= 12;
+    while (n < 48) n += 12;
+    return n;
+  }
+  function golpe(i, t, v) {
+    motor.pad(pistasDisco.bateria, i, t, v);
+    if (!silencios.has('bateria')) avisa({pad:i}, t);
+  }
+  const capas = {
+    melodia: ['lead', .93], arpegio: ['pluck', 1], acordes: ['pad', .81],
+    piano: ['rhodes', .78], bajo: ['bajo', .76]
+  };
+  // Con la base de baile el metal necesita más armónicos para atravesar el bajo.
+  // Se conserva la apertura progresiva del filtro en la introducción.
+  function intensidad(k,s,v) {
+    return k === 'arpegio' && s >= 528 ? Math.min(.95,Math.sqrt(v)*1.16) : v;
+  }
+  function preparaCancion(d) {
+    const por = Array.from({length:d.pasos}, () => []);
+    for (const k of Object.keys(capas)) {
+      for (const [s,n,l,v = .8,delta = 0] of d[k] || []) {
+        por[Math.floor(s)]?.push({k,n,l,v,delta:delta+s%1});
+      }
+    }
+    for (const [k,i,v] of [['bombo',0,.72],['caja',4,.72],['charles',2,.66],['aro',7,.59]]) {
+      for (const s of d[k] || []) por[s]?.push({i,v});
+    }
+    for (const [s,v] of d.redoble || []) por[s]?.push({i:1,v});
+    const tiempos = d.tiempos;
+    const largo = s => tiempos ? tiempos[s+1] - tiempos[s] : 15 / d.bpm;
+    // Interpolar también el final de una nota larga si atraviesa un cambio de tempo.
+    function segundo(p) {
+      if (!tiempos) return p * 15 / d.bpm;
+      const i = Math.min(d.pasos-1,Math.floor(p));
+      return tiempos[i] + (p-i) * largo(i);
+    }
+    return {titulo:d.titulo, bpm:d.bpm, pasos:d.pasos, por, largo, segundo, nombres:new Map(d.nombres)};
+  }
+  function programaCancion(s, t, semi) {
+    const nombre = cancion.nombres.get(s);
+    if (nombre) avisa({acorde:nombre},t);
+    if (!s) anterior = null;
+    for (const {k,n,l,v,delta,i} of cancion.por[s]) {
+      if (i !== undefined) { golpe(i,t,v); continue; }
+      const [timbre, amp] = capas[k], notas = Array.isArray(n) ? n : [n];
+      const tipo = k === 'melodia' ? estado.vozDisco : timbre;
+      const inicio = t + delta * semi;
+      const dur = Math.max(.035, (cancion.segundo(s+delta+l) - cancion.segundo(s+delta))*cancion.bpm/estado.bpm);
+      for (const m of notas) {
+        const previa = k === 'melodia' && anterior && Math.abs(inicio - anterior.fin) < .085 ? anterior.m : undefined;
+        const nivel = k === 'melodia' && tipo === 'bajo' ? .59 : amp;
+        motor.nota(pistasDisco[k], tipo, m, inicio, intensidad(k,s,v) * nivel, dur, tono, previa);
+        if (k === 'melodia') anterior = {m, fin:inicio+dur};
+      }
+      if (!silencios.has(k) && k !== 'bajo') avisa({notas:notas.map(tecla), dur:Math.max(.09,dur*.92)},inicio);
+    }
+  }
+  const acordes = [[53,57,60,64],[53,57,59,64],[52,55,59,62],[55,59,60,64]];
+  const bajos = [38,43,36,45];
+  const melodia = {1:[[2,72],[6,69],[10,67],[13,64]],3:[[0,67],[3,69],[6,72],[9,69],[12,67]]};
+  function lofi(b, compas, t, semi) {
+    if (b===0 || b===10 || (b===7 && compas%2)) golpe(0,t,.78);
+    if (b===4 || b===12) golpe(1,t,.7);
+    if (b%2===0) golpe(2,t,b%4 ? .33 : .5);
+    if (b===14 && compas===3) golpe(3,t,.4);
+    if (b===0) {
+      acordes[compas].forEach((m,i) => motor.nota(pistasDisco.piano,'rhodes',m,t+i*.014,.52,semi*14,tono));
+      if (!silencios.has('piano')) avisa({notas:acordes[compas],dur:semi*14},t);
+    }
+    if (b===0 || b===8) motor.nota(pistasDisco.bajo,'bajo',bajos[compas],t,.78,semi*(b ? 5 : 7),tono);
+    for (const [p,m] of melodia[compas] || []) if (p===b) {
+      motor.nota(pistasDisco.melodia,'piano',m,t,.74,.45,tono);
+      if (!silencios.has('melodia')) avisa({notas:[m],dur:.25},t);
+    }
+  }
+  function bucle() {
+    // Si la pestaña se ha dormido, omite los pasos perdidos en lugar de dispararlos juntos.
+    if (siguiente < ac.currentTime - .2) siguiente = ac.currentTime + .025;
+    while (siguiente < ac.currentTime + .12) {
+      const b = paso % 16, s = disco === 'borrowed' ? paso % cancion.pasos : 0;
+      const semi = disco === 'borrowed' ? cancion.largo(s) * cancion.bpm / estado.bpm : 15 / estado.bpm;
+      const t = siguiente + (b%2 ? semi * estado.swing / 100 : 0);
+      if (disco === 'borrowed') programaCancion(s,t,semi);
+      else if (disco === 'lofi') lofi(b,Math.floor(paso / 16) % 4,t,semi);
+      else patron.forEach((fila,i) => { if (fila[b]) golpe(i,t,b%4 ? .65 : .88); });
+      avisa({paso:b, segundo:disco==='borrowed' ? cancion.segundo(s) : 0},t);
+      siguiente += semi; paso++;
+    }
+  }
+  function play() {
+    if (!inicia() || sonando) return;
+    empezando = false; sonando = true; sesion++;
+    pistasDisco = Object.fromEntries(Object.keys(pistas).map(k => [k, ganancia(1,buses[k])]));
+    if (disco === 'lofi') {
+      siseo = ac.createBufferSource();
+      siseo.buffer = ac.createBuffer(1,ac.sampleRate,ac.sampleRate);
+      const d = siseo.buffer.getChannelData(0);
+      for (let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+      const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3200;
+      siseo.loop=true; siseo.connect(f); f.connect(ganancia(.007,pistasDisco.acordes)); siseo.start();
+    }
+    paso = entrada; entrada = 0; siguiente = ac.currentTime + .045;
+    if (paso && disco==='borrowed') {
+      // Recupera las notas largas que estaban sonando al mover el cursor.
+      for (let s=Math.max(0,paso-64);s<paso;s++) {
+        for (const {k,n,l,v,delta} of cancion.por[s]) {
+          if (!k || s+delta+l<=paso) continue;
+          const [tipo,amp] = capas[k], dur = (cancion.segundo(s+delta+l)-cancion.segundo(paso))*cancion.bpm/estado.bpm;
+          for (const m of Array.isArray(n)?n:[n]) motor.nota(pistasDisco[k],k==='melodia'?estado.vozDisco:tipo,m,siguiente,intensidad(k,s,v)*amp,dur,tono);
+        }
+      }
+    }
+    reloj = setInterval(bucle, 25); bucle(); evento('musica',true);
+  }
+  function stop() {
+    if (!sonando) return;
+    sonando = false; sesion++; clearInterval(reloj);
+    if (siseo) { siseo.stop(); siseo=null; }
+    const viejas = Object.values(pistasDisco);
+    for (const n of viejas) suave(n.gain,0,.009);
+    setTimeout(() => viejas.forEach(n => n.disconnect()),100);
+    evento('musica',false);
+  }
+  function ponDisco(id) {
+    if (!['borrowed','lofi','ritmo'].includes(id) || (id==='borrowed' && !cancion)) return;
+    empezando = false;
+    const iba = sonando; stop(); disco = id; entrada = 0;
+    ajusta('bpm', id==='borrowed' ? cancion.bpm : id==='lofi' ? 84 : ritmos[ritmo][1]);
+    ajusta('swing', id==='lofi' || (id==='ritmo' && ritmo===1) ? 18 : 0);
+    evento('disco',id); if (iba) play();
+  }
+  function cargaRitmo(i) {
+    ritmo = i;
+    patron.forEach((fila,p) => fila.forEach((_,b) => fila[b] = ritmos[i][2][p]?.[b]==='1'));
+  }
+  cargaRitmo(0);
+  return {
+    sonidos, pads, pistas, estado, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
+    alternar() { sonando ? stop() : play(); },
+    get duracion() { return cancion?.segundo(cancion.pasos) || 0; },
+    buscar(segundo) {
+      if (disco!=='borrowed' || !Number.isFinite(segundo)) return;
+      stop();
+      entrada = 0;
+      while (entrada+1<cancion.pasos && cancion.segundo(entrada+1)<=segundo) entrada++;
+      play();
+    },
+    libera() { for (const id of manos.keys()) suelta(id); ajusta('bend',0); },
+    mantenida(m) { for (const v of manos.values()) if (v.m===m) return true; return false; },
+    tocar(m) { const id = Symbol(); pulsar(m,id); setTimeout(() => suelta(id),280); },
+    pad(i) {
+      if (!inicia()) return;
+      motor.pad(buses.pads,i,ac.currentTime,.92); evento('golpe',{pad:i,mano:true});
+    },
+    silencia(k) {
+      if (silencios.has(k)) silencios.delete(k); else silencios.add(k);
+      aplica(k); evento('ajuste',k);
+    },
+    ponRitmo(i) { if (!ritmos[i]) return; cargaRitmo(i); ponDisco('ritmo'); },
+    cargaCancion(d) {
+      cancion=preparaCancion(d);
+      if (empezando) ponDisco('borrowed'); else evento('disco',disco);
+    },
+    get disco() { return disco; }, get on() { return sonando; },
+    get nombreDisco() { return disco==='borrowed' ? cancion.titulo : disco==='lofi' ? 'Lo-fi' : ritmos[ritmo][0]; },
+    get ritmo() { return ritmo; }, get hayCancion() { return !!cancion; },
+    niveles() { if (!analizador) return null; analizador.getByteFrequencyData(datos); return datos; }
+  };
+})();

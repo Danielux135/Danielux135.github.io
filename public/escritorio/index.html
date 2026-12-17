@@ -103,6 +103,7 @@ body.intro .saltar{display:inline-flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 body.sin3d #cargando{opacity:1}
 </style>
+<link rel="stylesheet" href="sinte.css">
 </head>
 <body class="noche">
 <canvas id="escena" aria-hidden="true"></canvas>
@@ -131,6 +132,7 @@ body.sin3d #cargando{opacity:1}
     <div class="cta">
       <button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button>
       <button type="button" class="btn" data-abrir="proyectos"><i class="fa-solid fa-code"></i>Ver proyectos</button>
+      <button type="button" class="btn" id="s-alternativo" data-sinte>Sintetizador</button>
     </div>
     <p class="pista"><i class="fa-solid fa-hand-pointer"></i>Toca cualquier objeto del escritorio.</p>
     <div class="redes">
@@ -154,177 +156,17 @@ body.sin3d #cargando{opacity:1}
 <p class="nota">Prototipo del nuevo inicio de danielux.es</p>
 <button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
 
+<script src="voces.js"></script>
+<script src="audio.js"></script>
 <script>
 {
-/* ---------- sonido: ritmo lo-fi, piano y pads (Web Audio, sin archivos) ---------- */
-const AUDIO = (() => {
-  let ac, bus, an, datos, ruidoBuf, sonando = false, reloj, paso = 0, siguiente = 0, siseo;
-  const SEMI_LOFI = 60 / 84 / 4;
-  let SEMI = SEMI_LOFI, disco = 'lofi', cancion = null;
-  const enCancion = () => disco !== 'lofi' && !!cancion;
-  const hz = m => 440 * 2 ** ((m - 69) / 12);
-  function init() {
-    if (ac) return true;
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return false;
-    ac = new C();
-    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
-    bus = ac.createGain(); bus.gain.value = .85;
-    an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .72;
-    datos = new Uint8Array(an.frequencyBinCount);
-    bus.connect(an); an.connect(comp); comp.connect(ac.destination);
-    ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-    const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    return true;
-  }
-  function env(g, t, a, pico, cae) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + cae); }
-  function nota(m, t, vel = 1, dur = 1.6) {
-    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(Math.max(380, f * 2), t + dur * .6);
-    env(g, t, .008, .2 * vel, dur);
-    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
-    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 7;
-    const o3 = ac.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 4;
-    const g3 = ac.createGain(); env(g3, t, .002, .25, .22);
-    o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(g); g.connect(bus);
-    for (const o of [o1, o2, o3]) { o.start(t); o.stop(t + dur + .1); }
-  }
-  function ruido(t, dur, pico, tipo, frec, q = 1) {
-    const s = ac.createBufferSource(); s.buffer = ruidoBuf;
-    const f = ac.createBiquadFilter(); f.type = tipo; f.frequency.value = frec; f.Q.value = q;
-    const g = ac.createGain(); env(g, t, .002, pico, dur);
-    s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
-  }
-  function tono(t, f0, f1, dur, pico, tipo = 'sine') {
-    const o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .5);
-    const g = ac.createGain(); env(g, t, .003, pico, dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
-  }
-  function bajo(m, t, dur) {
-    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m);
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
-    const g = ac.createGain(); env(g, t, .012, .42, dur); o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
-  }
-  // lead «Borrowed»: sierra y cuadrada desafinadas, filtro con golpe y vibrato que entra tarde
-  function lead(m, t, dur, vel = 1) {
-    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = 3;
-    lp.frequency.setValueAtTime(f * 1.5, t); lp.frequency.exponentialRampToValueAtTime(Math.min(7000, f * 7), t + .025); lp.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.6), t + .025 + Math.max(.1, dur * .8));
-    const pico = .11 * vel, fin = t + Math.max(.06, dur);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + .015); g.gain.setValueAtTime(pico * .8, fin - .03); g.gain.exponentialRampToValueAtTime(.0001, fin + .16);
-    const vib = ac.createOscillator(); vib.frequency.value = 5.5;
-    const prof = ac.createGain(); prof.gain.setValueAtTime(0, t); prof.gain.linearRampToValueAtTime(dur > .35 ? 16 : 0, t + .3); vib.connect(prof);
-    const o1 = ac.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = f; o1.detune.value = -6;
-    const o2 = ac.createOscillator(); o2.type = 'square'; o2.frequency.value = f; o2.detune.value = 6;
-    const g2 = ac.createGain(); g2.gain.value = .45;
-    prof.connect(o1.detune); prof.connect(o2.detune);
-    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(bus);
-    for (const o of [o1, o2, vib]) { o.start(t); o.stop(fin + .2); }
-  }
-  // pluck del arpegio: cuadrada y triángulo a la octava, filtro resonante que se cierra rápido
-  function pluck(m, t, vel = 1) {
-    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 1.4), t + .16);
-    env(g, t, .003, .045 * vel, .22);
-    const o1 = ac.createOscillator(); o1.type = 'square'; o1.frequency.value = f;
-    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2; o2.detune.value = 4;
-    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus);
-    for (const o of [o1, o2]) { o.start(t); o.stop(t + .3); }
-  }
-  // pad: dos sierras muy filtradas con ataque lento, para los acordes de fondo
-  function pad(m, t, dur, vel = 1) {
-    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = Math.min(1800, f * 3);
-    const a = Math.min(.35, dur * .4), fin = t + dur, nivel = .016 * vel;
-    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(nivel, t + a); g.gain.setValueAtTime(nivel, Math.max(t + a, fin - .1)); g.gain.linearRampToValueAtTime(.0001, fin + .25);
-    for (const d of [-9, 9]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(fin + .3); }
-    lp.connect(g); g.connect(bus);
-  }
-  const PADS = [
-    t => tono(t, 150, 45, .42, .95),
-    t => { ruido(t, .17, .42, 'highpass', 1400); tono(t, 210, 160, .1, .22, 'triangle'); },
-    t => ruido(t, .05, .2, 'highpass', 7500),
-    t => ruido(t, .32, .16, 'highpass', 6500),
-    t => { for (let i = 0; i < 3; i++) ruido(t + i * .012, .09, .32, 'bandpass', 1300, 1.2); },
-    t => tono(t, 120, 72, .35, .6),
-    t => tono(t, 190, 120, .28, .55),
-    t => { tono(t, 880, 860, .05, .25, 'square'); ruido(t, .03, .14, 'bandpass', 3000, 3); }
-  ];
-  const ACORDES = [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [55, 59, 60, 64]];
-  const BAJOS = [38, 43, 36, 45];
-  const MELODIA = { 1: [[2, 72], [6, 69], [10, 67], [13, 64]], 3: [[0, 67], [3, 69], [6, 72], [9, 69], [12, 67]] };
-  function avisa(detalle, t) {
-    const ms = Math.max(0, (t - ac.currentTime) * 1000);
-    setTimeout(() => dispatchEvent(new CustomEvent('golpe', { detail: detalle })), ms);
-  }
-  function programa(s, t) {
-    const b = s % 16, compas = Math.floor(s / 16) % 4;
-    t += (b % 2) ? SEMI * .18 : 0;
-    if (b === 0 || b === 10 || (b === 7 && compas % 2)) { PADS[0](t); avisa({ pad: 0 }, t); }
-    if (b === 4 || b === 12) { PADS[1](t); avisa({ pad: 1 }, t); }
-    if (b % 2 === 0) { ruido(t, .04, b % 4 ? .09 : .14, 'highpass', 8000); avisa({ pad: 2 }, t); }
-    if (b === 14 && compas === 3) { PADS[3](t); avisa({ pad: 3 }, t); }
-    if (b === 0) { ACORDES[compas].forEach((m, i) => nota(m, t + i * .014, .55, SEMI * 15)); avisa({ notas: ACORDES[compas], dur: SEMI * 14 }, t); }
-    if (b === 0 || b === 8) bajo(BAJOS[compas], t, b === 0 ? SEMI * 7 : SEMI * 5);
-    for (const [p, m] of (MELODIA[compas] || [])) if (p === b) { nota(m, t, .42, .9); avisa({ notas: [m], dur: .25 }, t); }
-  }
-  // disco de una canción: todos los golpes indexados por semicorchea
-  function preparaCancion(d) {
-    const por = new Map(), pon = (s, ev) => { if (!por.has(s)) por.set(s, []); por.get(s).push(ev); };
-    d.melodia.forEach(([s, n, l]) => pon(s, ['m', n, l]));
-    (d.piano || []).forEach(([s, n, l, v]) => pon(s, ['p', n, l, v]));
-    (d.arpegio || []).forEach(([s, n]) => pon(s, ['r', n]));
-    d.acordes.forEach(([s, v, l]) => pon(s, ['a', v, l]));
-    d.bajo.forEach(([s, n, l]) => { while (n > 47) n -= 12; while (n < 28) n += 12; pon(s, ['b', n, l]); });
-    d.bombo.forEach(s => pon(s, ['k'])); d.caja.forEach(s => pon(s, ['c'])); d.charles.forEach(s => pon(s, ['h']));
-    return { titulo: d.titulo, bpm: d.bpm, semi: 60 / d.bpm / 4, pasos: d.pasos, por, nombres: new Map(d.nombres) };
-  }
-  function programaCancion(s, t) {
-    const c = cancion, st = s % c.pasos, S = c.semi, piano = [];
-    for (const ev of c.por.get(st) || []) {
-      switch (ev[0]) {
-        case 'm': lead(ev[1], t, Math.min(ev[2] * S, 2.2)); avisa({ notas: [ev[1]], dur: Math.max(.12, ev[2] * S * .9) }, t); break;
-        case 'p': nota(ev[1], t, .25 + ev[3] * .35, Math.min(2.6, ev[2] * S * 1.2)); piano.push(ev[1]); break;
-        case 'r': pluck(ev[1], t); break;
-        case 'a': ev[1].forEach(m => pad(m, t, ev[2] * S)); avisa({ acorde: c.nombres.get(st) }, t); break;
-        case 'b': bajo(ev[1], t, Math.min(ev[2] * S, 1.4)); break;
-        case 'k': PADS[0](t); avisa({ pad: 0 }, t); break;
-        case 'c': PADS[4](t); avisa({ pad: 4 }, t); break;
-        case 'h': ruido(t, .09, .1, 'highpass', 7500); avisa({ pad: 2 }, t); break;
-      }
-    }
-    if (piano.length) avisa({ notas: piano, dur: .3 }, t);
-  }
-  function bucle() { const f = enCancion() ? programaCancion : programa; while (siguiente < ac.currentTime + .12) { f(paso, siguiente); siguiente += SEMI; paso++; } }
-  function ponSiseo(on) {
-    if (on) {
-      siseo = ac.createBufferSource(); siseo.buffer = ruidoBuf; siseo.loop = true;
-      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .7;
-      const g = ac.createGain(); g.gain.value = .012; siseo.connect(f); f.connect(g); g.connect(bus); siseo.start();
-    } else if (siseo) { siseo.stop(); siseo = null; }
-  }
-  function estado() { dispatchEvent(new CustomEvent('musica', { detail: sonando })); }
-  return {
-    play() { if (!init() || sonando) return; ac.resume(); sonando = true; paso = 0; SEMI = enCancion() ? cancion.semi : SEMI_LOFI; siguiente = ac.currentTime + .08; reloj = setInterval(bucle, 25); ponSiseo(!enCancion()); estado(); },
-    stop() { if (!sonando) return; sonando = false; clearInterval(reloj); ponSiseo(false); estado(); },
-    alternar() { sonando ? this.stop() : this.play(); },
-    ponDisco(id) { if (id === disco || (id !== 'lofi' && !cancion)) return; const iba = sonando; if (iba) this.stop(); disco = id; dispatchEvent(new CustomEvent('disco', { detail: id })); if (iba) this.play(); },
-    cargaCancion(d) { cancion = preparaCancion(d); if (!sonando) disco = 'borrowed'; dispatchEvent(new CustomEvent('disco', { detail: disco })); },
-    get disco() { return disco; },
-    get nombreDisco() { return enCancion() ? cancion.titulo : 'lo-fi 84 bpm'; },
-    get hayCancion() { return !!cancion; },
-    tocar(m) { if (!init()) return; ac.resume(); nota(m, ac.currentTime, 1, 1.4); dispatchEvent(new CustomEvent('golpe', { detail: { notas: [m], dur: .22, mano: true } })); },
-    pad(i) { if (!init()) return; ac.resume(); PADS[i](ac.currentTime); dispatchEvent(new CustomEvent('golpe', { detail: { pad: i, mano: true } })); },
-    niveles() { if (!an) return null; an.getByteFrequencyData(datos); return datos; },
-    get on() { return sonando; }
-  };
-})();
-window.AUDIO = AUDIO;
+const AUDIO = window.AUDIO;
 
 /* ---------- interfaz: paneles, tema y botones ---------- */
 const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
 const P = {
   'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
-  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos hay dos discos: «Borrowed Colors», una canción mía pasada a notas (voz, piano, arpegio, bajo y batería), y un ritmo lo-fi. El teclado toca lo que suena.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Borrowed Colors</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos hay dos discos: «Borrowed Colors», una canción mía pasada a notas (voz, piano, arpegio, bajo y batería), y un ritmo lo-fi. Puedes tocar encima, cambiar el sonido y montar tus propios ritmos.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Borrowed Colors</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
   legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
   proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
   webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
@@ -377,7 +219,7 @@ tema.addEventListener('click', () => ponTema(!body.classList.contains('noche')))
 addEventListener('musica', pintaMusica);
 addEventListener('disco', pintaMusica);
 fetch('discos/borrowed-colors.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => console.warn('El disco de Borrowed Colors no ha cargado:', err));
-addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !window.SINTE?.abierto) cerrar(); });
 
 const raiz = document.documentElement;
 const leeTema = () => raiz.dataset.theme ? raiz.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -389,6 +231,7 @@ setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando
 }
 </script>
 
+<script src="sinte.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1276,6 +1119,8 @@ function geometriaTecla(negra, izquierda, derecha) {
   return toCreasedNormals(geo, 1);
 }
 
+const marcas = [];
+let mediaRueda;
 function teclado() {
   const g = new THREE.Group();
   const ABS = fisico('#dfdfdb', .38, .06, { clearcoat: .18, clearcoatRoughness: .34 });
@@ -1336,10 +1181,19 @@ function teclado() {
     const x = -2.862 + i * .377;
     pieza(torno([[.121, 0], [.121, .014], [.11, .022], [0, .022]], acero, 28), x, .304, -.589);
     pieza(malla(rueda, grafito), x, .32, -.589);
-    const a = [-1.93, .69, 2.05, -.4][i];
-    const marca = pieza(caja(.015, .009, .067, .003, tinta, 1), x + .058 * Math.sin(a), .468, -.589 - .058 * Math.cos(a));
-    marca.rotation.y = -a;
+    marcas.push(pieza(caja(.017, .009, .075, .003, tinta, 1), x, .469, -.589));
+    panel(.31, .035, .143, .037, grafito, x, .327, .756, .01);
   }
+  // Rueda con retorno al centro, montada sobre un eje horizontal.
+  panel(.32, .018, .522, .071, goma, -1.08, .312, -.62, .006);
+  mediaRueda = new THREE.Group(); pon(g, mediaRueda, -1.08, .293, -.62);
+  const relieve = torno([[.227,-.101],[.236,-.088],[.236,.088],[.227,.101]], grafito, 96);
+  const borde = relieve.geometry.attributes.position;
+  for (let i=0;i<borde.count;i++) if (Math.floor(i/4)%2)
+    borde.setXYZ(i, borde.getX(i)*.948, borde.getY(i), borde.getZ(i)*.948);
+  relieve.geometry.computeVertexNormals();
+  relieve.rotation.z = Math.PI/2; mediaRueda.add(relieve);
+  pon(mediaRueda, caja(.176,.011,.029,.005,tinta,1),0,.236,0);
   for (let i = 0; i < 8; i++) {
     const x = -2.862 + (i % 4) * .377, z = -.013 + Math.floor(i / 4) * .414;
     const color = i % 2 ? '#915bff' : '#00caff';
@@ -1361,14 +1215,12 @@ function teclado() {
         x.save(); x.translate(px, -58.9); x.rotate(j * .31);
         x.fillRect(-.46, -16.3, .92, j % 4 ? 1.55 : 3.1); x.restore();
       }
-      x.font = '700 5px Inter'; x.fillText(['GAIN', 'FILTER', 'ATTACK', 'DECAY'][i], px, -36);
-      x.fillText('0' + (i + 1) + ' / 0' + (i + 5), px, 68);
+      x.font = '800 6px Inter'; x.fillText(['VOL','FILTRO','REVERB','ECO'][i], px, -35);
     }
     x.font = '800 18px Montserrat'; x.fillText('Danielux', 216, -62);
     x.fillStyle = '#65687a'; x.font = '600 6px Inter'; x.fillText('M I D I    C O N T R O L L E R     /     2 5', 217, -49);
-    x.fillRect(-110, -65, 36, 1); x.fillRect(-110, -60, 25, 1);
-    x.fillStyle = '#168fab'; x.fillRect(-110, -55, 17, 1);
-    x.fillStyle = '#754cc8'; x.fillRect(-110, -50, 9, 1);
+    x.font = '800 5px Inter'; x.fillText('PITCH', -108, -34);
+    x.fillRect(-88, -62, 7, 1);
   });
   pieza(plano(6.3, 1.95, mat('#fff', .5, 0, { map: rotulos, alphaTest: .38 })), 0, .306, 0);
   for (const x of [-3.033, 3.033]) for (const z of [-.85, .818]) {
@@ -1384,28 +1236,47 @@ function teclado() {
   pieza(oled, .31, .346, -.615);
   g.userData.ancla = ancla(g, 0, .5, -1.05);
   agrupaControles(g);
-  fusiona(g);
+  fusiona(g, [...marcas, mediaRueda]);
+  ajustaMandos();
   return registra(g, 'teclado');
 }
+function ajustaMandos() {
+  marcas.forEach((m, i) => {
+    const a = (AUDIO.estado[['volumen','filtro','reverb','eco'][i]] / 100 - .5) * 4.96;
+    m.position.x = -2.862 + i * .377 + .058 * Math.sin(a);
+    m.position.z = -.589 - .058 * Math.cos(a); m.rotation.y = -a;
+  });
+  mediaRueda.rotation.x = AUDIO.estado.bend * .005;
+}
+addEventListener('ajuste', ajustaMandos);
 function pintaOled(texto) {
   const x = oledTex.userData.ctx; x.fillStyle = '#02060c'; x.fillRect(0, 0, 512, 120);
+  if (SINTE.abierto) {
+    const [seccion, valor] = SINTE.pantalla;
+    x.font = '700 28px Inter, sans-serif'; x.fillStyle = '#b290ff';
+    x.fillText(seccion.toUpperCase(), 25, 39, 390);
+    x.font = '700 49px Inter, sans-serif'; x.fillStyle = '#90ebff';
+    x.fillText(valor, 24, 96, 425); x.fillText('›',460,78);
+    oledTex.needsUpdate = true; return;
+  }
   x.fillStyle = '#7fe3ff'; x.font = '700 40px ui-monospace, Menlo, Consolas, monospace'; x.fillText(texto, 26, 76, 424);
   for (let i = 0; i < 4; i++) x.fillRect(456 + i * 10, 78 - i * 10, 6, 10 + i * 10);
   oledTex.needsUpdate = true;
 }
+addEventListener('oled', () => pintaOled(AUDIO.on ? '▶ ' + AUDIO.nombreDisco : 'Danielux'));
 
 // tocadiscos
 let vinilo, brazo, surcosTex, portadaBC = null;
 // etiqueta del disco que suena: la portada de Borrowed Colors o el degradado del lo-fi
 function etiquetaVinilo(x) {
-  const bc = AUDIO.disco !== 'lofi' && AUDIO.hayCancion;
+  const bc = AUDIO.disco === 'borrowed';
   x.save(); x.beginPath(); x.arc(256, 256, 84, 0, 7); x.clip();
   if (bc && portadaBC) { x.drawImage(portadaBC, 172, 172, 168, 168); x.fillStyle = 'rgba(4,14,24,.3)'; x.fillRect(172, 172, 168, 168); }
   else { const eti = x.createLinearGradient(170, 170, 342, 342); eti.addColorStop(0, bc ? '#0e4a5c' : '#00c8ff'); eti.addColorStop(1, bc ? '#0a1d33' : '#8b5cf6'); x.fillStyle = eti; x.fillRect(172, 172, 168, 168); }
   x.restore();
   x.save(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = bc ? 6 : 0;
   if (bc) { x.font = '800 23px Montserrat'; x.fillText('Borrowed', 256, 224); x.fillText('Colors', 256, 247); x.font = '600 14px Inter'; x.fillText('Danielux · 124 bpm', 256, 293); }
-  else { x.font = '800 25px Montserrat'; x.fillText('Danielux', 256, 238); x.font = '600 16px Inter'; x.fillText('lo-fi · 84 bpm', 256, 293); }
+  else { x.font = '800 25px Montserrat'; x.fillText('Danielux', 256, 238); x.font = '600 16px Inter'; x.fillText(AUDIO.nombreDisco + ' · ' + Math.round(AUDIO.estado.bpm) + ' bpm', 256, 293); }
   x.restore();
   x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 7, 0, 7); x.fill();
 }
@@ -2092,7 +1963,7 @@ function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs
 
 /* ---------- etiquetas ---------- */
 const ETQ = [
-  { id: 'teclado', txt: 'Música', panel: 'musica' },
+  { id: 'teclado', txt: 'Sintetizador', panel: 'musica' },
   { id: 'tocadiscos', txt: 'Poner música', accion: 'musica' },
   { id: 'portatil', txt: 'Proyectos', panel: 'proyectos' },
   { id: 'movil', txt: 'Webs', panel: 'webs' },
@@ -2124,7 +1995,8 @@ function accion(id, desde) {
   const e = etq(id);
   if (!e) return;
   OB[id].userData.salto = 1;
-  if (e.panel) UI.abrir(e.panel, desde);
+  if (id === 'teclado') SINTE.abrir(desde || e.el);
+  else if (e.panel) UI.abrir(e.panel, desde);
   else if (e.accion === 'musica') AUDIO.alternar();
   else if (e.accion === 'tema') UI.ponTema(!UI.noche);
 }
@@ -2207,7 +2079,7 @@ let margenX = 0, margenY = 0;
 function ajustaResolucion() {
   const dpr = densidadPantalla();
   // Después de la entrada, omite solo el área totalmente tapada por el velo.
-  const recorta = !INTRO.activa && (quieto || getComputedStyle(velo).opacity === '1');
+  const recorta = !SINTE.abierto && !INTRO.activa && (quieto || getComputedStyle(velo).opacity === '1');
   margenX = recorta ? Math.max(0, Math.floor(region.x - 164)) : 0;
   margenY = recorta ? Math.max(0, Math.floor(region.y - 64)) : 0;
   const w = W - margenX, h = H - margenY;
@@ -2233,6 +2105,20 @@ function ajustaResolucion() {
 let primeraVez = true;
 function calculaRegion() {
   W = innerWidth; H = innerHeight;
+  if (SINTE.abierto) {
+    const r = SINTE.zona.getBoundingClientRect();
+    region = {x:r.x, y:r.y, w:r.width, h:r.height};
+    ajustaResolucion();
+    const grupo = OB.teclado;
+    grupo.updateWorldMatrix(true, true);
+    const centro = grupo.localToWorld(new THREE.Vector3(0,.29,0)), pts = [];
+    for (const x of [-3.15,3.15]) for (const y of [0,.38]) for (const z of [-.975,.975])
+      pts.push(grupo.localToWorld(new THREE.Vector3(x,y,z)));
+    const yaw = grupo.rotation.y, pit = 1.31;
+    const marco = encuadra(pts, yaw, pit, centro);
+    Object.assign(camObj, marco, {tx:centro.x,ty:centro.y,tz:centro.z,yaw,pit,z:1});
+    return;
+  }
   const horizontal = W >= 760 && W / H > 1.02;
   if (horizontal) {
     const r = lado.getBoundingClientRect();
@@ -2273,6 +2159,7 @@ velo.addEventListener('transitionend', e => {
   if (e.propertyName === 'opacity' && !INTRO.activa) ajustaResolucion();
 });
 new ResizeObserver(() => { pendiente = true; }).observe(intro);
+new ResizeObserver(() => { if (SINTE.abierto) pendiente = true; }).observe(SINTE.zona);
 
 let enfoque = null;
 
@@ -2281,6 +2168,13 @@ const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const tramo = (u, a, b) => suave((u - a) / (b - a));
 let encNeon = INTRO.activa ? 0 : 1, encLampara = INTRO.activa ? 0 : 1, encLed = INTRO.activa ? 0 : 1;
 function terminaIntro() { INTRO.activa = false; encNeon = encLampara = encLed = 1; document.body.classList.remove('intro'); }
+let cambioCamara = null;
+addEventListener('estudio', () => {
+  if (INTRO.activa) terminaIntro();
+  sobreObj = sobreTecla = etiquetaSobre = null; hayPuntero = false;
+  cambioCamara = {desde:{...cam},inicio:performance.now()};
+  pendiente = true;
+});
 document.getElementById('saltar').addEventListener('click', () => { INTRO.prisa = true; });
 for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { if (INTRO.activa && INTRO.t > .04) INTRO.prisa = true; }, { passive: true });
 addEventListener('panel', e => {
@@ -2319,25 +2213,16 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointerup', e => {
   if (!abajo) return;
   const quieto2 = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) < 10 && performance.now() - abajo.t < 700;
-  if (quieto2 && !abajo.tocado && abajo.m) accion(abajo.m.userData.obj, null);
+  if (quieto2 && abajo.m && (!abajo.tocado || abajo.m.userData.obj === 'teclado')) accion(abajo.m.userData.obj, null);
   abajo = null;
 });
-const NOTAS_TECLADO = 'awsedftgyhujkolpñ';
-addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.closest && e.target.closest('input,textarea')) return;
-  const k = e.key.toLowerCase(), i = NOTAS_TECLADO.indexOf(k);
-  if (i >= 0) AUDIO.tocar(48 + i);
-  else if (k >= '1' && k <= '8') AUDIO.pad(+k - 1);
-});
-
 /* ---------- reacción a la música ---------- */
 let pulso = 0, media = 0;
 addEventListener('golpe', e => {
   const d = e.detail;
   if (d.pad !== undefined && pads[d.pad]) pads[d.pad].userData.golpe = 1;
   if (d.pad === 0) pulso = 1;
-  if (d.notas) for (const n of d.notas) { const k = teclas.find(t => t.userData.nota === n); if (k) { k.userData.pulsa = 1; k.userData.hasta = performance.now() + d.dur * 1000; } }
+  if (d.notas) for (const n of d.notas) { const k = teclas.find(t => t.userData.nota === n); if (k) { k.userData.pulsa = 1; if (d.dur) k.userData.hasta = performance.now() + d.dur * 1000; } }
 });
 let oledDesde = 0;
 addEventListener('musica', e => { oledDesde = performance.now(); pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'); });
@@ -2373,7 +2258,7 @@ function frame() {
   bombilla.material.emissiveIntensity = actual.bombilla * Math.max(.04, encLampara) + (sobreObj === 'lampara' || etiquetaSobre === 'lampara' ? 1.2 : 0);
   interior.material.emissiveIntensity = actual.interior * encLampara;
   pantallaMat.emissiveIntensity = actual.pantalla; luzPantalla.intensity = actual.pantallaLuz;
-  bloom.strength = actual.bloom; suelo.material.opacity = actual.sombraSuelo;
+  bloom.strength = actual.bloom * (SINTE.abierto ? .26 : 1); suelo.material.opacity = actual.sombraSuelo;
 
   // audio
   const niv = AUDIO.niveles();
@@ -2389,12 +2274,13 @@ function frame() {
     p.userData.golpe *= Math.exp(-dt * 6);
     const sobre = sobreTecla === p ? .5 : 0;
     p.material.emissiveIntensity = actual.pads * .5 + p.userData.golpe * 2.6 + (bandas ? bandas[i] * 1.4 : 0) + sobre;
+    if (SINTE.abierto) p.material.emissiveIntensity *= .52;
   });
   const ahora = performance.now();
   for (const tk of teclas) {
     const ud = tk.userData;
     if (ud.hasta && ahora > ud.hasta) { ud.hasta = 0; }
-    const objetivo = ud.hasta ? 1 : 0;
+    const objetivo = ud.hasta || AUDIO.mantenida(ud.nota) ? 1 : 0;
     ud.pulsa = lerp(ud.pulsa, objetivo, 1 - Math.exp(-dt * (objetivo ? 40 : 14)));
     // El eje de cada tecla queda bajo el panel posterior.
     tk.rotation.x = (ud.negra ? .075 : .048) * ud.pulsa;
@@ -2471,15 +2357,22 @@ function frame() {
 
   // cámara
   const kc = 1 - Math.exp(-dt * 3);
-  const par = !quieto && !tactil && hayPuntero && !INTRO.activa;
-  camObj.yaw = L.yaw + (par ? -puntero.x * .04 : 0);
-  camObj.pit = L.pitch + (par ? puntero.y * .022 : 0);
-  const enfocando = enfoque && !quieto;
-  camObj.tx = base.tx + (enfocando ? (enfoque.position.x - base.tx) * .16 : 0);
-  camObj.ty = base.ty + (enfocando ? (enfoque.position.y + .6 - base.ty) * .16 : 0);
-  camObj.tz = base.tz + (enfocando ? (enfoque.position.z - base.tz) * .16 : 0);
-  camObj.z = enfocando ? .92 : 1;
-  if (INTRO.activa) Object.assign(cam, camObj); else for (const p of CAMP) cam[p] = lerp(cam[p], camObj[p], kc);
+  if (!SINTE.abierto) {
+    const par = !quieto && !tactil && hayPuntero && !INTRO.activa;
+    camObj.yaw = L.yaw + (par ? -puntero.x * .04 : 0);
+    camObj.pit = L.pitch + (par ? puntero.y * .022 : 0);
+    const enfocando = enfoque && !quieto;
+    camObj.tx = base.tx + (enfocando ? (enfoque.position.x - base.tx) * .16 : 0);
+    camObj.ty = base.ty + (enfocando ? (enfoque.position.y + .6 - base.ty) * .16 : 0);
+    camObj.tz = base.tz + (enfocando ? (enfoque.position.z - base.tz) * .16 : 0);
+    camObj.z = enfocando ? .92 : 1;
+  }
+  if (cambioCamara) {
+    const f = quieto ? 1 : suave((performance.now() - cambioCamara.inicio) / 650);
+    for (const p of CAMP) cam[p] = lerp(cambioCamara.desde[p], camObj[p], f);
+    if (f >= 1) cambioCamara = null;
+  } else if (INTRO.activa || SINTE.abierto) Object.assign(cam, camObj);
+  else for (const p of CAMP) cam[p] = lerp(cam[p], camObj[p], kc);
   const dist = cam.d * cam.z;
   v3.set(cam.tx, cam.ty, cam.tz);
   situa(camera, dist, cam.yaw, cam.pit, v3);
@@ -2520,6 +2413,13 @@ function frame() {
   }
 
   // etiquetas sobre los objetos
+  if (SINTE.abierto) {
+    camera.updateMatrixWorld();
+    SINTE.coloca((x,y,z) => {
+      v3b.set(x,y,z).applyMatrix4(OB.teclado.matrixWorld).project(camera);
+      return [(v3b.x*.5+.5)*W,(-v3b.y*.5+.5)*H];
+    }, !!cambioCamara);
+  }
   for (const e of ETQ) {
     const o = OB[e.id];
     if (!o.visible) { e.el.style.display = 'none'; continue; }
