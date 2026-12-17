@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="fosky.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escritorio de Daniel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{--bg:#080d1a;--ink:#dde4f0;--muted:#93a0b8;--a1:#00c8ff;--a2:#8b5cf6;--card:rgba(10,15,30,.74);--line:rgba(255,255,255,.12);--sobre:#04121c;color-scheme:dark}
+body.dia{--bg:#f3eee8;--ink:#1a2035;--muted:#55627f;--a1:#0099cc;--a2:#6d35d9;--card:rgba(255,255,255,.82);--line:rgba(16,28,56,.14);--sobre:#fff;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden;transition:background-color .9s,color .9s}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--a1);outline-offset:3px}
+#escena{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s;touch-action:manipulation}
+body.listo #escena{opacity:1}
+
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 clamp(16px,3vw,40px);z-index:6}
+.logo{display:flex;align-items:center;gap:10px;font:800 18px/1 Montserrat,sans-serif;text-decoration:none;color:var(--ink)}
+.logo img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+nav{display:flex;gap:2px;margin-left:auto}
+nav button,.tema{background:none;border:0;border-radius:10px;padding:10px 12px;min-height:44px;font:600 14px Montserrat,sans-serif;color:var(--muted);cursor:pointer;transition:color .2s,background .2s}
+nav button:hover,nav button[aria-current=true]{color:var(--ink);background:var(--card)}
+.tema{display:flex;align-items:center;gap:8px;color:var(--ink);border:1px solid var(--line);background:var(--card);margin-left:8px}
+.tema i{color:var(--a1)}
+
+.lado{position:fixed;left:clamp(16px,4.5vw,72px);top:clamp(96px,16vh,170px);width:min(430px,35vw);z-index:5}
+.intro,.panel{transition:opacity .35s,transform .35s,visibility .35s}
+body.con-panel .intro{opacity:0;visibility:hidden;transform:translateY(-8px)}
+.panel{position:absolute;inset:0 0 auto 0;opacity:0;visibility:hidden;transform:translateY(8px)}
+body.con-panel .panel{opacity:1;visibility:visible;transform:none}
+.hola{font:700 15px Montserrat,sans-serif;color:var(--a1);margin:0 0 8px}
+h1{font:800 clamp(36px,4.4vw,58px)/1.03 Montserrat,sans-serif;margin:0;letter-spacing:-.015em}
+.rol{font-size:clamp(17px,1.35vw,20px);line-height:1.45;margin:16px 0 18px;max-width:30ch}
+.rol b{color:var(--a1);font-weight:600}
+.estado{display:inline-flex;align-items:center;gap:9px;font-size:14px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);margin:0 0 22px}
+.estado span{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:12px;font:700 15px Montserrat,sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.prim{border:0;color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 24px -10px var(--a2)}
+.pista{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:15px;margin:22px 0 0}
+.pista i{color:var(--a1)}
+.redes{display:flex;gap:4px;margin:14px 0 0 -10px}
+.redes a{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--muted);font-size:19px;transition:color .2s}
+.redes a:hover{color:var(--a1)}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px 24px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);max-height:calc(100svh - 190px);overflow:auto}
+.volver{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:8px 10px;margin:-8px 0 6px -10px;min-height:44px;border-radius:10px;color:var(--muted);font:600 14px Montserrat,sans-serif;cursor:pointer}
+.volver:hover{color:var(--ink)}
+.panel h2{font:800 clamp(28px,2.8vw,40px)/1.05 Montserrat,sans-serif;margin:0 0 12px}
+.panel p{margin:0 0 12px;max-width:62ch}
+.panel p.sub{color:var(--muted);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:4px 0 16px}
+.chips li{font:600 13px Montserrat,sans-serif;padding:6px 11px;border-radius:999px;border:1px solid var(--line)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn[aria-pressed=true]{border-color:var(--a1);box-shadow:inset 0 0 0 1px var(--a1)}
+.btn[hidden]{display:none}
+
+#etiquetas{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .8s .4s}
+body.listo #etiquetas{opacity:1}
+.tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:34px;padding:0 13px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font:700 13px Montserrat,sans-serif;white-space:nowrap;cursor:pointer;will-change:transform;transition:background .2s,color .2s,border-color .2s}
+.tag::before{content:"";position:absolute;inset:-6px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--a1);flex:none}
+.tag.on,.tag:hover,.tag:focus-visible{background:var(--a1);color:var(--sobre);border-color:transparent}
+.tag.on i,.tag:hover i,.tag:focus-visible i{background:var(--sobre)}
+.tag.suena i{animation:latido .5s ease-in-out infinite alternate}
+@keyframes latido{to{transform:scale(1.7)}}
+
+#cargando{position:fixed;left:62%;top:54%;transform:translate(-50%,-50%);color:var(--muted);font:600 15px Montserrat,sans-serif;z-index:3;text-align:center;max-width:300px;transition:opacity .5s}
+body.listo #cargando{opacity:0;pointer-events:none}
+.nota{position:fixed;right:16px;bottom:12px;margin:0;font-size:13px;color:var(--muted);z-index:5}
+
+#velo{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .9s}
+.lado,.nota{transition:opacity .9s}
+body.intro .lado,body.intro #etiquetas,body.intro .nota,body.intro #velo{opacity:0!important;pointer-events:none}
+.saltar{position:fixed;right:16px;bottom:16px;z-index:7;display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 14px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
+body.intro .saltar{display:inline-flex}
+@media (max-width:1080px){nav{display:none}.tema{margin-left:auto}}
+@media (max-aspect-ratio:1/1),(max-width:760px){
+  .lado{left:16px;right:16px;top:70px;width:auto}
+  h1{font-size:clamp(30px,8.4vw,44px)}
+  .hola{margin-bottom:4px}
+  .rol{margin:10px 0 12px;font-size:16px}
+  .estado{margin-bottom:14px;font-size:13px}
+  .btn{min-height:44px;padding:0 16px;font-size:14px}
+  .pista,.redes{display:none}
+  .panel{padding:16px 18px 18px;max-height:calc(100svh - 120px)}
+  .tema span{display:none}
+  .tag{min-height:30px;padding:0 9px 0 8px;gap:5px;font-size:clamp(10px,3vw,12px)}
+  #cargando{left:50%;top:72%}
+  .nota{left:16px;right:auto}
+}
+@media (hover:none){.raton{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+body.sin3d #cargando{opacity:1}
+</style>
+</head>
+<body class="noche">
+<canvas id="escena" aria-hidden="true"></canvas>
+<div id="velo"></div>
+
+<header>
+  <a class="logo" href="https://danielux.es" aria-label="danielux.es"><img src="fosky.png" alt="">Danielux</a>
+  <nav aria-label="Secciones">
+    <button type="button" data-abrir="sobre-mi">Sobre mí</button>
+    <button type="button" data-abrir="musica">Música</button>
+    <button type="button" data-abrir="legado">Gestión musical</button>
+    <button type="button" data-abrir="proyectos">Proyectos</button>
+    <button type="button" data-abrir="webs">Webs</button>
+    <button type="button" data-abrir="juegos">Juegos</button>
+    <button type="button" data-abrir="contacto">Contacto</button>
+  </nav>
+  <button type="button" class="tema" id="tema"><i class="fa-solid fa-lightbulb"></i><span>Modo día</span></button>
+</header>
+
+<div class="lado" id="lado">
+  <div class="intro" id="intro">
+    <p class="hola">Hola, soy</p>
+    <h1>Daniel Bort Guzmán</h1>
+    <p class="rol">Hago música como <b>Danielux</b> y desarrollo webs a medida.</p>
+    <p class="estado"><span></span>Disponible · webs a medida, mantenimiento y rediseños</p>
+    <div class="cta">
+      <button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button>
+      <button type="button" class="btn" data-abrir="proyectos"><i class="fa-solid fa-code"></i>Ver proyectos</button>
+    </div>
+    <p class="pista"><i class="fa-solid fa-hand-pointer"></i>Toca cualquier objeto del escritorio.</p>
+    <div class="redes">
+      <a href="https://github.com/Danielux135" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/daniel-bort-guzm%C3%A1n-3727b8122/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T" target="_blank" rel="noopener" aria-label="Spotify"><i class="fa-brands fa-spotify"></i></a>
+      <a href="https://www.twitch.tv/danielux135" target="_blank" rel="noopener" aria-label="Twitch"><i class="fa-brands fa-twitch"></i></a>
+      <a href="https://www.youtube.com/@danielux135" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+    </div>
+  </div>
+  <section class="panel" id="panel" aria-labelledby="ptitulo" tabindex="-1">
+    <button type="button" class="volver" id="volver"><i class="fa-solid fa-arrow-left"></i>Volver</button>
+    <h2 id="ptitulo"></h2>
+    <div id="pcuerpo"></div>
+    <div class="acciones" id="pacciones"></div>
+  </section>
+</div>
+
+<div id="etiquetas"></div>
+<p id="cargando">Montando el escritorio…</p>
+<p class="nota">Prototipo del nuevo inicio de danielux.es</p>
+<button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
+
+<script>
+{
+/* ---------- sonido: ritmo lo-fi, piano y pads (Web Audio, sin archivos) ---------- */
+const AUDIO = (() => {
+  let ac, bus, an, datos, ruidoBuf, sonando = false, reloj, paso = 0, siguiente = 0, siseo;
+  const SEMI_LOFI = 60 / 84 / 4;
+  let SEMI = SEMI_LOFI, disco = 'lofi', cancion = null;
+  const enCancion = () => disco !== 'lofi' && !!cancion;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  function init() {
+    if (ac) return true;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return false;
+    ac = new C();
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+    bus = ac.createGain(); bus.gain.value = .85;
+    an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .72;
+    datos = new Uint8Array(an.frequencyBinCount);
+    bus.connect(an); an.connect(comp); comp.connect(ac.destination);
+    ruidoBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = ruidoBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return true;
+  }
+  function env(g, t, a, pico, cae) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + cae); }
+  function nota(m, t, vel = 1, dur = 1.6) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(Math.min(9000, f * 7), t); lp.frequency.exponentialRampToValueAtTime(Math.max(380, f * 2), t + dur * .6);
+    env(g, t, .008, .2 * vel, dur);
+    const o1 = ac.createOscillator(); o1.type = 'sine'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 7;
+    const o3 = ac.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 4;
+    const g3 = ac.createGain(); env(g3, t, .002, .25, .22);
+    o1.connect(lp); o2.connect(lp); o3.connect(g3); g3.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2, o3]) { o.start(t); o.stop(t + dur + .1); }
+  }
+  function ruido(t, dur, pico, tipo, frec, q = 1) {
+    const s = ac.createBufferSource(); s.buffer = ruidoBuf;
+    const f = ac.createBiquadFilter(); f.type = tipo; f.frequency.value = frec; f.Q.value = q;
+    const g = ac.createGain(); env(g, t, .002, pico, dur);
+    s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+  }
+  function tono(t, f0, f1, dur, pico, tipo = 'sine') {
+    const o = ac.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur * .5);
+    const g = ac.createGain(); env(g, t, .003, pico, dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  function bajo(m, t, dur) {
+    const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = hz(m);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    const g = ac.createGain(); env(g, t, .012, .42, dur); o.connect(lp); lp.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .05);
+  }
+  // lead «Borrowed»: sierra y cuadrada desafinadas, filtro con golpe y vibrato que entra tarde
+  function lead(m, t, dur, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 3;
+    lp.frequency.setValueAtTime(f * 1.5, t); lp.frequency.exponentialRampToValueAtTime(Math.min(7000, f * 7), t + .025); lp.frequency.exponentialRampToValueAtTime(Math.max(700, f * 2.6), t + .025 + Math.max(.1, dur * .8));
+    const pico = .11 * vel, fin = t + Math.max(.06, dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + .015); g.gain.setValueAtTime(pico * .8, fin - .03); g.gain.exponentialRampToValueAtTime(.0001, fin + .16);
+    const vib = ac.createOscillator(); vib.frequency.value = 5.5;
+    const prof = ac.createGain(); prof.gain.setValueAtTime(0, t); prof.gain.linearRampToValueAtTime(dur > .35 ? 16 : 0, t + .3); vib.connect(prof);
+    const o1 = ac.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = f; o1.detune.value = -6;
+    const o2 = ac.createOscillator(); o2.type = 'square'; o2.frequency.value = f; o2.detune.value = 6;
+    const g2 = ac.createGain(); g2.gain.value = .45;
+    prof.connect(o1.detune); prof.connect(o2.detune);
+    o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2, vib]) { o.start(t); o.stop(fin + .2); }
+  }
+  // pluck del arpegio: cuadrada y triángulo a la octava, filtro resonante que se cierra rápido
+  function pluck(m, t, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.Q.value = 6; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(500, f * 1.4), t + .16);
+    env(g, t, .003, .045 * vel, .22);
+    const o1 = ac.createOscillator(); o1.type = 'square'; o1.frequency.value = f;
+    const o2 = ac.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f * 2; o2.detune.value = 4;
+    o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(bus);
+    for (const o of [o1, o2]) { o.start(t); o.stop(t + .3); }
+  }
+  // pad: dos sierras muy filtradas con ataque lento, para los acordes de fondo
+  function pad(m, t, dur, vel = 1) {
+    const f = hz(m), g = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = Math.min(1800, f * 3);
+    const a = Math.min(.35, dur * .4), fin = t + dur, nivel = .016 * vel;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(nivel, t + a); g.gain.setValueAtTime(nivel, Math.max(t + a, fin - .1)); g.gain.linearRampToValueAtTime(.0001, fin + .25);
+    for (const d of [-9, 9]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(lp); o.start(t); o.stop(fin + .3); }
+    lp.connect(g); g.connect(bus);
+  }
+  const PADS = [
+    t => tono(t, 150, 45, .42, .95),
+    t => { ruido(t, .17, .42, 'highpass', 1400); tono(t, 210, 160, .1, .22, 'triangle'); },
+    t => ruido(t, .05, .2, 'highpass', 7500),
+    t => ruido(t, .32, .16, 'highpass', 6500),
+    t => { for (let i = 0; i < 3; i++) ruido(t + i * .012, .09, .32, 'bandpass', 1300, 1.2); },
+    t => tono(t, 120, 72, .35, .6),
+    t => tono(t, 190, 120, .28, .55),
+    t => { tono(t, 880, 860, .05, .25, 'square'); ruido(t, .03, .14, 'bandpass', 3000, 3); }
+  ];
+  const ACORDES = [[53, 57, 60, 64], [53, 57, 59, 64], [52, 55, 59, 62], [55, 59, 60, 64]];
+  const BAJOS = [38, 43, 36, 45];
+  const MELODIA = { 1: [[2, 72], [6, 69], [10, 67], [13, 64]], 3: [[0, 67], [3, 69], [6, 72], [9, 69], [12, 67]] };
+  function avisa(detalle, t) {
+    const ms = Math.max(0, (t - ac.currentTime) * 1000);
+    setTimeout(() => dispatchEvent(new CustomEvent('golpe', { detail: detalle })), ms);
+  }
+  function programa(s, t) {
+    const b = s % 16, compas = Math.floor(s / 16) % 4;
+    t += (b % 2) ? SEMI * .18 : 0;
+    if (b === 0 || b === 10 || (b === 7 && compas % 2)) { PADS[0](t); avisa({ pad: 0 }, t); }
+    if (b === 4 || b === 12) { PADS[1](t); avisa({ pad: 1 }, t); }
+    if (b % 2 === 0) { ruido(t, .04, b % 4 ? .09 : .14, 'highpass', 8000); avisa({ pad: 2 }, t); }
+    if (b === 14 && compas === 3) { PADS[3](t); avisa({ pad: 3 }, t); }
+    if (b === 0) { ACORDES[compas].forEach((m, i) => nota(m, t + i * .014, .55, SEMI * 15)); avisa({ notas: ACORDES[compas], dur: SEMI * 14 }, t); }
+    if (b === 0 || b === 8) bajo(BAJOS[compas], t, b === 0 ? SEMI * 7 : SEMI * 5);
+    for (const [p, m] of (MELODIA[compas] || [])) if (p === b) { nota(m, t, .42, .9); avisa({ notas: [m], dur: .25 }, t); }
+  }
+  // disco de una canción: todos los golpes indexados por semicorchea
+  function preparaCancion(d) {
+    const por = new Map(), pon = (s, ev) => { if (!por.has(s)) por.set(s, []); por.get(s).push(ev); };
+    d.melodia.forEach(([s, n, l]) => pon(s, ['m', n, l]));
+    (d.piano || []).forEach(([s, n, l, v]) => pon(s, ['p', n, l, v]));
+    (d.arpegio || []).forEach(([s, n]) => pon(s, ['r', n]));
+    d.acordes.forEach(([s, v, l]) => pon(s, ['a', v, l]));
+    d.bajo.forEach(([s, n, l]) => { while (n > 47) n -= 12; while (n < 28) n += 12; pon(s, ['b', n, l]); });
+    d.bombo.forEach(s => pon(s, ['k'])); d.caja.forEach(s => pon(s, ['c'])); d.charles.forEach(s => pon(s, ['h']));
+    return { titulo: d.titulo, bpm: d.bpm, semi: 60 / d.bpm / 4, pasos: d.pasos, por, nombres: new Map(d.nombres) };
+  }
+  function programaCancion(s, t) {
+    const c = cancion, st = s % c.pasos, S = c.semi, piano = [];
+    for (const ev of c.por.get(st) || []) {
+      switch (ev[0]) {
+        case 'm': lead(ev[1], t, Math.min(ev[2] * S, 2.2)); avisa({ notas: [ev[1]], dur: Math.max(.12, ev[2] * S * .9) }, t); break;
+        case 'p': nota(ev[1], t, .25 + ev[3] * .35, Math.min(2.6, ev[2] * S * 1.2)); piano.push(ev[1]); break;
+        case 'r': pluck(ev[1], t); break;
+        case 'a': ev[1].forEach(m => pad(m, t, ev[2] * S)); avisa({ acorde: c.nombres.get(st) }, t); break;
+        case 'b': bajo(ev[1], t, Math.min(ev[2] * S, 1.4)); break;
+        case 'k': PADS[0](t); avisa({ pad: 0 }, t); break;
+        case 'c': PADS[4](t); avisa({ pad: 4 }, t); break;
+        case 'h': ruido(t, .09, .1, 'highpass', 7500); avisa({ pad: 2 }, t); break;
+      }
+    }
+    if (piano.length) avisa({ notas: piano, dur: .3 }, t);
+  }
+  function bucle() { const f = enCancion() ? programaCancion : programa; while (siguiente < ac.currentTime + .12) { f(paso, siguiente); siguiente += SEMI; paso++; } }
+  function ponSiseo(on) {
+    if (on) {
+      siseo = ac.createBufferSource(); siseo.buffer = ruidoBuf; siseo.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = .7;
+      const g = ac.createGain(); g.gain.value = .012; siseo.connect(f); f.connect(g); g.connect(bus); siseo.start();
+    } else if (siseo) { siseo.stop(); siseo = null; }
+  }
+  function estado() { dispatchEvent(new CustomEvent('musica', { detail: sonando })); }
+  return {
+    play() { if (!init() || sonando) return; ac.resume(); sonando = true; paso = 0; SEMI = enCancion() ? cancion.semi : SEMI_LOFI; siguiente = ac.currentTime + .08; reloj = setInterval(bucle, 25); ponSiseo(!enCancion()); estado(); },
+    stop() { if (!sonando) return; sonando = false; clearInterval(reloj); ponSiseo(false); estado(); },
+    alternar() { sonando ? this.stop() : this.play(); },
+    ponDisco(id) { if (id === disco || (id !== 'lofi' && !cancion)) return; const iba = sonando; if (iba) this.stop(); disco = id; dispatchEvent(new CustomEvent('disco', { detail: id })); if (iba) this.play(); },
+    cargaCancion(d) { cancion = preparaCancion(d); if (!sonando) disco = 'borrowed'; dispatchEvent(new CustomEvent('disco', { detail: disco })); },
+    get disco() { return disco; },
+    get nombreDisco() { return enCancion() ? cancion.titulo : 'lo-fi 84 bpm'; },
+    get hayCancion() { return !!cancion; },
+    tocar(m) { if (!init()) return; ac.resume(); nota(m, ac.currentTime, 1, 1.4); dispatchEvent(new CustomEvent('golpe', { detail: { notas: [m], dur: .22, mano: true } })); },
+    pad(i) { if (!init()) return; ac.resume(); PADS[i](ac.currentTime); dispatchEvent(new CustomEvent('golpe', { detail: { pad: i, mano: true } })); },
+    niveles() { if (!an) return null; an.getByteFrequencyData(datos); return datos; },
+    get on() { return sonando; }
+  };
+})();
+window.AUDIO = AUDIO;
+
+/* ---------- interfaz: paneles, tema y botones ---------- */
+const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
+const P = {
+  'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos hay dos discos: «Borrowed Colors», una canción mía pasada a notas (voz, piano, arpegio, bajo y batería), y un ritmo lo-fi. El teclado toca lo que suena.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="borrowed" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Borrowed Colors</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
+  proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
+  webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
+  juegos: { t: 'Minijuegos', h: '<p>Minijuegos musicales hechos por mí que se generan en tiempo real con los golpes de cada canción. Sin descargas, sin registro.</p><ul class="chips"><li>Beat Striker</li><li>Bass Invaders</li><li>BPM Hunter</li><li>Wave Rider</li><li>Ring Escape</li><li>Echo Sequence</li></ul><p class="sub">La maquinita del escritorio juega sola al ritmo del tocadiscos.</p>', url: 'https://danielux.es/#arcadePromo', urlTxt: 'Jugar en danielux.es', icono: 'fa-gamepad' },
+  contacto: { t: 'Contacto', h: '<p>Disponibilidad completa e incorporación inmediata. ¿Hablamos?</p><p class="sub">El formulario de contacto está en danielux.es.</p>', extra: '<a class="btn" href="https://www.linkedin.com/in/daniel-bort-guzm%C3%A1n-3727b8122/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>LinkedIn</a>' }
+};
+const $ = s => document.querySelector(s);
+const body = document.body, panel = $('#panel'), tema = $('#tema');
+let abierto = null, origen = null;
+
+function abrir(id, desde) {
+  const d = P[id]; if (!d) return;
+  abierto = id; origen = desde || document.activeElement;
+  $('#ptitulo').textContent = d.t;
+  $('#pcuerpo').innerHTML = d.h;
+  $('#pacciones').innerHTML = `<a class="btn${d.extra ? '' : ' prim'}" href="${d.url || 'https://danielux.es/#' + id}" target="_blank" rel="noopener"><i class="fa-solid ${d.icono || 'fa-arrow-up-right-from-square'}"></i>${d.urlTxt || 'Ver en danielux.es'}</a>` + (d.extra || '');
+  body.classList.add('con-panel');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.abrir === id));
+  pintaMusica();
+  panel.focus({ preventScroll: true });
+  dispatchEvent(new CustomEvent('panel', { detail: id }));
+}
+function cerrar() {
+  if (!abierto) return;
+  abierto = null; body.classList.remove('con-panel');
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', false));
+  if (origen && origen.focus && document.contains(origen)) origen.focus({ preventScroll: true });
+  dispatchEvent(new CustomEvent('panel', { detail: null }));
+}
+function ponTema(noche) {
+  body.classList.toggle('noche', noche); body.classList.toggle('dia', !noche);
+  tema.querySelector('span').textContent = noche ? 'Modo día' : 'Modo noche';
+  tema.setAttribute('aria-label', noche ? 'Encender la luz del día' : 'Pasar a modo noche');
+  dispatchEvent(new CustomEvent('tema', { detail: noche }));
+}
+function pintaMusica() {
+  document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco !== 'lofi' && !AUDIO.hayCancion; });
+  document.querySelectorAll('[data-musica]').forEach(b => {
+    b.querySelector('i').className = 'fa-solid ' + (AUDIO.on ? 'fa-pause' : 'fa-play');
+    b.querySelector('span').textContent = AUDIO.on ? 'Parar la música' : 'Poner música';
+  });
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-abrir]'); if (a) abrir(a.dataset.abrir, a);
+  if (e.target.closest('[data-musica]')) AUDIO.alternar();
+  const dd = e.target.closest('[data-disco]'); if (dd) AUDIO.ponDisco(dd.dataset.disco);
+});
+$('#volver').addEventListener('click', cerrar);
+tema.addEventListener('click', () => ponTema(!body.classList.contains('noche')));
+addEventListener('musica', pintaMusica);
+addEventListener('disco', pintaMusica);
+fetch('discos/borrowed-colors.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => console.warn('El disco de Borrowed Colors no ha cargado:', err));
+addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+
+const raiz = document.documentElement;
+const leeTema = () => raiz.dataset.theme ? raiz.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+ponTema(leeTema());
+new MutationObserver(() => ponTema(leeTema())).observe(raiz, { attributes: true, attributeFilter: ['data-theme'] });
+
+window.UI = { abrir, cerrar, ponTema, get noche() { return body.classList.contains('noche'); }, get abierto() { return abierto; } };
+setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando').textContent = 'El escritorio en 3D no ha podido cargar. El menú y los botones siguen funcionando.'; } }, 20000);
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const UI = window.UI, AUDIO = window.AUDIO;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tactil = matchMedia('(hover: none)').matches;
+const canvas = document.getElementById('escena');
+
+function falla(err) {
+  console.error(err);
+  document.body.classList.add('sin3d');
+  document.getElementById('cargando').textContent = 'Tu navegador no puede mostrar el escritorio en 3D. El menú y los botones siguen funcionando.';
+}
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+} catch (e) { falla(e); throw e; }
+window.__3d = true;
+// El antialias del canvas no suaviza la escena renderizada por EffectComposer.
+const densidadPantalla = () => THREE.MathUtils.clamp(devicePixelRatio, 1, 2);
+renderer.setPixelRatio(densidadPantalla());
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Las luces cambian de intensidad, pero su punto de vista permanece fijo.
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, .1, 200);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+
+await Promise.race([
+  Promise.all(['800 40px Montserrat', '600 40px Caveat', '500 20px Inter'].map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, 2500))
+]);
+
+/* ---------- utilidades ---------- */
+const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+const mat = (color, rough = .5, metal = 0, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...o });
+function caja(w, h, d, r, m, seg = 2) {
+  const rr = Math.min(r, Math.min(w, h, d) / 2 - .001);
+  const me = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, seg, rr), m);
+  me.castShadow = me.receiveShadow = true; return me;
+}
+function malla(geo, m, sombra = true) { const me = new THREE.Mesh(geo, m); me.castShadow = me.receiveShadow = sombra; return me; }
+function lienzo(w, h, dibuja, color = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); dibuja(x, w, h);
+  const t = new THREE.CanvasTexture(c); if (color) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+  t.userData.ctx = x; return t;
+}
+function encima(m, u = -4) { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = u; return m; }
+function plano(w, d, m) { if (!Array.isArray(m)) encima(m); const me = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); me.rotation.x = -Math.PI / 2; me.receiveShadow = true; return me; }
+const ancla = (padre, x, y, z) => { const a = new THREE.Object3D(); a.position.set(x, y, z); padre.add(a); return a; };
+
+const fisico = (color, rough, metal, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: metal, ...o });
+function pon(grupo, mesh, x, y, z) {
+  mesh.position.set(x, y, z); grupo.add(mesh); return mesh;
+}
+function torno(perfil, m, segmentos = 32) {
+  const puntos = perfil.map(([r, y]) => new THREE.Vector2(r, y));
+  return malla(new THREE.LatheGeometry(puntos, segmentos), m);
+}
+
+// El radio de las esquinas en planta es independiente del espesor del canto.
+function placa(w, h, d, r, m, bisel = .004, seg = 5) {
+  const b = Math.min(bisel, h * .45, r * .8);
+  const x = w / 2 - b, z = d / 2 - b, a = r - b;
+  const forma = new THREE.Shape();
+  forma.moveTo(-x + a, -z);
+  forma.lineTo(x - a, -z); forma.quadraticCurveTo(x, -z, x, -z + a);
+  forma.lineTo(x, z - a); forma.quadraticCurveTo(x, z, x - a, z);
+  forma.lineTo(-x + a, z); forma.quadraticCurveTo(-x, z, -x, z - a);
+  forma.lineTo(-x, -z + a); forma.quadraticCurveTo(-x, -z, -x + a, -z);
+  const geo = new THREE.ExtrudeGeometry(forma, {
+    depth: h - 2 * b, curveSegments: seg, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1
+  });
+  geo.rotateX(-Math.PI / 2).translate(0, b - h / 2, 0);
+  const { position, uv } = geo.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + position.getX(i) / w, .5 - position.getZ(i) / d);
+  return malla(geo, m);
+}
+
+// Agrupa en coordenadas locales, antes de registrar el raycast. Conserva los nodos
+// de las luces y las anclas, y separa los conjuntos que se animan entre sí.
+function fusiona(raiz, independientes = []) {
+  raiz.updateWorldMatrix(true, true);
+  const inversa = raiz.matrixWorld.clone().invert(), lotes = new Map();
+  function visita(n) {
+    if (independientes.includes(n)) return;
+    if (n.isMesh && !Array.isArray(n.material) && !n.isInstancedMesh) {
+      const clave = [n.material.id, n.castShadow, n.receiveShadow, n.renderOrder].join('/');
+      if (!lotes.has(clave)) lotes.set(clave, []);
+      lotes.get(clave).push(n);
+    }
+    n.children.forEach(visita);
+  }
+  raiz.children.forEach(visita);
+  for (const lote of lotes.values()) {
+    if (lote.length < 2) continue;
+    const geos = lote.map(n => {
+      const geo = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
+      return geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inversa, n.matrixWorld));
+    });
+    const modelo = lote[0], grupo = new THREE.Mesh(mergeGeometries(geos), modelo.material);
+    grupo.castShadow = modelo.castShadow; grupo.receiveShadow = modelo.receiveShadow;
+    grupo.renderOrder = modelo.renderOrder;
+    for (const n of lote) n.removeFromParent();
+    raiz.add(grupo);
+  }
+}
+
+/* ---------- texturas ---------- */
+// Fresno satinado: la fibra fina sigue las ondulaciones de los anillos.
+const madera = lienzo(1536, 768, (x, w, h) => {
+  const img = x.createImageData(w, h);
+  let seed = 25;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const lineas = Array.from({ length: h }, () => rnd() * .047);
+  for (let j = 0, k = 0; j < h; j++) for (let i = 0; i < w; i++, k += 4) {
+    const u = i * Math.PI * 2 / w, a = j * Math.PI * 2 / h;
+    const onda = Math.sin(u + 3 * a) * .06 + Math.sin(2 * u - 5 * a) * .023;
+    const y = a + onda + Math.sin(5 * u + 11 * a) * .0032;
+    const n = Math.sin(26 * y + 3 * Math.cos(2 * u + 7 * y));
+    const anillo = (1 + n) * .5, fibra = Math.sin(249 * y + Math.sin(9 * u) * 1.5);
+    const v = .926 + .019 * n - .078 * anillo ** 9 + .018 * fibra +
+      (rnd() - .5) * .06 + lineas[Math.floor((y / (Math.PI * 2) + 1) * h) % h];
+    img.data[k] = 206 * v; img.data[k + 1] = 157 * v; img.data[k + 2] = 111 * v; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+});
+madera.wrapS = madera.wrapT = THREE.RepeatWrapping;
+const poro = lienzo(768, 384, (x, w, h) => {
+  x.drawImage(madera.image, 0, 0, w, h);
+  const img = x.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) d[i + 1] = 207 + (147 - d[i + 1]) * 2;
+  x.putImageData(img, 0, 0);
+}, false);
+poro.wrapS = poro.wrapT = THREE.RepeatWrapping;
+const trama = lienzo(256, 256, (x, w, h) => {
+  const img = x.createImageData(w, h), d = img.data;
+  for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i += 4) {
+    const a = k * Math.PI / 2, b = j * Math.PI / 2;
+    d[i] = 128 + 38 * Math.sin(a) * Math.cos(b / 2);
+    d[i + 1] = 128 + 38 * Math.sin(b) * Math.sin(a / 2);
+    d[i + 2] = 250; d[i + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+}, false);
+trama.wrapS = trama.wrapT = THREE.RepeatWrapping;
+trama.repeat.set(5, 4);
+function tejido(color, reflejo) {
+  return fisico(color, .86, 0, {
+    sheen: .54, sheenRoughness: .8, sheenColor: new THREE.Color(reflejo), normalMap: trama
+  });
+}
+/* ---------- escena base ---------- */
+const sol = new THREE.DirectionalLight('#fff3e2', 2.6);
+sol.position.set(-14, 9.5, -1.5);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 50 });
+sol.shadow.bias = -.0004; sol.shadow.normalBias = .02;
+scene.add(sol, sol.target);
+const hemi = new THREE.HemisphereLight('#dde8ff', '#5b4636', 1);
+scene.add(hemi);
+
+// sombra suave bajo la mesa (el suelo no recibe sombras: así la lámpara apagada no deja manchas)
+const sombraTex = lienzo(256, 256, (x, w, h) => {
+  x.shadowColor = '#000'; x.shadowBlur = 26; x.shadowOffsetX = 1000;
+  x.fillStyle = '#000'; x.beginPath(); x.roundRect(44 - 1000, 44, w - 88, h - 88, 30); x.fill();
+});
+const suelo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#000', map: sombraTex, transparent: true, depthWrite: false, opacity: .2 }));
+suelo.rotation.x = -Math.PI / 2; suelo.position.set(.35, -.46, .3); scene.add(suelo);
+
+const mesaMat = mat('#ffffff', .66, 0, { map: madera, roughnessMap: poro, bumpMap: poro, bumpScale: .004 });
+const mesa = malla(new THREE.BufferGeometry(), mesaMat); scene.add(mesa);
+const fieltro = tejido('#ffffff', '#647598');
+fieltro.map = lienzo(1024, 420, (x, w, h) => {
+  x.fillStyle = '#30364b'; x.fillRect(0, 0, w, h);
+  x.shadowColor = '#040612'; x.shadowBlur = 23; x.shadowOffsetY = 4;
+  x.fillStyle = '#101528'; x.beginPath(); x.roundRect(56, 61, w - 112, h - 122, 18); x.fill();
+  x.shadowBlur = 0; x.shadowOffsetY = 0;
+  x.strokeStyle = '#7588ad'; x.setLineDash([6, 4]); x.lineWidth = 1.7;
+  x.beginPath(); x.roundRect(8, 8, w - 16, h - 16, 13); x.stroke();
+  grano(x, 12);
+});
+const alfombra = malla(new THREE.BufferGeometry(), fieltro); scene.add(alfombra);
+// Oclusión de contacto sobre el tablero. Horneada por disposición, sin otra
+// pasada de pantalla completa ni sombras duras bajo los objetos pequeños.
+const contacto = lienzo(1536, 1024, () => {});
+const apoyo = plano(1, 1, new THREE.MeshBasicMaterial({
+  map: contacto, color: '#1e1126', transparent: true, depthWrite: false
+}));
+// Está por encima del tablero y por debajo del papel, sin sesgo de profundidad.
+apoyo.material.polygonOffset = false; scene.add(apoyo);
+function pintaContactos(L) {
+  const x = contacto.userData.ctx, { width, height } = x.canvas;
+  x.clearRect(0, 0, width, height);
+
+  function huella(p, w, d, r, dx = 0, dz = 0, mitad = false) {
+    if (!p) return;
+    x.save();
+    x.fillStyle = '#000'; x.shadowOffsetX = 2048;
+    for (const [blur, alpha] of [[.055, .58], [.21, .29]]) {
+      x.shadowColor = `rgba(0,0,0,${alpha})`; x.shadowBlur = blur * width / L.W;
+      // Desplazamos el dibujo fuera del lienzo en coordenadas de pantalla.
+      x.save(); x.setTransform(1, 0, 0, 1, -2048, 0);
+      x.translate(width / 2, height / 2); x.scale(width / L.W, height / L.D);
+      x.translate(p[0], p[1]); x.rotate(-p[2]); x.translate(dx, dz);
+      x.beginPath();
+      if (mitad) { x.arc(0, 0, w / 2, Math.PI, 2 * Math.PI); x.lineWidth = d; x.stroke(); }
+      else { x.roundRect(-w / 2, -d / 2, w, d, r); x.fill(); }
+      x.restore();
+    }
+    x.restore();
+  }
+  const [ax, az, aw, ad] = L.alfombra;
+  huella([ax, az, 0], aw, ad, .1);
+  huella(L.portatil, 2.99, 2.04, .125); huella(L.movil, .8, 1.6, .13);
+  huella(L.tocadiscos, 2.69, 2.2, .14); huella(L.arcade, 1.25, 1.18, .045, 0, -.07);
+  huella(L.lampara, 1.15, 1.15, .575); huella(L.taza, .58, .58, .29);
+  huella(L.planta, .67, .67, .33); huella(L.nota, .83, .8, .01);
+  huella(L.libreta, 1.5, 2, .065); huella(L.boli, 1.28, .105, .052);
+  huella(L.sobre, 1.74, 1.11, .01); huella(L.funda, 2, 2, .01); huella(L.funda, 1.78, 1.78, .89, .6);
+  for (const lado of [-1, 1]) huella(L.auriculares, .85, .91, .42, lado * .72);
+  huella(L.auriculares, 1.4, .144, 0, 0, -.637, true);
+  contacto.needsUpdate = true;
+  apoyo.scale.set(L.W, L.D, 1); apoyo.position.y = .002;
+}
+/* ---------- habitación ---------- */
+const SUELO_Y = -6, GROSOR = .5, ALTO = 9.5;
+const paredMat = new THREE.MeshLambertMaterial({ color: '#2b3452' });
+const fondoMat = paredMat.clone();
+// Sombreado de las esquinas y de la balda sobre la pared posterior.
+const penumbra = lienzo(512, 512, () => {});
+fondoMat.map = fondoMat.emissiveMap = penumbra;
+const marcoMat = mat('#e8e4dc', .45), zocaloMat = mat('#d9d4ca', .6), patasMat = mat('#2b2f38', .35, .6);
+const baseSueloMat = mat('#20263a', .8);
+const tablas = lienzo(1024, 1024, (x, w, h) => {
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const filas = 8, alto = h / filas;
+  for (let r = 0; r < filas; r++) {
+    let px = -rnd() * 400;
+    while (px < w) {
+      const largo = 300 + rnd() * 380, t = .8 + rnd() * .24;
+      x.fillStyle = `rgb(${198 * t | 0},${152 * t | 0},${110 * t | 0})`; x.fillRect(px, r * alto, largo, alto);
+      x.save(); x.globalAlpha = .42;
+      x.drawImage(madera.image, rnd() * 360, rnd() * 460, 1100, 198, px, r * alto, largo, alto);
+      x.restore();
+      x.lineWidth = 1;
+      for (let g = 0; g < 6; g++) { const gy = r * alto + rnd() * alto; x.strokeStyle = `rgba(55,36,22,${.06 + rnd() * .07})`; x.beginPath(); x.moveTo(px, gy); x.bezierCurveTo(px + largo * .3, gy + (rnd() - .5) * 9, px + largo * .6, gy + (rnd() - .5) * 9, px + largo, gy); x.stroke(); }
+      x.fillStyle = '#ffeac577'; x.fillRect(px + 3, r * alto, 2, alto);
+      x.fillStyle = 'rgba(28,18,10,.55)'; x.fillRect(px, r * alto, 3, alto);
+      px += largo;
+    }
+    x.fillStyle = '#ffdfa96e'; x.fillRect(0, r * alto + 3, w, 2);
+    x.fillStyle = 'rgba(28,18,10,.6)'; x.fillRect(0, r * alto, w, 3);
+  }
+});
+tablas.wrapS = tablas.wrapT = THREE.RepeatWrapping;
+const tablasMat = encima(mat('#ffffff', .66, 0, { map: tablas, bumpMap: tablas, bumpScale: .01 }), -2);
+const alfMat = encima(tejido('#fff', '#a8a2c6'), -2);
+const alfTex = lienzo(512, 512, (x, w) => {
+  const c = w / 2;
+  [['#f1ecfa', 256], ['#ddd3f5', 232], ['#f1ecfa', 214], ['#9b7ff5', 150], ['#f1ecfa', 141], ['#22c3e6', 84], ['#f1ecfa', 75], ['#ddd3f5', 40]].forEach(([col, r]) => { x.fillStyle = col; x.beginPath(); x.arc(c, c, r, 0, 7); x.fill(); });
+  for (let i = 0; i < 160; i++) { const a = i / 160 * Math.PI * 2; x.fillStyle = i % 2 ? '#c9bdf0' : '#ffffff'; x.beginPath(); x.arc(c + Math.cos(a) * 244, c + Math.sin(a) * 244, 4, 0, 7); x.fill(); }
+});
+grano(alfTex.userData.ctx, 38);
+const neonTex = lienzo(1024, 300, (x, w, h) => {
+  x.font = '600 236px Caveat'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = x.lineCap = 'round';
+  const gr = x.createLinearGradient(170, 0, w - 170, 0); gr.addColorStop(0, '#22d3ee'); gr.addColorStop(1, '#a78bfa');
+  const ty = h / 2 + 8;
+  x.save(); x.globalAlpha = .22; x.shadowColor = '#56d8ff'; x.shadowBlur = 18; x.lineWidth = 15; x.strokeStyle = gr; x.strokeText('Danielux', w / 2, ty); x.restore();
+  x.lineWidth = 9; x.strokeStyle = gr; x.strokeText('Danielux', w / 2, ty);
+  x.lineWidth = 2.6; x.strokeStyle = 'rgba(236,250,255,.7)'; x.strokeText('Danielux', w / 2, ty);
+});
+const neonMat = new THREE.MeshBasicMaterial({ map: neonTex, transparent: true, depthWrite: false, toneMapped: false });
+const luzNeon = new THREE.PointLight('#9fd0ff', 0, 10, 1.5); scene.add(luzNeon);
+const ledMat = new THREE.MeshBasicMaterial({ color: '#00c8ff', toneMapped: false });
+const ledLuces = [0, 1].map(() => { const l = new THREE.PointLight('#00c8ff', 0, 16, 1.3); scene.add(l); return l; });
+let rackLeds = [], pilotos, vista = null;
+
+// lo que se ve por la ventana: cielo y mar calculados por píxel, con olas en perspectiva y reflejos
+const marU = { uT: { value: 0 }, uDia: { value: 0 }, uAz: { value: 0 }, uLuz: { value: new THREE.Vector3(-1, .05, 0) }, uOjo: { value: new THREE.Vector3() } };
+const marMat = new THREE.ShaderMaterial({
+  uniforms: marU,
+  vertexShader: 'varying vec3 vP; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform float uT, uDia, uAz;
+uniform vec3 uLuz, uOjo;
+varying vec3 vP;
+float h11(float n) { return fract(sin(n) * 43758.5453); }
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float h31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float ruido(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) { float v = 0., a = .5; for (int i = 0; i < 5; i++) { v += a * ruido(p); p *= 2.03; a *= .5; } return v; }
+// degradado del cielo y halo de la luna o el sol
+vec3 base(vec3 d) {
+  float e = max(d.y, 0.);
+  vec3 cN = mix(vec3(.09, .12, .24), vec3(.012, .022, .07), pow(smoothstep(0., .12, e), .6));
+  vec3 cD = mix(vec3(.62, .80, .95), vec3(.26, .52, .88), pow(smoothstep(0., .08, e), .7));
+  vec3 c = mix(cN, cD, uDia);
+  float mu = max(dot(d, uLuz), 0.);
+  c += mix(vec3(.55, .62, .85) * (pow(mu, 120.) * .18 + pow(mu, 2500.) * .35), vec3(1., .9, .7) * (pow(mu, 30.) * .25 + pow(mu, 400.) * .5), uDia);
+  return c;
+}
+// cabo lejano a la derecha de la ventana
+float costa(float rel) {
+  float m = smoothstep(.03, .09, rel) * (1. - smoothstep(.55, .8, rel));
+  return m * (.018 + .006 * sin(rel * 37.) + .003 * sin(rel * 91.) + .022 * exp(-pow((rel - .2) / .07, 2.)));
+}
+vec3 cielo(vec3 d, bool astros) {
+  vec3 c = base(d);
+  float e = max(d.y, 0.), mu = max(dot(d, uLuz), 0.);
+  if (astros) {
+    float disco = smoothstep(.99995, .999975, mu);
+    c = mix(c, mix(vec3(1.15, 1.12, 1.02), vec3(2.6, 2.2, 1.6), uDia), disco);
+    vec3 q = floor(d * 520.);
+    float hs = h31(q);
+    c += vec3(smoothstep(.9965, 1., hs) * smoothstep(.004, .03, e) * (.6 + .4 * sin(uT * 1.7 + hs * 80.)) * 1.4 * (1. - uDia));
+  }
+  if (e > 0.) {
+    vec2 p = vec2(d.x, d.z) / (e + .05) * .35 + vec2(uT * .004, 0.);
+    float n = smoothstep(.5, .82, fbm(p)) * smoothstep(0., .03, e);
+    vec3 nube = mix(vec3(.12, .15, .27) + vec3(.35, .38, .5) * pow(mu, 20.), vec3(1., .93, .84) + vec3(.2, .1, 0.) * pow(mu, 8.), uDia);
+    c = mix(c, nube, n * mix(.45, .7, uDia));
+  }
+  float rel = atan(d.z, -d.x) - uAz;
+  float hc = costa(rel);
+  if (d.y < hc && d.y > -.001) {
+    vec3 m = mix(vec3(.03, .04, .08), mix(vec3(.55, .55, .6), base(vec3(-1., 0., 0.)), .45), uDia);
+    float l = step(.82, h11(floor(rel * 2600.))) * step(d.y, .0035) * (1. - uDia);
+    c = m + vec3(1., .72, .38) * l * 1.3;
+  }
+  return c;
+}
+void main() {
+  vec3 d = normalize(vP - uOjo);
+  vec3 col;
+  if (d.y >= 0.) col = cielo(d, true);
+  else {
+    // Los reflejos se comprimen en la distancia y se deshacen en ondas cortas.
+    float fondo = max(-d.y, .0001), rel = atan(d.z, -d.x) - uAz;
+    vec2 p = vec2(rel * 3.2, 1.65) / (fondo + .043);
+    float ola = ruido(vec2(p.x * 2.8 + uT * .37, p.y * 1.8)) * .7 +
+                ruido(vec2(p.x * 4.1, p.y * 4.2 + uT * .5)) * .3;
+    float cresta = smoothstep(.5, .84, ola) * smoothstep(.001, .034, fondo);
+    vec3 azul = mix(vec3(.021, .055, .15), vec3(.065, .42, .62), uDia);
+    vec3 horizonte = mix(vec3(.17, .24, .45), vec3(.48, .71, .86), uDia);
+    col = mix(horizonte, azul, smoothstep(0., .083, fondo)) * (.94 + .12 * ola);
+    float distancia = length(d.xz - uLuz.xz);
+    float camino = exp(-distancia / (.007 + .17 * fondo));
+    col += mix(vec3(.47, .64, .95), vec3(1., .9, .71), uDia) * cresta * (.055 + 1.2 * camino);
+  }
+  gl_FragColor = vec4(pow(max(col, 0.), vec3(2.2)) * .62, 1.);
+}
+`
+});
+
+const baldaMat = mat('#ba8863', .54, 0, { map: madera });
+const negroMate = mat('#1b1f2b', .47, .24), aceroPulido = mat('#bec9db', .32, .78);
+const tapizado = tejido('#333959', '#77709d');
+const portadas = lienzo(1024, 512, (x, w, h) => {
+  const colores = ['#1ebdd9', '#4434a0', '#f7a786', '#ece7d8', '#2ba882', '#cc6338', '#283246', '#ffcd71', '#7f56c4', '#da566b', '#229993', '#e2e8f0', '#176481'];
+  for (let i = 0; i < 16; i++) {
+    x.save(); x.translate(i * 32, 0);
+    x.fillStyle = colores[i % colores.length]; x.fillRect(0, 0, 32, h);
+    x.fillStyle = i % 3 ? '#f6f1e2' : '#1c1835';
+    for (const y of [26, 34, 439]) x.fillRect(5, y, 22, 4);
+    x.fillRect(9, 461, 14, 14); x.translate(10, 61); x.rotate(Math.PI / 2);
+    x.font = '800 15px Montserrat'; x.fillText('DLX    /    VOL. ' + String(i + 1).padStart(2, '0'), 0, 0);
+    x.restore();
+  }
+  const fondo = x.createLinearGradient(512, 0, 1024, 512);
+  fondo.addColorStop(0, '#151732'); fondo.addColorStop(1, '#6249ab');
+  x.fillStyle = fondo; x.fillRect(512, 0, 512, 512);
+  x.lineWidth = 6;
+  for (let i = 0; i < 32; i++) {
+    x.strokeStyle = i < 16 ? '#b394ff' : '#45e0e5';
+    x.beginPath(); x.ellipse(771, 228, 185, 64, i * .098, 0, 7); x.stroke();
+  }
+  x.fillStyle = '#fff'; x.font = '800 36px Montserrat'; x.fillText('Danielux', 545, 470);
+  grano(x, 21, 60);
+});
+const lomoMat = mat('#fff', .56, 0, { map: portadas });
+const ventilacion = lienzo(640, 216, (x, w, h) => {
+  x.fillStyle = '#343948'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#0b0f1b';
+  for (let j = 0; j < 11; j++) for (let i = 0; i < 23; i++) {
+    x.beginPath(); x.arc(14 + i * 19 + (j % 2) * 9, 13 + j * 19, 7, 0, 7); x.fill();
+  }
+  for (let i = 0; i < 3; i++) {
+    x.fillRect(465 + 56 * i, 12, 49, 192);
+    x.fillStyle = '#69778e'; x.fillRect(475 + 56 * i, 43, 29, 94); x.fillStyle = '#0b0f1b';
+  }
+  x.fillStyle = '#00bae5'; x.fillRect(22, 154, 110, 9);
+});
+const rejillaRack = mat('#fff', .5, .28, { map: ventilacion });
+const tapaTecho = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+const tiraSilla = mat('#2bc1ec', .5, 0, { emissive: '#00c8ff', emissiveIntensity: .34 });
+const sombraSala = new THREE.MeshBasicMaterial({ color: '#0d0a19', map: sombraTex, transparent: true, depthWrite: false, opacity: .42 });
+const redMat = new THREE.MeshBasicMaterial({ toneMapped: false });
+
+const hab = new THREE.Group(); scene.add(hab);
+function montaHabitacion(L) {
+  hab.traverse(c => {
+    if (c.isMesh) c.geometry.dispose();
+    if (c.isInstancedMesh) c.dispose();
+  });
+  hab.clear();
+  // El fondo se pinta al final de los opacos. La mesa y los objetos ya han
+  // escrito en profundidad y no se sombrea lo que queda oculto tras ellos.
+  hab.renderOrder = 3; mesa.renderOrder = 2; alfombra.renderOrder = 1;
+  rackLeds = [];
+  const xl = -L.W / 2 - 1.1, xr = L.W / 2 + 3.4, zb = -L.D / 2 - .3, zf = L.D / 2 + 3;
+  const fw = xr - xl + GROSOR, fd = zf - zb + GROSOR, fx = (xl - GROSOR + xr) / 2, fz = (zb - GROSOR + zf) / 2;
+  const pon = (m, x, y, z) => { m.position.set(x, y, z); hab.add(m); return m; };
+  const bloque = (sx, sy, sz, m) => malla(new THREE.BoxGeometry(sx, sy, sz), m);
+  // suelo de tablas sobre una base
+  pon(caja(fw, .6, fd, .06, baseSueloMat), fx, SUELO_Y - .3, fz);
+  tablas.repeat.set(fw / 7, fd / 7);
+  const tab = new THREE.Mesh(new THREE.PlaneGeometry(fw - .02, fd - .02), tablasMat); tab.rotation.x = -Math.PI / 2; tab.receiveShadow = true; pon(tab, fx, SUELO_Y + .002, fz);
+  const bajoMesa = new THREE.Mesh(new THREE.PlaneGeometry(L.W * 1.36, L.D * 1.59), sombraSala);
+  bajoMesa.rotation.x = -Math.PI / 2; pon(bajoMesa, 0, SUELO_Y + .009, .1);
+  // techo invisible: solo da sombra, para que el sol entre únicamente por la ventana
+  const techo = new THREE.Mesh(new THREE.BoxGeometry(fw + 8, .3, fd + 8), tapaTecho);
+  techo.castShadow = true; pon(techo, fx, ALTO + .15, fz);
+  // pared del fondo
+  const alto = ALTO - SUELO_Y + .6, yC = (ALTO + SUELO_Y - .6) / 2;
+  pon(bloque(xr - xl + GROSOR, alto, GROSOR, fondoMat), (xl - GROSOR + xr) / 2, yC, zb - GROSOR / 2);
+  // pared izquierda con ventana
+  const winW = Math.min(6.4, (zf - zb) * .44), winZc = zb + (zf - zb) * .37, winY0 = 1.4, winY1 = 7.4;
+  const winZ0 = winZc - winW / 2, winZ1 = winZc + winW / 2, winYc = (winY0 + winY1) / 2, winH = winY1 - winY0, xW = xl - GROSOR / 2;
+  const trozo = (z0, z1, y0, y1) => pon(bloque(GROSOR, y1 - y0, z1 - z0, paredMat), xW, (y0 + y1) / 2, (z0 + z1) / 2);
+  trozo(zb, winZ0, SUELO_Y - .6, ALTO); trozo(winZ1, zf, SUELO_Y - .6, ALTO);
+  trozo(winZ0, winZ1, SUELO_Y - .6, winY0); trozo(winZ0, winZ1, winY1, ALTO);
+  const fr = .14, pf = GROSOR + .1, marco = (sx, sy, sz, y, z) => pon(bloque(sx, sy, sz, marcoMat), xW, y, z);
+  marco(pf, fr, winW, winY0 + fr / 2, winZc); marco(pf, fr, winW, winY1 - fr / 2, winZc);
+  marco(pf, winH - 2 * fr, fr, winYc, winZ0 + fr / 2); marco(pf, winH - 2 * fr, fr, winYc, winZ1 - fr / 2);
+  marco(.15, .09, winW - fr * 2, winYc, winZc); marco(.15, winH - fr * 2, .09, winYc, winZc);
+  pon(bloque(GROSOR + .7, .12, winW + .5, marcoMat), xW + .1, winY0 - .06, winZc);
+  // rodapiés
+  pon(bloque(xr - xl, .4, .08, zocaloMat), (xl + xr) / 2, SUELO_Y + .2, zb + .04);
+  pon(bloque(.08, .4, zf - zb, zocaloMat), xl + .04, SUELO_Y + .2, (zb + zf) / 2);
+  // Perfil de la ventana, junquillos interiores y manilla.
+  for (const z of [winZ0 + .19, winZc, winZ1 - .19]) {
+    pon(caja(.075, winH - .22, .066, .02, zocaloMat, 1), xW + .09, winYc, z);
+  }
+  for (const y of [winY0 + .18, winYc, winY1 - .18])
+    pon(caja(.076, .073, winW - .19, .02, zocaloMat, 1), xW + .09, y, winZc);
+  pon(caja(.18, .07, .08, .02, patasMat, 1), xW + .195, winYc - .52, winZc);
+  pon(caja(.076, .32, .073, .03, patasMat, 1), xW + .27, winYc - .62, winZc);
+  pon(caja(.9, .084, winW + .28, .038, zocaloMat), xW + .1, winY0 - .16, winZc);
+  // Cantos de la mesa, bastidor y niveladores.
+  pon(placa(L.W - .15, .043, L.D - .15, .172, patasMat, .01), 0, -.444, 0);
+  for (const s of [-1, 1]) {
+    pon(caja(L.W - 1.1, .27, .16, .025, patasMat, 1), 0, -.58, s * (L.D / 2 - .55));
+    pon(caja(.16, .27, L.D - 1.1, .025, patasMat, 1), s * (L.W / 2 - .55), -.58, 0);
+    for (const k of [-1, 1])
+      pon(torno([[.19, 0], [.19, .08], [.144, .12], [0, .12]], patasMat, 16), s * (L.W / 2 - .55), SUELO_Y, k * (L.D / 2 - .55));
+  }
+  // patas de la mesa
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) pon(caja(.3, -.45 - SUELO_Y, .3, .04, patasMat), sx * (L.W / 2 - .55), (SUELO_Y - .45) / 2, sz * (L.D / 2 - .55));
+  pon(caja(L.W - 1.1, .2, .12, .03, patasMat), 0, SUELO_Y + 1.3, -(L.D / 2 - .55));
+  // neón con el nombre
+  const nW = Math.min(6.2, L.W * .52), nH = nW * 300 / 1024;
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(nW, nH), neonMat); neon.renderOrder = 2; pon(neon, -L.W * .1, 5.9, zb + .05);
+  luzNeon.position.set(neon.position.x, 5.5, zb + 1.5);
+  // Estantería. Los lomos y la portada comparten una textura y una llamada.
+  const eW = Math.min(4.8, L.W * .36), ex = L.W / 2 - eW / 2 - .3, ey = 3.95, ez = zb + .58;
+  pon(caja(eW, .14, 1.15, .03, baldaMat), ex, ey, ez);
+  const fondo = penumbra.userData.ctx;
+  fondo.save();
+  const grad = fondo.createLinearGradient(0, 0, 512, 0);
+  grad.addColorStop(0, '#818191'); grad.addColorStop(.21, '#fff'); grad.addColorStop(1, '#e8e9f4');
+  fondo.fillStyle = grad; fondo.fillRect(0, 0, 512, 512);
+  fondo.fillStyle = '#0a0a18'; fondo.shadowColor = '#11102994'; fondo.shadowOffsetX = 600;
+  fondo.shadowBlur = 12; fondo.shadowOffsetY = 6;
+  fondo.fillRect(512 * (ex - eW / 2 - xl + GROSOR) / fw - 600, 512 * (ALTO - ey) / alto, 512 * eW / fw, 9);
+  const bajo = fondo.createLinearGradient(0, 240, 0, 512);
+  bajo.addColorStop(0, '#11112400'); bajo.addColorStop(1, '#11112496');
+  fondo.fillStyle = bajo; fondo.fillRect(0, 0, 512, 512);
+  fondo.restore(); penumbra.needsUpdate = true;
+  for (const k of [-1, 1]) {
+    const x = ex + k * (eW / 2 - .43);
+    pon(caja(.08, .51, .08, .014, patasMat, 1), x, ey - .29, zb + .065);
+    pon(caja(.08, .066, .95, .014, patasMat, 1), x, ey - .1, zb + .48);
+    pon(caja(.048, .057, .78, .016, patasMat, 1), x, ey - .32, zb + .38).rotation.x = -.59;
+  }
+  const caratula = (w, h, d, x, z, u, ancho) => {
+    const album = caja(w, h, d, .008, lomoMat, 1), uv = album.geometry.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setX(j, (u + 1 + uv.getX(j) * (ancho - 2)) / 1024);
+    // Deja el título en el lomo. Los laterales de los discos apilados son lisos.
+    if (ancho === 32) {
+      const n = album.geometry.attributes.normal;
+      for (let j = 0; j < uv.count; j++) if (n.getZ(j) < .7) uv.setXY(j, (u + 4) / 1024, .58);
+    }
+    pon(album, x, ey + .07 + h / 2, z);
+  };
+  let px = ex - eW / 2 + .135;
+  const limite = ex + eW * .5 - 2.45;
+  for (let i = 0; px < limite - .06; i++) {
+    const w = .075 + (i % 3) * .026;
+    caratula(w, 1.16 + .045 * Math.cos(i * 3.8), 1.042, px + w / 2, ez + .037 * Math.sin(i * 3), (i % 16) * 32, 32);
+    px += w + .009;
+  }
+  caratula(1.13, 1.13, .065, ex + eW / 2 - 1.77, ez + .33, 512, 512);
+  pon(caja(1.19, .053, .31, .018, patasMat), ex + eW / 2 - 1.77, ey + .092, ez + .33);
+  for (const s of [-1, 1]) pon(caja(.047, .55, .055, .012, patasMat, 1),
+    ex + eW / 2 - 1.77 + s * .36, ey + .376, ez + .273);
+  // Monitor de dos vías, suspensión de goma y cúpula del tweeter.
+  const ax = ex + eW / 2 - .58;
+  pon(caja(.82, 1.22, .89, .055, negroMate), ax, ey + .68, ez);
+  for (const [y, r] of [[.51, .28], [1.035, .105]]) {
+    const pieza = (perfil, m) => {
+      const cono = torno(perfil, m, 28);
+      cono.scale.set(r, r, r); cono.rotation.x = Math.PI / 2; pon(cono, ax, ey + y, ez + .447);
+    };
+    pieza([[1.1, 0], [1.08, .07], [.96, .08], [.93, 0]], aceroPulido);
+    pieza([[.98, 0], [.86, .16], [.74, .11], [.41, .02], [.28, .13], [0, .21]], patasMat);
+  }
+  pon(caja(.084, .019, .025, .006, ledMat, 1), ax, ey + .135, ez + .45);
+  // tira LED en lo alto de las paredes
+  pon(new THREE.Mesh(new THREE.BoxGeometry(xr - xl, .05, .05), ledMat), (xl + xr) / 2, ALTO - .35, zb + .06);
+  pon(new THREE.Mesh(new THREE.BoxGeometry(.05, .05, zf - zb), ledMat), xl + .06, ALTO - .35, (zb + zf) / 2);
+  ledLuces[0].position.set((xl + xr) / 2, ALTO - 1, zb + 1.3); ledLuces[1].position.set(xl + 1.3, ALTO - 1, (zb + zf) / 2 + 1);
+  // Rack. Un único buffer de color para los veinte pilotos independientes.
+  const rk = new THREE.Group(); rk.rotation.y = -.22; pon(rk, L.W / 2 + 1.86, SUELO_Y, zb + 1.5);
+  const dentro = (m, x, y, z) => { m.position.set(x, y, z); rk.add(m); return m; };
+  dentro(caja(1.9, 4.4, 2.2, .06, negroMate), 0, 2.2, 0);
+  for (const x of [-.876, .876]) {
+    dentro(caja(.077, 4.24, .12, .02, patasMat), x, 2.2, 1.12);
+    for (let j = 0; j < 11; j++) dentro(bloque(.043, .07, .023, aceroPulido), x, .24 + j * .39, 1.183);
+  }
+  pilotos = new THREE.InstancedMesh(new THREE.BoxGeometry(.085, .064, .026), redMat, 20);
+  rk.add(pilotos);
+  const colores = ['#34d399', '#34d399', '#ffb347', '#00c8ff'].map(c => new THREE.Color(c));
+  for (let i = 0; i < 5; i++) {
+    const y = .62 + i * .78;
+    dentro(caja(1.64, .72, .097, .02, patasMat, 1), 0, y, 1.14);
+    dentro(new THREE.Mesh(new THREE.PlaneGeometry(1.52, .53), rejillaRack), 0, y, 1.193);
+    for (const x of [-.775, .775]) dentro(caja(.038, .419, .14, .016, aceroPulido, 1), x, y, 1.232);
+    for (let j = 0; j < 4; j++) {
+      pilotos.setMatrixAt(rackLeds.length, new THREE.Matrix4().makeTranslation(-.665 + j * .134, y + .14, 1.207));
+      rackLeds.push({ col: colores[j], on: (j + i) % 3 !== 2 });
+    }
+  }
+
+  alfMat.map = alfTex;
+  const alf = new THREE.Mesh(new THREE.CircleGeometry(3.3, 80), alfMat); alf.rotation.x = -Math.PI / 2; alf.receiveShadow = true;
+  pon(alf, L.W * .08, SUELO_Y + .025, L.D / 2 + 1.5);
+  pon(torno([[3.31, 0], [3.31, .012], [3.3, .025]], tapizado, 80), L.W * .08, SUELO_Y, L.D / 2 + 1.5);
+  const silla = new THREE.Group(); silla.rotation.y = -1.98; pon(silla, L.W / 2 + 1.15, SUELO_Y, L.D * .1);
+  const une = (m, x, y, z) => { m.position.set(x, y, z); silla.add(m); return m; };
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2;
+    const radio = une(new THREE.Group(), 0, 0, 0); radio.rotation.y = -a;
+    const pie = caja(1.56, .149, .191, .055, negroMate, 1);
+    pie.position.set(.78, .426, 0); pie.rotation.z = -.091; radio.add(pie);
+    for (const k of [-1, 1]) {
+      const rueda = torno([[0,-.055],[.14,-.055],[.17,-.03],[.17,.029],[.14,.055],[0,.055]], negroMate, 14);
+      rueda.rotation.x = Math.PI / 2; rueda.position.set(1.5, .17, k * .07); radio.add(rueda);
+    }
+  }
+  une(torno([[.19, .32], [.18, .99], [.156, 1.11], [.144, 1.95], [0, 1.95]], negroMate), 0, 0, 0);
+  une(torno([[.107, 1.94], [.107, 2.64], [.34, 2.78]], aceroPulido), 0, 0, 0);
+  une(placa(3.14, .17, 2.98, .55, negroMate, .06), 0, 2.788, 0);
+  une(placa(3.16, .465, 3.04, .54, tapizado, .17), 0, 3.09, 0);
+  for (const k of [-1, 1]) {
+    une(caja(.15, 1.14, .23, .052, negroMate), k * 1.53, 3.41, -.096);
+    une(placa(.381, .164, 1.57, .15, negroMate, .057), k * 1.53, 4, -.096);
+    une(caja(.139, 1.72, .149, .041, patasMat), k * .769, 3.63, -1.435).rotation.x = -.11;
+  }
+  const respaldo = une(new THREE.Group(), 0, 5.18, -1.534); respaldo.rotation.x = -.132;
+  const cojin = (w, h, d, r, m, y, z) => {
+    const c = placa(w, d, h, r, m, .061);
+    c.rotation.x = Math.PI / 2; c.position.set(0, y, z); respaldo.add(c);
+  };
+  cojin(3.027, 3.59, .253, .57, negroMate, 0, 0);
+  cojin(2.897, 3.426, .33, .53, tapizado, 0, .185);
+  cojin(2.88, 3.375, .034, .527, tiraSilla, 0, -.117);
+  cojin(2.785, 3.289, .116, .48, tapizado, 0, -.095);
+  cojin(1.827, .81, .465, .32, tapizado, 1.256, .224);
+  cojin(1.17, .086, .038, .039, tiraSilla, 1.189, -.15);
+  // vistas
+  vista = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), marMat); vista.rotation.y = Math.PI / 2; pon(vista, xl - GROSOR + .01, winYc, winZc);
+  fusiona(hab, [vista, pilotos]);
+  hab.userData = { xl, xr, zb, zf, winYc, winZc, winW, winH, winY1, winZ1, neonX: neon.position.x, neonTop: 5.9 + nH / 2, estX: ex + eW / 2, estTop: ey + 1.2 };
+  suelo.position.set(fx + .6, SUELO_Y - .62, fz + .4); suelo.scale.set(fw * 1.22, fd * 1.28, 1);
+}
+
+/* ---------- objetos ---------- */
+const objetos = {};            // id -> grupo interactivo
+const tocables = [];           // mallas para el raycast
+function registra(g, id) {
+  g.userData.id = id; objetos[id] = g;
+  g.traverse(c => { if (c.isMesh) { c.userData.obj = id; tocables.push(c); } });
+  scene.add(g); return g;
+}
+function decora(g) { scene.add(g); return g; }
+
+// portátil
+let pantallaTex, pantallaMat, luzPantalla;
+// Las dos carcasas comparten el cepillado fino y la junta de vidrio.
+const satinado = lienzo(256, 256, (x, w, h) => {
+  const img = x.createImageData(w, h);
+  let seed = 59;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let j = 0; j < h; j++) {
+    const veta = 182 + rnd() * 40;
+    for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4;
+      img.data[k + 1] = veta + rnd() * 32;
+      img.data[k + 3] = 255;
+    }
+  }
+  x.putImageData(img, 0, 0);
+}, false);
+const aluminio = mat('#c8d0dc', .42, .69, { roughnessMap: satinado });
+const junta = mat('#090c12', .42, .12);
+const vidrio = fisico('#080b13', .25, .08, { clearcoat: .44, clearcoatRoughness: .19 });
+
+function portatil() {
+  const g = new THREE.Group();
+  pon(g, placa(2.94, .026, 1.99, .12, junta, .012), 0, .013, 0);
+  pon(g, placa(3, .091, 2.05, .12, aluminio, .018), 0, .055, 0);
+
+  // Un único atlas de serigrafía para todas las teclas, incluso las de distinto ancho.
+  const ancho = 2.54, paso = ancho / 15, z0 = -.877;
+  const filas = [
+    [['esc', 1.5], ...Array.from({ length: 12 }, (_, i) => 'F' + (i + 1)), ['◉', 1.5]],
+    [..."º1234567890'¡", ['←', 2]],
+    [['tab', 1.5], ...'QWERTYUIOP`+', ['Ç', 1.5]],
+    [['bloq', 1.75], ...'ASDFGHJKLÑ´', ['intro', 2.25]],
+    [['⇧', 1.25], ...'<ZXCVBNM,.-', ['⇧', 2.75]],
+    ['fn', 'ctrl', ['alt', 1.25], ['cmd', 1.5], ['', 4.5], ['cmd', 1.5], ['alt', 1.25], '←', '↕', '→']
+  ];
+  const piezas = filas.flatMap((fila, i) => {
+    let u = 0;
+    return fila.map(tecla => {
+      const [txt, n] = Array.isArray(tecla) ? tecla : [tecla, 1];
+      const pieza = { txt, n, u, i };
+      u += n;
+      return pieza;
+    });
+  });
+  const atlas = lienzo(1536, 600, (x, w, h) => {
+    x.fillStyle = '#222734'; x.fillRect(0, 0, w, h);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (const { txt, n, u, i } of piezas) {
+      x.fillStyle = txt === '◉' ? '#54dfff' : '#e5ebf5';
+      x.font = !i || txt.length > 1 ? '600 20px Inter, sans-serif' : '600 28px Inter, sans-serif';
+      x.fillText(txt, (u + n / 2) * w / 15, (i + .5) * h / 6);
+    }
+  });
+  const grafito = mat('#ffffff', .53, 0, { map: atlas, emissive: '#ddeaff', emissiveMap: atlas, emissiveIntensity: .23 });
+  pon(g, placa(2.57, .007, .979, .045, junta, .003), 0, .103, -.4);
+  const moldes = new Map();
+  for (const { n, u, i } of piezas) {
+    const alto = i ? paso : .106, z = z0 + (i ? .106 + paso * (i - .5) : .053);
+    const molde = n + '/' + alto;
+    if (!moldes.has(molde)) moldes.set(molde, placa(n * paso - .014, .027, alto - .014, .023, grafito, .006, 2).geometry);
+    const geo = moldes.get(molde).clone(), uv = geo.attributes.uv;
+    for (let j = 0; j < uv.count; j++) uv.setXY(j, (u + uv.getX(j) * n) / 15, (5 - i + uv.getY(j)) / 6);
+    pon(g, malla(geo, grafito), -ancho / 2 + (u + n / 2) * paso, .119, z);
+  }
+  // Rejillas microperforadas, puertos y muesca de apertura.
+  const rejilla = lienzo(80, 640, (x, w, h) => {
+    x.fillStyle = '#a0a5b0'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#171a22';
+    for (let y = 5; y < h; y += 10) for (let i = 5; i < w; i += 10) {
+      x.beginPath(); x.arc(i, y, 3.1, 0, Math.PI * 2); x.fill();
+    }
+  });
+  const altavoz = mat('#fff', .4, .58, { map: rejilla });
+  for (const lado of [-1, 1]) {
+    pon(g, plano(.104, .867, altavoz), lado * 1.386, .102, -.4);
+    for (const z of [-.721, -.512]) pon(g, caja(.01, .032, .132, .004, junta, 1), lado * 1.496, .058, z);
+  }
+  pon(g, caja(.53, .014, .009, .004, junta, 1), 0, .081, 1.021);
+  pon(g, placa(1.205, .005, .701, .057, mat('#586171', .35, .58), .002), 0, .102, .55);
+  pon(g, placa(1.18, .007, .676, .045, mat('#adb7c6', .4, .43), .003), 0, .105, .55);
+
+  const bis = new THREE.Group();
+  pon(g, bis, 0, .12, -.975); bis.rotation.x = -.3;
+  const eje = (x, r, largo, m) => {
+    const me = malla(new THREE.CylinderGeometry(r, r, largo, 20), m);
+    pon(g, me, x, bis.position.y, bis.position.z).rotation.z = Math.PI / 2;
+  };
+  eje(0, .044, 2.19, junta);
+  for (const s of [-1, 1]) eje(s * 1.192, .048, .196, aluminio);
+  pon(bis, placa(3, .056, 2, .101, aluminio, .012), 0, 1, 0).rotation.x = Math.PI / 2;
+  pon(bis, placa(2.96, .011, 1.96, .084, vidrio), 0, 1, .032).rotation.x = Math.PI / 2;
+  const camara = malla(new THREE.CylinderGeometry(.021, .023, .004, 16), aluminio);
+  pon(bis, camara, 0, 1.943, .039).rotation.x = Math.PI / 2;
+  const lente = malla(new THREE.SphereGeometry(.017, 16, 8), vidrio);
+  pon(bis, lente, 0, 1.943, .041).scale.z = .3;
+  pantallaTex = lienzo(1024, 640, () => { });
+  pantallaMat = mat('#000000', .55, 0, { emissive: '#ffffff', emissiveMap: pantallaTex });
+  pon(bis, placa(2.82, .006, 1.7625, .036, pantallaMat, .002), 0, 1.024, .039).rotation.x = Math.PI / 2;
+  luzPantalla = new THREE.PointLight('#79d4ff', 0, 7, 1.8);
+  pon(bis, luzPantalla, 0, .8, 1.9);
+  g.userData.ancla = ancla(bis, 0, 2.3, 0);
+  fusiona(g);
+  return registra(g, 'portatil');
+}
+// código que se va escribiendo en la pantalla
+const CODIGO = [
+  [['// escritorio.js · danielux.es', '#64708c']],
+  [],
+  [['const ', '#c792ea'], ['daniel', '#82aaff'], [' = {', '#c8d3f5']],
+  [['  musica: ', '#c8d3f5'], ["'Danielux'", '#c3e88d'], [',', '#c8d3f5']],
+  [['  web: ', '#c8d3f5'], ["'fullstack'", '#c3e88d'], [',', '#c8d3f5']],
+  [['  stack: [', '#c8d3f5'], ["'Linux'", '#c3e88d'], [', ', '#c8d3f5'], ["'Java'", '#c3e88d'], [', ', '#c8d3f5'], ["'JS'", '#c3e88d'], ['],', '#c8d3f5']],
+  [['  disponible: ', '#c8d3f5'], ['true', '#ff966c']],
+  [['};', '#c8d3f5']],
+  [],
+  [['function ', '#c792ea'], ['crear', '#82aaff'], ['(idea) {', '#c8d3f5']],
+  [['  return ', '#c792ea'], ['musica', '#82aaff'], ['(idea) + ', '#c8d3f5'], ['codigo', '#82aaff'], ['(idea);', '#c8d3f5']],
+  [['}', '#c8d3f5']]
+];
+const TOTAL = CODIGO.reduce((n, l) => n + l.reduce((a, [s]) => a + s.length, 0) + 1, 0);
+function pintaPantalla(chars, cursor) {
+  const x = pantallaTex.userData.ctx, w = 1024, h = 640;
+  x.fillStyle = '#0d1220'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#151c2e'; x.fillRect(0, 0, w, 54);
+  ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(30 + i * 26, 27, 8, 0, 7); x.fill(); });
+  x.fillStyle = '#0d1220'; x.beginPath(); x.roundRect(120, 12, 230, 42, [10, 10, 0, 0]); x.fill();
+  x.font = '500 21px Inter'; x.fillStyle = '#c8d3f5'; x.fillText('escritorio.js', 146, 40);
+  x.font = '500 27px ui-monospace, Menlo, Consolas, monospace';
+  let quedan = chars, cx = 80, cy = 102, hecho = false;
+  CODIGO.forEach((linea, i) => {
+    if (hecho) return;
+    const y = 102 + i * 41;
+    x.fillStyle = '#3b4560'; x.fillText(String(i + 1).padStart(2, ' '), 22, y);
+    let xx = 80;
+    for (const [s, c] of linea) {
+      if (quedan <= 0) break;
+      const parte = s.slice(0, quedan); quedan -= parte.length;
+      x.fillStyle = c; x.fillText(parte, xx, y); xx += x.measureText(parte).width;
+    }
+    cx = xx; cy = y;
+    if (quedan <= 0) hecho = true;
+    quedan -= 1;
+  });
+  if (cursor) { x.fillStyle = '#00c8ff'; x.fillRect(cx + 2, cy - 24, 14, 30); }
+  pantallaTex.needsUpdate = true;
+}
+
+// móvil con una web en pantalla
+function movil() {
+  const g = new THREE.Group();
+  pon(g, placa(.8, .075, 1.6, .13, aluminio, .012, 8), 0, .0375, 0);
+  pon(g, placa(.789, .014, 1.589, .124, vidrio, .005, 8), 0, .078, 0);
+  for (const [lado, z, largo] of [[1, -.188, .19], [-1, -.403, .13], [-1, -.235, .13]]) {
+    pon(g, caja(.018, .027, largo, .007, aluminio), lado * .403, .04, z);
+  }
+  const agujero = new THREE.CylinderGeometry(.009, .009, .005, 8);
+  for (const s of [-1, 1]) {
+    for (const z of [-.551, .551]) pon(g, caja(.005, .053, .012, .001, junta, 1), s * .398, .038, z);
+    for (let i = 0; i < 5; i++) pon(g, malla(agujero, junta), s * (.124 + .031 * i), .0375, .799).rotation.x = Math.PI / 2;
+  }
+  pon(g, caja(.136, .034, .007, .002, junta, 1), 0, .0375, .798);
+
+  const t = lienzo(360, 740, (x, w, h) => {
+    const gr = x.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
+    const rect = (color, a, b, ancho, alto, r) => {
+      x.fillStyle = color; x.beginPath(); x.roundRect(a, b, ancho, alto, r); x.fill();
+    };
+    rect('#080d1a', 0, 0, w, h, 0);
+    x.fillStyle = '#dde4f0'; x.font = '600 15px Inter'; x.fillText('9:41', 35, 29);
+    rect('#000', 135, 9, 90, 27, 16); rect('#203753', 201, 16, 13, 13, 7); rect('#6591c6', 204, 18, 4, 4, 2);
+    for (let i = 0; i < 4; i++) rect('#dde4f0', 266 + i * 6, 26 - i * 3, 4, 4 + i * 3, 1);
+    rect('#dde4f0', 298, 18, 23, 12, 3); rect('#dde4f0', 322, 21, 2, 6, 1);
+    x.font = '800 23px Montserrat'; x.fillText('Danielux', 26, 85);
+    for (let i = 0; i < 3; i++) rect('#dde4f0', 302, 65 + i * 8, 30, 3, 1);
+    x.font = '800 51px Montserrat'; x.fillText('Tu web,', 24, 178);
+    x.fillStyle = gr; x.fillText('a medida', 24, 232);
+    x.fillStyle = '#adbad2'; x.font = '500 18px Inter'; x.fillText('Diseño y desarrollo web', 26, 276);
+    rect(gr, 26, 308, 192, 50, 14);
+    x.fillStyle = '#fff'; x.font = '700 19px Montserrat'; x.fillText('Ver demos   →', 46, 340);
+    // Muestras de diseño, dibujadas a la misma escala que el resto de la web.
+    ['Música', 'Juegos', 'Webs', 'Proyectos'].forEach((txt, i) => {
+      const a = 26 + i % 2 * 162, b = 396 + Math.floor(i / 2) * 154;
+      rect('#151d31', a, b, 146, 136, 14);
+      x.save(); rect('#0b1120', a + 8, b + 8, 130, 86, 9); x.clip();
+      x.strokeStyle = ['#00c8ff', '#a887ff', '#ff997a', '#45e5ba'][i];
+      x.lineWidth = 3;
+      for (let j = 0; j < 18; j++) {
+        x.beginPath(); x.ellipse(a + 42 + j * 4, b + 53, 21 + j, 51, j * .07 + i * .8, 0, Math.PI * 2); x.stroke();
+      }
+      x.restore();
+      x.fillStyle = '#dde4f0'; x.font = '600 16px Inter'; x.fillText(txt, a + 13, b + 120);
+    });
+    rect('#dde4f0', 122, 723, 116, 5, 3);
+  });
+  const oled = mat('#000000', .32, 0, { emissive: '#ffffff', emissiveMap: t });
+  pon(g, placa(.741, .004, 1.529, .103, oled, .001, 8), 0, .086, 0);
+  g.userData.ancla = ancla(g, 0, .3, -.95);
+  fusiona(g);
+  return registra(g, 'movil');
+}
+// teclado MIDI con pads
+const teclas = [], pads = [];
+let oledTex;
+// Una instancia por control y una llamada por molde. El color de instancia
+// representa luz emitida, independiente del acabado de la tecla o la goma.
+const bancos = [], emision = new THREE.Color();
+function agrupaControles(g) {
+  const moldes = new Map();
+  for (const tecla of [...teclas, ...pads]) {
+    const geo = tecla.geometry;
+    if (!moldes.has(geo)) moldes.set(geo, []);
+    moldes.get(geo).push(tecla);
+    tecla.removeFromParent();
+    tecla.userData.obj = 'teclado';
+  }
+  for (const [geo, controles] of moldes) {
+    const m = controles[0].material.clone();
+    m.emissive.set(0);
+    m.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>',
+        'totalEmissiveRadiance += vColor.rgb;');
+    };
+    const banco = new THREE.InstancedMesh(geo, m, controles.length);
+    banco.castShadow = banco.receiveShadow = true;
+    banco.userData.controles = controles;
+    bancos.push(banco); g.add(banco);
+  }
+  actualizaControles();
+}
+function actualizaControles() {
+  for (const banco of bancos) {
+    const controles = banco.userData.controles;
+    for (let i = 0; i < controles.length; i++) {
+      const t = controles[i];
+      t.updateMatrix();
+      banco.setMatrixAt(i, t.matrix);
+      banco.setColorAt(i, emision.copy(t.material.emissive).multiplyScalar(t.material.emissiveIntensity));
+    }
+    banco.instanceMatrix.needsUpdate = banco.instanceColor.needsUpdate = true;
+  }
+}
+
+// Los cuatro recortes posibles de una blanca se reutilizan en las dos octavas.
+function geometriaTecla(negra, izquierda, derecha) {
+  const contorno = new THREE.Shape();
+  if (negra) {
+    // Perfil longitudinal: nariz inclinada y talón encajado bajo el panel.
+    contorno.moveTo(-.244, 0);
+    contorno.lineTo(.455, 0); contorno.lineTo(.455, .071);
+    contorno.lineTo(.362, .218); contorno.lineTo(-.244, .226);
+    const geo = new THREE.ExtrudeGeometry(contorno, {
+      depth: .116, bevelThickness: .014, bevelSize: .014, bevelSegments: 3
+    });
+    return toCreasedNormals(geo.translate(0, 0, -.058).rotateY(-Math.PI / 2), 1);
+  }
+  const iz = izquierda ? -.048 : -.129, de = derecha ? .048 : .129;
+  contorno.moveTo(-.129, -.887); contorno.lineTo(.129, -.887);
+  contorno.lineTo(.129, -.494);
+  if (derecha) contorno.lineTo(de, -.494);
+  contorno.lineTo(de, .239); contorno.lineTo(iz, .239);
+  if (izquierda) contorno.lineTo(iz, -.494);
+  contorno.lineTo(-.129, -.494);
+  const geo = new THREE.ExtrudeGeometry(contorno, {
+    depth: .128, bevelThickness: .009, bevelSize: .009, bevelSegments: 2
+  });
+  geo.rotateX(-Math.PI / 2);
+  const { position, uv } = geo.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + position.getX(i) / .29, (.9 - position.getZ(i)) / 1.15);
+  return toCreasedNormals(geo, 1);
+}
+
+function teclado() {
+  const g = new THREE.Group();
+  const ABS = fisico('#dfdfdb', .38, .06, { clearcoat: .18, clearcoatRoughness: .34 });
+  const grafito = mat('#262938', .39, .24), goma = mat('#101321', .73);
+  const acero = mat('#bac3cf', .28, .76), tinta = mat('#f0efea', .44);
+  const pieza = (mesh, x, y, z) => pon(g, mesh, x, y, z);
+  const panel = (w, h, d, r, m, x, y, z, b) => pieza(placa(w, h, d, r, m, b), x, y, z);
+  for (const x of [-2.84, 2.84]) for (const z of [-.77, .77])
+    pieza(malla(new THREE.CylinderGeometry(.11, .1, .032, 12), goma), x, .016, z);
+  panel(6.23, .124, 1.89, .14, grafito, 0, .094, 0, .035);
+  panel(6.3, .11, 1.95, .15, ABS, 0, .198, 0, .026);
+  panel(6.3, .053, .692, .12, ABS, 0, .278, -.628, .015);
+  panel(1.686, .055, 1.333, .116, ABS, -2.307, .277, .308, .015);
+  for (const x of [-1.43, 3.09]) panel(.115, .085, 1.31, .052, ABS, x, .294, .307, .015);
+  panel(4.427, .011, 1.218, .034, goma, .83, .257, .324);
+  panel(4.407, .01, .024, .009, mat('#813c54'), .83, .266, -.258);
+  // El fieltro y los flancos de las negras oscurecen ligeramente los recortes.
+  const sombraTecla = (iz, de) => lienzo(64, 256, (x, w, h) => {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+    const gr = x.createLinearGradient(0, 0, 0, 60);
+    gr.addColorStop(0, '#0005'); gr.addColorStop(1, '#0000');
+    x.fillStyle = gr; x.fillRect(0, 0, w, h);
+    x.shadowColor = '#191420b0'; x.shadowBlur = 12; x.shadowOffsetX = 100;
+    for (const lado of [0, 1]) {
+      if (lado ? de : iz) x.fillRect((lado ? 47 : -20) - 100, -10, 37, 168);
+    }
+    const canto = x.createLinearGradient(0, 0, w, 0);
+    for (const p of [0, 1]) canto.addColorStop(p, '#14172070');
+    for (const p of [.12, .88]) canto.addColorStop(p, '#14172000');
+    x.fillStyle = canto; x.fillRect(0, 0, w, h);
+  });
+  const geos = new Map(), x0 = -1.345, kw = .29;
+  const esNegra = m => [1, 3, 6, 8, 10].includes(m % 12);
+  let wi = 0;
+  for (let m = 48; m <= 72; m++) {
+    const negra = esNegra(m), iz = esNegra(m - 1), de = m < 72 && esNegra(m + 1);
+    const tipo = negra ? 4 : Number(iz) + Number(de) * 2;
+    if (!geos.has(tipo)) geos.set(tipo, {
+      geo: geometriaTecla(negra, iz, de), map: negra ? null : sombraTecla(iz, de)
+    });
+    const { geo, map } = geos.get(tipo);
+    const plastico = fisico(negra ? '#141520' : '#f8f6f1', negra ? .38 : .32, 0,
+      { map, clearcoat: .31, clearcoatRoughness: .23 });
+    const k = pieza(malla(geo, plastico), x0 + (wi + (negra ? 0 : .5)) * kw, .285, 0);
+    if (!negra) wi++;
+    Object.assign(k.userData, { nota: m, y0: k.position.y, pulsa: 0, negra });
+    teclas.push(k);
+  }
+
+  const padG = placa(.313, .071, .313, .056, goma, .018).geometry;
+  const rueda = torno([[.095, 0], [.109, .022], [.104, .135], [.093, .147], [0, .147]], grafito, 48).geometry;
+  const pos = rueda.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    if (Math.floor(i / 5) % 2) pos.setXYZ(i, pos.getX(i) * .93, pos.getY(i), pos.getZ(i) * .93);
+  }
+  rueda.computeVertexNormals();
+  for (let i = 0; i < 4; i++) {
+    const x = -2.862 + i * .377;
+    pieza(torno([[.121, 0], [.121, .014], [.11, .022], [0, .022]], acero, 28), x, .304, -.589);
+    pieza(malla(rueda, grafito), x, .32, -.589);
+    const a = [-1.93, .69, 2.05, -.4][i];
+    const marca = pieza(caja(.015, .009, .067, .003, tinta, 1), x + .058 * Math.sin(a), .468, -.589 - .058 * Math.cos(a));
+    marca.rotation.y = -a;
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = -2.862 + (i % 4) * .377, z = -.013 + Math.floor(i / 4) * .414;
+    const color = i % 2 ? '#915bff' : '#00caff';
+    panel(.354, .018, .354, .07, grafito, x, .313, z);
+    const p = pieza(malla(padG, fisico('#283246', .54, 0, {
+      emissive: color, emissiveIntensity: .2, clearcoat: .16, clearcoatRoughness: .5
+    })), x, .35, z);
+    Object.assign(p.userData, { pad: i, golpe: 0, color });
+    pads.push(p);
+  }
+
+  // Serigrafía en una sola lámina. Las marcas rodean el giro útil de cada mando.
+  const rotulos = lienzo(2520, 780, x => {
+    x.translate(1260, 390); x.scale(4, 4); x.textAlign = 'center';
+    x.fillStyle = '#30364b'; x.strokeStyle = '#686d80';
+    for (let i = 0; i < 4; i++) {
+      const px = -286.2 + i * 37.7;
+      for (let j = -8; j <= 8; j++) {
+        x.save(); x.translate(px, -58.9); x.rotate(j * .31);
+        x.fillRect(-.46, -16.3, .92, j % 4 ? 1.55 : 3.1); x.restore();
+      }
+      x.font = '700 5px Inter'; x.fillText(['GAIN', 'FILTER', 'ATTACK', 'DECAY'][i], px, -36);
+      x.fillText('0' + (i + 1) + ' / 0' + (i + 5), px, 68);
+    }
+    x.font = '800 18px Montserrat'; x.fillText('Danielux', 216, -62);
+    x.fillStyle = '#65687a'; x.font = '600 6px Inter'; x.fillText('M I D I    C O N T R O L L E R     /     2 5', 217, -49);
+    x.fillRect(-110, -65, 36, 1); x.fillRect(-110, -60, 25, 1);
+    x.fillStyle = '#168fab'; x.fillRect(-110, -55, 17, 1);
+    x.fillStyle = '#754cc8'; x.fillRect(-110, -50, 9, 1);
+  });
+  pieza(plano(6.3, 1.95, mat('#fff', .5, 0, { map: rotulos, alphaTest: .38 })), 0, .306, 0);
+  for (const x of [-3.033, 3.033]) for (const z of [-.85, .818]) {
+    const y = x > 0 && z > 0 ? .336 : .305;
+    const px = x > 0 && z > 0 ? 3.09 : x;
+    pieza(malla(new THREE.CylinderGeometry(.034, .039, .008, 12), acero), px, y, z);
+    for (const a of [.43, .43 + Math.PI / 2]) pieza(malla(new THREE.BoxGeometry(.046, .003, .008), grafito), px, y + .004, z).rotation.y = a;
+  }
+  panel(1.738, .031, .498, .062, grafito, .31, .32, -.615);
+  panel(1.667, .013, .438, .035, goma, .31, .338, -.615);
+  oledTex = lienzo(512, 120, () => { });
+  const oled = plano(1.55, .363, mat('#000', .29, 0, { emissive: '#fff', emissiveMap: oledTex }));
+  pieza(oled, .31, .346, -.615);
+  g.userData.ancla = ancla(g, 0, .5, -1.05);
+  agrupaControles(g);
+  fusiona(g);
+  return registra(g, 'teclado');
+}
+function pintaOled(texto) {
+  const x = oledTex.userData.ctx; x.fillStyle = '#02060c'; x.fillRect(0, 0, 512, 120);
+  x.fillStyle = '#7fe3ff'; x.font = '700 40px ui-monospace, Menlo, Consolas, monospace'; x.fillText(texto, 26, 76, 424);
+  for (let i = 0; i < 4; i++) x.fillRect(456 + i * 10, 78 - i * 10, 6, 10 + i * 10);
+  oledTex.needsUpdate = true;
+}
+
+// tocadiscos
+let vinilo, brazo, surcosTex, portadaBC = null;
+// etiqueta del disco que suena: la portada de Borrowed Colors o el degradado del lo-fi
+function etiquetaVinilo(x) {
+  const bc = AUDIO.disco !== 'lofi' && AUDIO.hayCancion;
+  x.save(); x.beginPath(); x.arc(256, 256, 84, 0, 7); x.clip();
+  if (bc && portadaBC) { x.drawImage(portadaBC, 172, 172, 168, 168); x.fillStyle = 'rgba(4,14,24,.3)'; x.fillRect(172, 172, 168, 168); }
+  else { const eti = x.createLinearGradient(170, 170, 342, 342); eti.addColorStop(0, bc ? '#0e4a5c' : '#00c8ff'); eti.addColorStop(1, bc ? '#0a1d33' : '#8b5cf6'); x.fillStyle = eti; x.fillRect(172, 172, 168, 168); }
+  x.restore();
+  x.save(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = bc ? 6 : 0;
+  if (bc) { x.font = '800 23px Montserrat'; x.fillText('Borrowed', 256, 224); x.fillText('Colors', 256, 247); x.font = '600 14px Inter'; x.fillText('Danielux · 124 bpm', 256, 293); }
+  else { x.font = '800 25px Montserrat'; x.fillText('Danielux', 256, 238); x.font = '600 16px Inter'; x.fillText('lo-fi · 84 bpm', 256, 293); }
+  x.restore();
+  x.fillStyle = '#0b0b0d'; x.beginPath(); x.arc(256, 256, 7, 0, 7); x.fill();
+}
+function repintaVinilo() { if (!surcosTex) return; etiquetaVinilo(surcosTex.userData.ctx); surcosTex.needsUpdate = true; }
+addEventListener('disco', repintaVinilo);
+{ const img = new Image(); img.onload = () => { portadaBC = img; repintaVinilo(); }; img.src = 'discos/borrowed-colors.jpg'; }
+// En el canal RG, la dirección radial del surco en coordenadas UV.
+// La rugosidad y la ligera modulación del color comparten el mismo paso.
+function materialDisco() {
+  const N = 1024;
+  const direccion = lienzo(N, N, (x, w) => {
+    const img = x.createImageData(w, w);
+    for (let j = 0, k = 0; j < w; j++) for (let i = 0; i < w; i++, k += 4) {
+      const u = i - w / 2, v = w / 2 - j, r = Math.sqrt(u * u + v * v) || 1;
+      img.data[k] = 128 + u * 127 / r; img.data[k + 1] = 128 + v * 127 / r;
+      img.data[k + 2] = 255; img.data[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+  }, false);
+  const bandas = lienzo(N, N, (x, w) => {
+    x.fillStyle = '#14141a'; x.fillRect(0, 0, w, w);
+    for (let r = 175; r < 508; r += 2.3) {
+      const pausa = r % 68 < 5 || r < 194 || r > 497;
+      const brillo = pausa ? 4 : 29 + Math.sin(r * .33) * 8 + Math.cos(r * .045) * 8;
+      x.strokeStyle = `rgb(${brillo}, ${brillo + 2}, ${brillo + 8})`;
+      x.beginPath(); x.arc(512, 512, r, 0, Math.PI * 2); x.stroke();
+    }
+  });
+  const rugosidad = lienzo(N, N, x => {
+    x.fillStyle = '#474747'; x.fillRect(0, 0, N, N);
+    x.globalCompositeOperation = 'lighter'; x.drawImage(bandas.image, 0, 0);
+  }, false);
+  return fisico('#fff', .94, .22, {
+    map: bandas, roughnessMap: rugosidad, anisotropyMap: direccion,
+    anisotropy: .94, clearcoat: .36, clearcoatRoughness: .28
+  });
+}
+const pvcDisco = materialDisco();
+
+function tocadiscos() {
+  const g = new THREE.Group();
+  const metal = mat('#d5dbe4', .26, .82), goma = mat('#13151c', .66);
+  const negro = fisico('#282d39', .4, .26, { clearcoat: .24, clearcoatRoughness: .35 });
+  const nogal = mat('#af7458', .37, .08, { map: madera });
+  const aguja = mat('#ee8441', .4);
+  const pieza = (mesh, x, y, z) => pon(g, mesh, x, y, z);
+  for (const x of [-1.12, 1.12]) for (const z of [-.88, .88]) {
+    pieza(torno([[.117, 0], [.137, .018], [.137, .068], [.15, .079]], goma, 20), x, 0, z);
+    pieza(torno([[.139, .04], [.139, .062]], metal, 20), x, 0, z);
+  }
+  const base = pieza(placa(2.74, .19, 2.25, .085, nogal, .027), 0, .17, 0);
+  // En las caras verticales la veta recorre el espesor de la chapa.
+  const { position, normal, uv } = base.geometry.attributes;
+  for (let i = 0; i < uv.count; i++) {
+    if (Math.abs(normal.getY(i)) < .9) uv.setXY(i,
+      .5 + (position.getX(i) + position.getZ(i)) / 3, .5 - position.getY(i) * .74);
+  }
+  pieza(placa(2.67, .019, 2.18, .074, metal), 0, .265, 0);
+  pieza(placa(2.63, .024, 2.14, .056, negro, .008), 0, .282, 0);
+  const cx = -.286, cz = -.038;
+  pieza(torno([[.97, .294], [1.01, .303], [1.01, .322], [0, .322]], goma, 80), cx, 0, cz);
+  vinilo = pon(g, new THREE.Group(), cx, 0, cz);
+  const gira = (mesh, y) => pon(vinilo, mesh, 0, y, 0);
+  gira(torno([[.973, .32], [1.003, .331], [1.003, .338], [.967, .398], [.959, .409], [0, .409]], metal, 96), 0);
+  const puntos = lienzo(2048, 48, (x, w, h) => {
+    x.fillStyle = '#141622'; x.fillRect(0, 0, w, h);
+    [136, 112, 128].forEach((n, fila) => {
+      for (let i = 0; i < n; i++) {
+        x.fillStyle = fila === 1 ? '#ffffff' : '#bec7d4';
+        x.beginPath(); x.arc((i + .5) * w / n, 8 + fila * 16, fila === 1 ? 6.8 : 4.5, 0, 7); x.fill();
+      }
+    });
+  });
+  gira(malla(new THREE.CylinderGeometry(.969, 1.004, .059, 96, 1, true), mat('#fff', .33, .28, { map: puntos })), .368);
+  gira(torno([[.945, .409], [.943, .418], [.919, .418], [.917, .432], [0, .432]], goma, 96), 0);
+  const cara = gira(malla(new THREE.CircleGeometry(.916, 96), pvcDisco), .434);
+  cara.rotation.x = -Math.PI / 2;
+  surcosTex = lienzo(512, 512, etiquetaVinilo);
+  surcosTex.repeat.setScalar(.325); surcosTex.offset.setScalar(.3375);
+  const etiqueta = gira(malla(new THREE.CircleGeometry(.3, 64), mat('#fff', .6, 0, { map: surcosTex })), .436);
+  etiqueta.rotation.x = -Math.PI / 2;
+  pieza(torno([[.024, .436], [.024, .509], [.018, .516], [0, .516]], metal, 20), cx, 0, cz);
+
+  // Torre del brazo y soporte en reposo.
+  const px = .946, pz = -.63;
+  pieza(torno([[.206, .294], [.206, .341], [.171, .359], [.14, .437], [0, .437]], goma), px, 0, pz);
+  pieza(torno([[.174, .349], [.174, .374], [.132, .393], [.132, .479], [.119, .492], [0, .492]], metal), px, 0, pz);
+  pieza(torno([[.06, .294], [.055, .315], [.024, .327], [.024, .58], [.048, .593], [0, .593]], negro, 16), px, 0, .18);
+  for (const lado of [-1, 1]) pieza(caja(.015, .068, .038, .006, negro, 1), px + lado * .04, .615, .18);
+  brazo = pon(g, new THREE.Group(), px, .61, pz);
+  const monta = (mesh, x, y, z) => pon(brazo, mesh, x, y, z);
+  monta(torno([[.091, -.12], [.104, -.08], [.104, .04], [.084, .074], [0, .074]], negro), 0, 0, 0);
+  monta(torno([[.07, .073], [.07, .083], [0, .084]], metal, 24), 0, 0, 0);
+  const curva = new THREE.CatmullRomCurve3([[0, 0, -.362], [0, 0, .86], [0, 0, 1.01], [-.043, 0, 1.18], [-.083, 0, 1.32]].map(v => new THREE.Vector3(...v)));
+  monta(malla(new THREE.TubeGeometry(curva, 32, .024, 10), metal), 0, 0, 0);
+  const collar = (radio, largo, z, m) => {
+    monta(malla(new THREE.CylinderGeometry(radio, radio, largo, 24), m), 0, 0, z).rotation.x = Math.PI / 2;
+  };
+  collar(.11, .185, -.247, metal); collar(.113, .1, -.243, negro);
+  collar(.045, .045, -.35, goma); collar(.045, .097, .127, negro);
+  const porta = monta(new THREE.Group(), -.083, 0, 1.33); porta.rotation.y = -.29;
+  pon(porta, caja(.118, .046, .254, .014, negro), 0, -.018, 0);
+  pon(porta, caja(.084, .062, .12, .007, aguja), 0, -.07, .042);
+  pon(porta, caja(.045, .032, .073, .006, goma), 0, -.113, .049);
+  pon(porta, malla(new THREE.ConeGeometry(.01, .047, 8), metal), 0, -.152, .06).rotation.x = Math.PI;
+  pon(porta, caja(.105, .014, .022, .006, metal), .091, .009, .036).rotation.z = .38;
+  for (const x of [-.032, .032]) pon(porta, malla(new THREE.CylinderGeometry(.011, .011, .01, 10), metal), x, .006, .054);
+
+  // Pulsador de arranque, luz estroboscópica y corredera de velocidad.
+  pieza(torno([[.131, .294], [.131, .31], [.12, .319], [0, .319]], goma), -1.08, 0, .821);
+  pieza(torno([[.105, .319], [.105, .343], [.098, .35], [0, .35]], metal), -1.08, 0, .821);
+  const led = pieza(malla(new THREE.SphereGeometry(.024, 12, 8), mat('#a61812', .4, 0, { emissive: '#ff3b32', emissiveIntensity: .2 }), false), -.881, .298, .922);
+  pieza(placa(.034, .009, .872, .015, goma), 1.194, .296, .426);
+  pieza(caja(.172, .043, .075, .01, metal), 1.194, .324, .395);
+  pieza(caja(.157, .006, .012, .002, goma, 1), 1.194, .346, .395);
+  const rotulos = lienzo(1052, 856, x => {
+    x.translate(526, 428); x.scale(4, 4);
+    for (const [px, pz, r] of [[-28.6,-3.8,100], [94.6,-63,20], [-108,82,13]]) {
+      const sombra = x.createRadialGradient(px, pz, r - 1, px, pz, r + 5);
+      sombra.addColorStop(0, '#000b'); sombra.addColorStop(1, '#0000');
+      x.fillStyle = sombra; x.fillRect(px - r - 5, pz - r - 5, 2 * r + 10, 2 * r + 10);
+    }
+    x.fillStyle = '#d7dfef'; x.font = '700 4px Inter'; x.textAlign = 'center';
+    x.fillText('START / STOP', -108, 101); x.fillText('33', -80, 94); x.fillText('45', -68, 94);
+    x.fillText('PITCH', 119, 96);
+    for (let i = -10; i <= 10; i++) x.fillRect(124, 42 + i * 4, i % 5 ? 2 : 4, .63);
+    x.font = '800 6px Montserrat'; x.fillText('D / 33', 95, 98);
+  });
+  pieza(plano(2.63, 2.14, mat('#fff', .6, 0, { map: rotulos, transparent: true, depthWrite: false })), 0, .295, 0);
+  g.userData.led = led;
+  g.userData.ancla = ancla(g, 0, .55, -1.2);
+  fusiona(brazo); fusiona(g, [brazo, vinilo]);
+  return registra(g, 'tocadiscos');
+}
+// lámpara de flexo
+let foco, bombilla, interior, lamparaCab, focoObjetivo;
+function lampara() {
+  const g = new THREE.Group();
+  const esmalte = fisico('#ece9df', .35, .08, { clearcoat: .48, clearcoatRoughness: .23 });
+  const grafito = mat('#2a3040', .46, .22), acero = mat('#c9cfda', .26, .8);
+  // Peana lastrada con goma inferior, cuello y pulsador.
+  g.add(torno([[0, 0], [.51, 0], [.535, .014], [.535, .045], [0, .045]], grafito, 40));
+  g.add(torno([[.53, .028], [.576, .031], [.593, .053], [.58, .084], [.531, .112],
+    [.394, .136], [.19, .145], [.142, .16], [.132, .2], [0, .2]], esmalte, 48));
+  pon(g, torno([[.082, 0], [.082, .015], [.072, .023], [0, .023]], grafito, 20), 0, .136, .33);
+  pon(g, torno([[.061, 0], [.061, .017], [.052, .022], [0, .022]], acero, 20), 0, .157, .33);
+  // Los pasadores atraviesan los tirantes. La espira queda libre entre ambos.
+  const eje = (p, y, radio, largo, m) => pon(p, malla(new THREE.CylinderGeometry(radio, radio, largo, 16), m), 0, y, 0).rotation.x = Math.PI / 2;
+  function rotula(p, y, ancho) {
+    eje(p, y, .115, ancho, grafito); eje(p, y, .081, ancho + .016, esmalte);
+    eje(p, y, .044, ancho + .033, acero);
+    for (const s of [-1, 1]) pon(p, malla(new THREE.BoxGeometry(.012, .062, .004), grafito), 0, y, s * (ancho / 2 + .017)).rotation.z = .65;
+  }
+  const L1 = 2.3, L2 = 2.05;
+  const b1 = pon(g, new THREE.Group(), 0, .2, 0); b1.rotation.z = -.36;
+  const b2 = pon(b1, new THREE.Group(), 0, L1, 0); b2.rotation.z = -1;
+  for (const s of [-1, 1]) pon(b1, caja(.092, L1, .049, .019, esmalte, 1), 0, L1 / 2, s * .092);
+  rotula(b1, 0, .25); rotula(b1, L1, .25);
+  for (const y of [.35, 1.49]) eje(b1, y, .023, .242, acero);
+  const pts = [new THREE.Vector3(0, .35, 0)];
+  for (let i = 0; i <= 144; i++) {
+    const a = i * Math.PI / 4;
+    pts.push(new THREE.Vector3(.05 * Math.cos(a), .435 + .97 * i / 144, .05 * Math.sin(a)));
+  }
+  pts.push(new THREE.Vector3(0, 1.49, 0));
+  b1.add(malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 148, .011, 5), acero));
+  pon(b2, caja(.104, L2, .125, .028, esmalte, 1), 0, L2 / 2, 0);
+  const guia = [[0, .05], [.142, .26], [.172, .98], [.115, 1.78], [0, L2]].map(([x, y]) => new THREE.Vector3(x, y, 0));
+  b2.add(malla(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(guia), 24, .017, 6), grafito));
+  rotula(b2, L2, .378);
+  // Reflector orientable. El borde enrollado une el esmalte exterior y el difusor interior.
+  lamparaCab = pon(b2, new THREE.Group(), 0, L2, 0);
+  function pantalla(perfil, m) {
+    const pieza = torno(perfil, m, 40); pieza.rotation.x = Math.PI / 2; lamparaCab.add(pieza); return pieza;
+  }
+  pantalla([[0, -.25], [.12, -.25], [.152, -.231], [.166, -.195], [.166, .012], [.189, .05],
+    [.282, .124], [.35, .21], [.437, .38], [.499, .598], [.511, .617], [.511, .632], [.506, .64], [.486, .64]], esmalte);
+  pantalla([[.167, -.162], [.171, -.156], [.171, -.13], [.167, -.126]], grafito);
+  pantalla([[.162, -.131], [.172, -.124], [.172, -.105], [.166, -.1]], acero);
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    pon(lamparaCab, malla(new THREE.BoxGeometry(.018, .008, .067), grafito), Math.sin(a) * .164, Math.cos(a) * .164, -.052).rotation.z = -a;
+  }
+  interior = pantalla([[.486, .64], [.48, .627], [.421, .39], [.333, .22], [.261, .139], [.145, .079], [0, .079]],
+    mat('#f6efe2', .6, 0, { emissive: '#ffd9a0', emissiveIntensity: 0 }));
+  interior.castShadow = false;
+  pantalla([[.095, .08], [.095, .188], [.102, .197], [.102, .238], [0, .238]], grafito);
+  bombilla = pantalla([[.083, .229], [.085, .275], [.147, .351], [.16, .416], [.147, .481], [.106, .536], [.059, .568], [0, .58]],
+    mat('#fff8ec', .3, 0, { emissive: '#ffd49a', emissiveIntensity: .2 }));
+  bombilla.castShadow = bombilla.receiveShadow = false;
+  foco = new THREE.SpotLight('#ffd08f', 0, 0, .66, .75, 1.6);
+  foco.position.z = .42; foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024);
+  foco.shadow.camera.near = .2; foco.shadow.camera.far = 14; foco.shadow.bias = -.0008; foco.shadow.normalBias = .02;
+  lamparaCab.add(foco);
+  focoObjetivo = new THREE.Object3D(); scene.add(focoObjetivo); foco.target = focoObjetivo;
+  g.userData.ancla = ancla(b1, 0, L1 + .45, 0);
+  fusiona(lamparaCab, [interior, bombilla]);
+  fusiona(g, [lamparaCab]);
+  return registra(g, 'lampara');
+}
+// máquina recreativa con un juego de ritmo en pantalla
+let arcadeTex, arcadeT = 0;
+const ARC = { notas: [], destellos: [0, 0, 0, 0], combo: 0, demo: 0 };
+function arcade() {
+  const g = new THREE.Group();
+  const cajaM = mat('#252940', .42, .16), goma = mat('#090c17', .55), metal = mat('#d5dce7', .24, .82);
+  const filo = mat('#14c5ed', .36, .12, { emissive: '#00c8ff', emissiveIntensity: .95 });
+  // Las dos mejillas del mueble sobresalen del frontal. El perfil en T rodea todo el canto.
+  const borde = [[.01, .05], [.97, .05], [1, .1], [1, .89], [1.145, .99], [1.15, 1.05],
+    [.8, 1.22], [.65, 1.95], [.882, 2.047], [.882, 2.26], [.842, 2.3], [.05, 2.3], [.01, 2.26]];
+  const perfil = new THREE.Shape(borde.map(([d, y]) => new THREE.Vector2(d, y)));
+  function pieza(ancho, bisel, m) {
+    const geo = new THREE.ExtrudeGeometry(perfil, { depth: ancho, bevelThickness: .005, bevelSize: bisel, bevelSegments: 2 });
+    geo.rotateY(-Math.PI / 2); geo.translate(ancho / 2, 0, -.575);
+    return malla(geo, m);
+  }
+  g.add(pieza(.95, .006, cajaM));
+  pon(g, caja(1.02, .06, .94, .012, goma, 1), 0, .03, -.066);
+  // Un único atlas para las ilustraciones de los costados, la marquesina y la botonera.
+  const arte = lienzo(1024, 1024, x => {
+    const gr = x.createLinearGradient(0, 0, 0, 1024);
+    gr.addColorStop(0, '#0f1226'); gr.addColorStop(.52, '#412182'); gr.addColorStop(1, '#101127');
+    x.fillStyle = gr; x.fillRect(0, 0, 512, 1024);
+    x.fillStyle = '#aaa0ec';
+    for (let i = 1; i < 95; i++) x.fillRect((i * 193) % 508, (i * i * 271) % 670, 3, 3);
+    const sol = x.createLinearGradient(0, 336, 0, 646);
+    sol.addColorStop(0, '#ffcb79'); sol.addColorStop(.48, '#ff629b'); sol.addColorStop(1, '#902af7');
+    x.save(); x.beginPath(); x.arc(291, 491, 155, 0, 7); x.clip(); x.fillStyle = sol;
+    x.fillRect(0, 330, 512, 134);
+    for (let i = 0; i < 9; i++) x.fillRect(0, 468 + i * 21, 512, 18 - i * 1.6);
+    x.restore();
+    x.fillStyle = '#0e1028'; x.fillRect(0, 652, 512, 372);
+    x.lineWidth = 3; x.strokeStyle = '#5931a6'; x.beginPath();
+    for (let i = -7; i <= 7; i++) { x.moveTo(256 + i * 40, 652); x.lineTo(256 + i * 210, 1024); }
+    for (let i = 0; i < 9; i++) { x.moveTo(0, 652 + i * i * 6); x.lineTo(512, 652 + i * i * 6); }
+    x.stroke();
+    x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, 652);
+    for (const [a, b] of [[115, 652], [172, 570], [212, 724], [284, 399], [324, 667], [367, 548], [396, 652], [512, 652]]) x.lineTo(a, b);
+    x.strokeStyle = '#0c1030'; x.lineWidth = 36; x.stroke();
+    x.strokeStyle = '#0af0ff'; x.lineWidth = 17; x.stroke();
+    x.strokeStyle = '#d1ffff'; x.lineWidth = 4; x.stroke();
+    const luz = x.createLinearGradient(528, 0, 1008, 0);
+    luz.addColorStop(0, '#00dafa'); luz.addColorStop(.5, '#a2f6ff'); luz.addColorStop(1, '#a46aff');
+    x.fillStyle = '#0b0e1e'; x.fillRect(528, 8, 480, 320);
+    x.fillStyle = luz; x.fillRect(528, 14, 480, 5); x.fillRect(528, 120, 480, 5);
+    x.font = '800 80px Montserrat'; x.textAlign = 'center'; x.fillText('ARCADE', 768, 98);
+    for (const i of [-1, 1]) for (let k = -1; k <= 1; k++) x.fillRect(768 + i * 191, 64 + k * 14, i * (46 - 10 * Math.abs(k)), 7);
+    x.strokeStyle = luz; x.lineWidth = 3;
+    for (const [cx, cy, r] of [[638, 236, 68], [824, 252, 47], [926, 220, 47]]) {
+      x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+    }
+    x.fillRect(528, 316, 480, 3);
+    x.fillStyle = '#ff873b'; x.fillRect(528, 344, 96, 142);
+  });
+  const tinta = mat('#fff', .63, 0, { map: arte, emissive: '#fff', emissiveMap: arte, emissiveIntensity: .68 });
+  function vinilo(geo, u, v, w, h) {
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (u + uv.getX(i) * w) / 1024, 1 - (v + (1 - uv.getY(i)) * h) / 1024);
+    return malla(geo, tinta, false);
+  }
+  for (const s of [-1, 1]) {
+    pon(g, pieza(.046, .01, cajaM), s * .505, 0, 0);
+    pon(g, pieza(.012, .018, filo), s * .505, 0, 0);
+    const cara = new THREE.ShapeGeometry(new THREE.Shape(borde.map(([d, y]) => new THREE.Vector2(-s * (d - .575), y))));
+    const uv = cara.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + uv.getX(i) / 1.15, uv.getY(i) / 2.3);
+    pon(g, vinilo(cara, 1, 1, 510, 1022), s * .534, 0, 0).rotation.y = s * Math.PI / 2;
+  }
+  // Marquesina, respiraderos y puerta de monedas con pulsadores de devolución.
+  pon(g, caja(.96, .212, .022, .009, goma, 1), 0, 2.153, .321);
+  pon(g, vinilo(new THREE.PlaneGeometry(.936, .198), 528, 8, 480, 124), 0, 2.153, .334);
+  for (let i = -4; i <= 4; i++) pon(g, malla(new THREE.BoxGeometry(.035, .006, .31), goma), i * .067, 2.306, -.15);
+  pon(g, caja(.53, .59, .043, .016, goma, 1), 0, .485, .449);
+  const remache = new THREE.CylinderGeometry(.013, .013, .007, 8);
+  for (const s of [-1, 1]) {
+    for (const y of [.23, .74]) pon(g, malla(remache, metal), s * .225, y, .472).rotation.x = Math.PI / 2;
+    pon(g, caja(.167, .195, .036, .015, cajaM, 1), s * .114, .591, .483);
+    pon(g, vinilo(new THREE.BoxGeometry(.095, .137, .019), 532, 348, 88, 134), s * .114, .591, .504);
+    pon(g, malla(new THREE.BoxGeometry(.02, .1, .008), goma), s * .114, .591, .514);
+    pon(g, caja(.139, .094, .023, .008, cajaM, 1), s * .114, .339, .477);
+    pon(g, malla(new THREE.BoxGeometry(.111, .024, .008), goma), s * .114, .353, .488);
+  }
+  // El cristal curvo conserva las UV de la pantalla en directo.
+  const crt = pon(g, new THREE.Group(), 0, 1.569, .1533); crt.rotation.x = -Math.atan(.15 / .73);
+  pon(crt, caja(.967, .722, .054, .023, goma, 2), 0, 0, .027);
+  arcadeTex = lienzo(160, 112, () => { });
+  arcadeTex.magFilter = THREE.NearestFilter; arcadeTex.minFilter = THREE.LinearFilter; arcadeTex.generateMipmaps = false;
+  const tubo = new THREE.PlaneGeometry(.858, .594, 16, 10), pos = tubo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const a = pos.getX(i) / .429, b = pos.getY(i) / .297;
+    const r = Math.pow(a * b, 16);
+    pos.setXYZ(i, pos.getX(i) - .025 * a * r, pos.getY(i) - .025 * b * r, .029 * (1 - a * a) * (1 - b * b));
+  }
+  tubo.computeVertexNormals();
+  const cristal = mat('#000', .21, 0, { emissive: '#fff', emissiveMap: arcadeTex });
+  pon(crt, malla(tubo, cristal, false), 0, 0, .056).userData.pantalla = true;
+  // Palanca con fuelle de goma, vástago cromado y bola lacada.
+  const panel = pon(g, new THREE.Group(), 0, 1.147, .406); panel.rotation.x = Math.atan(.17 / .35);
+  panel.add(caja(.954, .026, .383, .009, goma, 1));
+  pon(panel, vinilo(new THREE.PlaneGeometry(.932, .357), 528, 144, 480, 184), 0, .014, 0).rotation.x = -Math.PI / 2;
+  pon(panel, torno([[.101, 0], [.101, .011], [.084, .019], [.081, .027], [.058, .03], [.05, .044], [.021, .046]], goma, 20), -.252, .014, 0);
+  pon(panel, malla(new THREE.CylinderGeometry(.019, .022, .19, 12), metal), -.252, .122, -.011).rotation.x = -.12;
+  pon(panel, malla(new THREE.SphereGeometry(.077, 20, 12), fisico('#fa2857', .21, .03, { clearcoat: 1, clearcoatRoughness: .12 })), -.252, .218, -.023);
+  g.userData.botones = ['#00c8ff', '#8b5cf6'].map((color, i) => {
+    const x = .109 + i * .198, z = .031 - i * .062;
+    pon(panel, torno([[.083, 0], [.083, .012], [.078, .019], [.062, .019], [.061, 0]], goma, 20), x, .014, z);
+    const resina = fisico(color, .28, 0, { emissive: color, emissiveIntensity: .5, clearcoat: .65 });
+    return pon(panel, torno([[.059, 0], [.059, .027], [.053, .033], [.042, .032], [.023, .025], [0, .023]], resina, 24), x, .022, z);
+  });
+  g.scale.setScalar(1.2);
+  g.userData.ancla = ancla(g, 0, 2.55, 0);
+  fusiona(g, g.userData.botones);
+  return registra(g, 'arcade');
+}
+addEventListener('golpe', e => {
+  const d = e.detail;
+  if (d.pad === 0) ARC.notas.push({ c: 0, y: -6 }); else if (d.pad === 1 || d.pad === 4) ARC.notas.push({ c: 3, y: -6 });
+  else if (d.notas && d.notas.length === 1) ARC.notas.push({ c: 1 + (d.notas[0] % 2), y: -6 });
+});
+function pintaArcade(dt) {
+  const x = arcadeTex.userData.ctx, w = 160, h = 112, LIN = 92, COL = ['#00c8ff', '#8b5cf6', '#00c8ff', '#8b5cf6'];
+  if (!AUDIO.on) { ARC.demo -= dt; if (ARC.demo <= 0) { ARC.notas.push({ c: Math.floor(Math.random() * 4), y: -6 }); ARC.demo = .32 + Math.random() * .4; } }
+  const vel = 70;
+  for (const n of ARC.notas) { n.y += vel * dt; if (!n.hit && n.y >= LIN - 3) { n.hit = true; ARC.destellos[n.c] = 1; ARC.combo++; } }
+  ARC.notas = ARC.notas.filter(n => !n.hit).slice(-40);
+  x.fillStyle = '#060912'; x.fillRect(0, 0, w, h);
+  const ancho = 24, x0 = 32;
+  for (let c = 0; c < 4; c++) {
+    const lx = x0 + c * ancho;
+    x.fillStyle = c % 2 ? '#121b3a' : '#162246'; x.fillRect(lx, 12, ancho, h - 12); x.fillStyle = '#26345f'; x.fillRect(lx, 12, 1, h - 12);
+    const f = ARC.destellos[c]; ARC.destellos[c] = Math.max(0, f - dt * 4);
+    if (f > 0) { x.globalAlpha = f * .55; x.fillStyle = COL[c]; x.fillRect(lx, 12, ancho, h - 12); x.globalAlpha = 1; }
+    x.fillStyle = f > .3 ? '#ffffff' : COL[c]; x.fillRect(lx + 3, LIN, ancho - 6, 4);
+  }
+  for (const n of ARC.notas) { x.fillStyle = COL[n.c]; x.fillRect(x0 + n.c * ancho + 3, Math.round(n.y), ancho - 6, 7); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(x0 + n.c * ancho + 4, Math.round(n.y), ancho - 8, 1); }
+  x.fillStyle = '#060912'; x.fillRect(0, 0, w, 12);
+  x.font = '700 9px ui-monospace, Consolas, monospace'; x.fillStyle = '#7fe3ff'; x.fillText('BEAT STRIKER', 9, 10);
+  x.fillStyle = '#ffd36b'; x.textAlign = 'right'; x.fillText('COMBO ' + String(ARC.combo % 1000).padStart(3, '0'), w - 9, 10); x.textAlign = 'left';
+  arcadeTex.needsUpdate = true;
+}
+
+// Auriculares de estudio. Las horquillas abrazan las copas por fuera de las bisagras.
+function auriculares() {
+  const g = new THREE.Group();
+  const negro = mat('#191d27', .42, .16), cromo = mat('#c4cbda', .26, .84);
+  const arrugas = lienzo(512, 96, (x, w, h) => {
+    const img = x.createImageData(w, h);
+    for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
+      const k = 4 * (j * w + i), a = i * 2 * Math.PI / w, b = j / h;
+      const pliegue = Math.sin(72 * a + 3 * Math.cos(13 * a) + 2 * b) * Math.cos(9 * a);
+      img.data[k] = 128 + (14 + 50 * Math.abs(b - .5)) * pliegue;
+      img.data[k + 1] = 128 + 9 * Math.sin(i * 6.7 + j * 2.1);
+      img.data[k + 2] = img.data[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+  }, false);
+  const piel = fisico('#32333f', .72, 0, { normalMap: arrugas, sheen: .65, sheenColor: new THREE.Color('#a9a0b6'), sheenRoughness: .8 });
+  const aro = mat('#00bde9', .28, .34, { emissive: '#00bde9', emissiveIntensity: .34 });
+  const rejilla = lienzo(512, 256, (x, w, h) => {
+    x.fillStyle = '#343948'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#0a0c11';
+    for (let j = 0; j < h; j += 6) for (let i = j % 4; i < w; i += 6) x.fillRect(i, j, 3, 3);
+    x.font = '800 90px Montserrat'; x.textAlign = 'center'; x.fillStyle = '#8890a7';
+    x.fillText('L', 128, 160); x.fillText('R', 384, 160);
+  });
+  const mallaTela = mat('#ffffff', .88, 0, { map: rejilla });
+  const arco = (perfil, m, inicio = 0) => {
+    const puntos = perfil.map(([r, y]) => new THREE.Vector2(r, y));
+    return malla(new THREE.LatheGeometry(puntos, 32, Math.PI / 2 + inicio, Math.PI - 2 * inicio), m);
+  };
+  for (const lado of [-1, 1]) {
+    const copa = pon(g, new THREE.Group(), lado * .72, 0, 0);
+    copa.scale.set(.92, 1, 1.04);
+    copa.add(torno([[0, 0], [.35, 0], [.42, .016], [.47, .06], [.49, .1], [.49, .185], [.465, .21], [.46, .23], [0, .23]], negro));
+    copa.add(torno([[.484, .11], [.495, .12], [.495, .153], [.484, .16]], aro));
+    copa.add(torno([[.32, .222], [.42, .22], [.47, .255], [.475, .31], [.46, .37], [.425, .404], [.36, .418], [.31, .402], [.279, .36], [.274, .3], [.29, .247], [.32, .222]], piel));
+    copa.add(torno([[.473, .289], [.48, .294], [.48, .302], [.475, .305]], negro));
+    const driver = new THREE.CircleGeometry(.318, 32), uv = driver.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .5 + (lado === 1 ? .5 : 0));
+    pon(copa, malla(driver, mallaTela, false), 0, .234, 0).rotation.x = -Math.PI / 2;
+    copa.add(arco([[.512, .107], [.539, .107], [.544, .12], [.544, .18], [.54, .194], [.512, .194], [.512, .107]], negro));
+    for (const k of [-1, 1]) {
+      pon(copa, malla(new THREE.CylinderGeometry(.06, .06, .07, 16), cromo), k * .52, .15, 0).rotation.z = Math.PI / 2;
+    }
+    pon(g, caja(.094, .105, .17, .02, negro, 1), lado * .72, .15, -.591);
+    pon(g, caja(.175, .24, .074, .018, negro, 1), lado * .698, .143, -.805).rotation.y = lado * .23;
+  }
+  // Fleje visto a ambos lados de la almohadilla central.
+  pon(g, arco([[.701, .09], [.739, .09], [.739, .21], [.701, .21], [.701, .09]], cromo), 0, 0, -.64);
+  pon(g, arco([[.65, .04], [.705, .025], [.76, .037], [.788, .08], [.788, .212], [.76, .25], [.69, .261], [.634, .225], [.623, .09], [.65, .04]], piel, .23), 0, 0, -.64);
+  pon(g, arco([[.786, .113], [.794, .12], [.794, .18], [.786, .187]], negro, .22), 0, 0, -.64);
+  // El cable desciende a la madera y acaba en un jack de dos anillos aislantes.
+  const cable = new THREE.CatmullRomCurve3([[.72, .11, .53], [.72, .083, .71], [.58, .025, 1.06], [.21, .023, 1.19], [-.08, .023, 1.02], [-.31, .023, .98], [-.44, .023, 1]].map(p => new THREE.Vector3(...p)));
+  g.add(malla(new THREE.TubeGeometry(cable, 28, .022, 7), negro));
+  pon(g, torno([[.046, 0], [.046, .078], [.033, .144], [.025, .153], [0, .153]], negro, 16), .72, .11, .477).rotation.x = Math.PI / 2;
+  const jack = pon(g, new THREE.Group(), -.425, .047, 1);
+  jack.rotation.z = Math.PI / 2;
+  jack.add(torno([[.022, 0], [.046, .056], [.046, .21], [.04, .23], [.022, .23], [.022, .39], [0, .39]], negro, 14));
+  jack.add(torno([[.026, .22], [.039, .222], [.039, .25], [.025, .25], [.025, .3], [.019, .3], [.019, .311], [.025, .311], [.025, .349], [.019, .349], [.019, .36], [.025, .36], [.025, .38], [0, .416]], cromo, 14));
+  fusiona(g);
+  return decora(g);
+}
+
+// Grano reproducible y pequeñas pérdidas de tinta cerca de los bordes impresos.
+function grano(x, intensidad, desgaste = 0) {
+  const { width: w, height: h } = x.canvas, img = x.getImageData(0, 0, w, h);
+  let semilla = 17;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    semilla = Math.imul(1664525, semilla) + 1013904223 >>> 0;
+    const k = (j * w + i) * 4, ruido = semilla / 4294967296 - .5;
+    const borde = desgaste && Math.min(i, j, w - i - 1, h - j - 1) < 3;
+    const v = ruido * intensidad + (borde && ruido > .16 ? desgaste : 0);
+    for (let c = 0; c < 3; c++) img.data[k + c] += v;
+  }
+  x.putImageData(img, 0, 0);
+}
+
+// Encuadernación cosida, lomo redondeado y goma que dobla por ambos cantos.
+function libreta() {
+  const g = new THREE.Group();
+  const cubierta = mat('#6944d8', .63), papel = mat('#f3ecdc', .88), goma = mat('#1b1c2a', .86);
+  for (const y of [.015, .16]) pon(g, placa(1.48, .03, 2.02, .08, cubierta), .012, y, 0);
+  for (let i = 0; i < 4; i++) pon(g, placa(1.43, .029, 1.95 - .004 * (i % 2), .055, papel, .002), .012, .044 + i * .029, 0);
+  pon(g, caja(.155, .174, 2.015, .074, cubierta), -.68, .087, 0);
+  const tapa = lienzo(576, 800, (x, w, h) => {
+    const tinta = x.createLinearGradient(0, 0, w, 0);
+    tinta.addColorStop(0, '#6944d8'); tinta.addColorStop(.043, '#5233af'); tinta.addColorStop(.055, '#7952eb'); tinta.addColorStop(1, '#6944d8');
+    x.fillStyle = tinta; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#9876fb'; x.setLineDash([9, 6]); x.lineWidth = 2;
+    x.beginPath(); x.roundRect(15, 13, w - 30, h - 26, 19); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#fff6db'; x.beginPath(); x.roundRect(95, 116, 330, 151, 14); x.fill();
+    x.strokeStyle = '#c9ae89'; x.beginPath(); x.roundRect(105, 126, 310, 131, 9); x.stroke();
+    x.fillStyle = '#211835'; x.textAlign = 'center'; x.font = '600 87px Caveat'; x.fillText('Daniel', 260, 218);
+    grano(x, 24);
+  });
+  pon(g, plano(1.39, 1.93, mat('#ffffff', .68, 0, { map: tapa })), .024, .176, 0);
+  pon(g, caja(.075, .018, 2.022, .008, goma, 1), .529, .183, 0);
+  for (const k of [-1, 1]) pon(g, caja(.075, .18, .018, .008, goma, 1), .529, .091, k * 1.012);
+  g.userData.ancla = ancla(g, 0, .27, -.98);
+  fusiona(g);
+  return registra(g, 'libreta');
+}
+
+function boli() {
+  const g = new THREE.Group();
+  const laca = fisico('#8752ed', .32, .18, { clearcoat: .65 }), cromo = mat('#e0e2e8', .22, .82);
+  const pieza = (perfil, m) => { pon(g, torno(perfil, m, 14), 0, .052, 0).rotation.z = -Math.PI / 2; };
+  pieza([[0, -.61], [.043, -.61], [.052, -.55], [.052, .39], [.045, .54], [0, .54]], laca);
+  pieza([[0, -.7], [.034, -.695], [.034, -.602], [.053, -.602], [.053, -.551], [0, -.551]], cromo);
+  pieza([[.04, .51], [.048, .515], [.048, .55], [.019, .665], [.009, .67], [.008, .702], [0, .71]], cromo);
+  for (let i = 0; i < 4; i++) pieza([[.051, .285 + i * .03], [.053, .289 + i * .03], [.051, .297 + i * .03]], cromo);
+  pon(g, caja(.42, .017, .045, .007, cromo, 1), -.375, .126, 0);
+  for (const x of [-.57, -.178]) pon(g, caja(.025, .027, .045, .008, cromo, 1), x, .113, 0);
+  fusiona(g);
+  return decora(g);
+}
+
+function sobre() {
+  const g = new THREE.Group();
+  const papel = mat('#fff6e2', .85), lacre = fisico('#8448e1', .4, .04, { clearcoat: .43 });
+  pon(g, placa(1.75, .022, 1.12, .023, papel), 0, .011, 0);
+  const pliegues = lienzo(560, 360, (x, w, h) => {
+    x.fillStyle = '#f6eedf'; x.fillRect(0, 0, w, h);
+    x.shadowColor = '#775441'; x.shadowBlur = 9; x.shadowOffsetY = 3;
+    x.fillStyle = '#fcf2dc';
+    x.beginPath(); x.moveTo(0, h); x.lineTo(280, 125); x.lineTo(w, h); x.fill();
+    x.fillStyle = '#fffaf1';
+    x.beginPath(); x.moveTo(-6, -6); x.lineTo(259, 203); x.quadraticCurveTo(280, 220, 301, 203); x.lineTo(w + 6, -6); x.fill();
+    grano(x, 13);
+  });
+  pon(g, plano(1.73, 1.1, mat('#ffffff', .86, 0, { map: pliegues })), 0, .023, 0);
+  const sello = torno([[0, 0], [.164, 0], [.189, .012], [.189, .027], [.175, .046], [.156, .052], [.143, .037], [0, .037]], lacre, 40);
+  const p = sello.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getX(i), p.getZ(i)), k = 1 + .044 * Math.sin(5 * a) + .022 * Math.sin(9 * a);
+    p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);
+  }
+  sello.geometry.computeVertexNormals();
+  pon(g, sello, 0, .023, .085);
+  const marca = lienzo(128, 128, x => {
+    x.font = '800 94px Montserrat'; x.fillStyle = '#f1daff'; x.textAlign = 'center'; x.fillText('@', 64, 89);
+  });
+  pon(g, plano(.28, .28, mat('#ffffff', .48, 0, { map: marca, alphaTest: .4 })), 0, .061, .085);
+  g.userData.ancla = ancla(g, 0, .35, -.7);
+  fusiona(g);
+  return registra(g, 'sobre');
+}
+
+// El LP entra entre dos cartones unidos por el lomo izquierdo.
+function funda() {
+  const g = new THREE.Group();
+  const carton = mat('#c35f2b', .72);
+  for (const y of [.006, .045]) pon(g, caja(2, .012, 2, .004, carton, 1), 0, y, 0);
+  pon(g, caja(.02, .049, 2, .005, carton, 1), -.99, .025, 0);
+  pon(g, malla(new THREE.CylinderGeometry(.9, .9, .018, 64), mat('#101017', .27)), .6, .024, 0);
+  pon(g, malla(new THREE.CircleGeometry(.9, 64), pvcDisco, false), .6, .034, 0).rotation.x = -Math.PI / 2;
+  const t = lienzo(512, 512, (x, w, h) => {
+    const fondo = x.createLinearGradient(0, 0, 0, h);
+    fondo.addColorStop(0, '#ea8540'); fondo.addColorStop(1, '#9e321b');
+    x.fillStyle = fondo; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#faac56'; x.beginPath(); x.arc(355, 152, 108, 0, 7); x.fill();
+    x.lineWidth = 2; x.strokeStyle = '#ffcb85';
+    for (let r = 116; r < 142; r += 8) { x.beginPath(); x.arc(355, 152, r, 0, 7); x.stroke(); }
+    x.save(); x.translate(260, 241); x.rotate(-.64);
+    x.fillStyle = '#ffebbd';
+    x.beginPath(); x.moveTo(-10, -63);
+    x.bezierCurveTo(-85, -61, -41, 12, -48, 37); x.bezierCurveTo(-59, 70, -101, 84, -76, 142);
+    x.bezierCurveTo(-55, 190, 55, 190, 76, 142); x.bezierCurveTo(101, 84, 59, 70, 48, 37);
+    x.bezierCurveTo(41, 12, 85, -61, 10, -63); x.fill();
+    x.fillRect(-12, -211, 24, 180); x.beginPath(); x.roundRect(-17, -261, 34, 55, 8); x.fill();
+    x.fillStyle = '#8f2f25'; x.beginPath(); x.arc(0, 19, 28, 0, 7); x.fill(); x.fillRect(-30, 111, 60, 12);
+    x.strokeStyle = '#8f2f25'; x.lineWidth = 1.25;
+    for (let i = -2; i <= 2; i++) { x.beginPath(); x.moveTo(i * 4, -246); x.lineTo(i * 4, 116); x.stroke(); }
+    for (let i = -213; i < -30; i += 12) x.fillRect(-12, i, 24, 1.3);
+    x.restore();
+    x.fillStyle = '#fff3dd'; x.font = '800 48px Montserrat'; x.fillText('Eduardo Bort', 29, 471);
+    x.strokeStyle = 'rgba(255,230,184,.65)'; x.strokeRect(10, 10, 492, 492);
+    grano(x, 24, 96);
+  });
+  pon(g, plano(1.99, 1.99, mat('#ffffff', .67, 0, { map: t })), 0, .052, 0);
+  g.userData.ancla = ancla(g, 0, .35, -1.1);
+  fusiona(g);
+  return registra(g, 'funda');
+}
+
+// Cerámica esmaltada, con pie, borde vuelto y asa de sección circular.
+function taza() {
+  const g = new THREE.Group();
+  const esmalte = fisico('#fff6e8', .28, 0, { clearcoat: .74, clearcoatRoughness: .12 });
+  g.add(torno([[0, .018], [.213, .018], [.22, 0], [.26, 0], [.262, .026], [.29, .039], [.317, .078], [.324, .145],
+    [.337, .631], [.336, .649], [.328, .659], [.315, .662], [.306, .652], [.302, .62], [.286, .118], [.24, .08], [0, .08]], esmalte, 48));
+  const curva = new THREE.CatmullRomCurve3([[.31, .534, 0], [.46, .538, 0], [.55, .457, 0], [.54, .323, 0], [.44, .208, 0], [.3, .164, 0]].map(p => new THREE.Vector3(...p)));
+  g.add(malla(new THREE.TubeGeometry(curva, 20, .04, 10), esmalte));
+  const banda = mat('#00b6da', .29);
+  g.add(torno([[.333, .425], [.335, .498]], banda, 48));
+  g.add(torno([[.336, .515], [.3364, .529]], banda, 48));
+  const cafe = lienzo(256, 256, x => {
+    const espuma = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+    espuma.addColorStop(0, '#35170e'); espuma.addColorStop(.82, '#472010');
+    espuma.addColorStop(.93, '#89491d'); espuma.addColorStop(.98, '#cb8847'); espuma.addColorStop(1, '#693410');
+    x.fillStyle = espuma; x.fillRect(0, 0, 256, 256);
+    for (let i = 1; i < 430; i++) {
+      const a = i * 2.4, r = 122 - Math.pow(Math.sin(i * 3.78), 6) * (12 + 11 * Math.sin(3 * a));
+      x.fillStyle = i % 3 ? '#e2a35d' : '#864e2b';
+      x.beginPath(); x.arc(128 + r * Math.cos(a), 128 + r * Math.sin(a), .5 + i % 6 * .35, 0, 7); x.fill();
+    }
+  });
+  pon(g, malla(new THREE.CircleGeometry(.301, 48), mat('#ffffff', .19, 0, { map: cafe })), 0, .563, 0).rotation.x = -Math.PI / 2;
+  fusiona(g);
+  return decora(g);
+}
+
+function planta() {
+  const g = new THREE.Group();
+  const tiesto = torno([[0, 0], [.299, 0], [.323, .021], [.332, .043], [.41, .482], [.433, .498], [.44, .514],
+    [.44, .558], [.43, .573], [.404, .578], [.39, .566], [.387, .54], [.37, .474], [0, .474]], mat('#eee3ce', .58), 72);
+  const p = tiesto.geometry.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    if (p.getY(i) < .04 || p.getY(i) > .49) continue;
+    const a = Math.atan2(p.getX(i), p.getZ(i)), k = 1 + .021 * Math.cos(24 * a);
+    p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k);
+  }
+  tiesto.geometry.computeVertexNormals(); g.add(tiesto);
+  const tierra = lienzo(128, 128, x => {
+    const sombra = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    sombra.addColorStop(0, '#211410'); sombra.addColorStop(.77, '#543725'); sombra.addColorStop(1, '#28180f');
+    x.fillStyle = sombra; x.fillRect(0, 0, 128, 128); grano(x, 56);
+  });
+  pon(g, malla(new THREE.CylinderGeometry(.383, .372, .054, 36), mat('#ffffff', .98, 0, { map: tierra })), 0, .503, 0);
+  const grava = new THREE.DodecahedronGeometry(1), ocre = mat('#71503b', .93);
+  for (let i = 0; i < 41; i++) {
+    const a = i * 2.4 + .25 * Math.sin(i), r = .13 + .22 * Math.sqrt(i / 41), s = .009 + .01 * (1 + Math.sin(i * 5));
+    const piedra = pon(g, malla(grava, ocre, false), r * Math.cos(a), .53, r * Math.sin(a));
+    piedra.scale.set(s, s * .64, s * .88); piedra.rotation.y = a;
+  }
+  // Hojas en espiral. Cada sección pliega la lámina a ambos lados del nervio.
+  const posiciones = [], colores = [], indices = [];
+  const tonos = ['#629665', '#7caf66', '#589864', '#8abc6b'].map(c => new THREE.Color(c));
+  for (let i = 0; i < 19; i++) {
+    const a = i * 2.4, altura = i / 18, color = tonos[i % tonos.length];
+    const largo = .66 - .5 * altura + .035 * Math.sin(i * 5), ancho = .103 + .024 * Math.cos(i * 4);
+    for (let j = 0; j <= 8; j++) {
+      const t = j / 8, curva = Math.sin(t * Math.PI), r = .024 + t * largo;
+      const y = .522 + (.143 + .62 * altura) * t + curva * (.178 - .144 * altura);
+      for (let k = -2; k <= 2; k++) {
+        const u = k / 2, dx = ancho * u * Math.pow(curva, .68) + .043 * curva * Math.sin(i);
+        const h = y + curva * (.042 * u * u + .018 * u * Math.cos(a));
+        posiciones.push(Math.sin(a) * r + Math.cos(a) * dx, h, Math.cos(a) * r - Math.sin(a) * dx);
+        const brillo = (.33 + t * .8) * (k === 0 ? 1.35 : Math.abs(k) === 2 ? 1.18 : .92);
+        colores.push(color.r * brillo, color.g * brillo, color.b * brillo);
+        if (j === 8 || k === 2) continue;
+        const n = posiciones.length / 3 - 1;
+        indices.push(n, n + 5, n + 1, n + 1, n + 5, n + 6);
+      }
+    }
+  }
+  const hojas = new THREE.BufferGeometry();
+  hojas.setAttribute('position', new THREE.Float32BufferAttribute(posiciones, 3));
+  hojas.setAttribute('color', new THREE.Float32BufferAttribute(colores, 3));
+  hojas.setIndex(indices); hojas.computeVertexNormals();
+  g.add(malla(hojas, mat('#ffffff', .52, 0, { side: THREE.DoubleSide, vertexColors: true })));
+  fusiona(g);
+  return decora(g);
+}
+
+let notaAdh;
+function nota() {
+  const g = new THREE.Group();
+  const t = lienzo(320, 320, (x, w, h) => {
+    const papel = x.createLinearGradient(0, 0, 0, h);
+    papel.addColorStop(0, '#f4cc55'); papel.addColorStop(.14, '#ffe47c'); papel.addColorStop(1, '#ffefaa');
+    x.fillStyle = papel; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#393125'; x.textAlign = 'center'; x.font = '600 59px Caveat';
+    x.fillText('Toca lo', 147, 131); x.fillText('que quieras', 159, 201);
+    x.strokeStyle = '#393125'; x.lineWidth = 4;
+    x.beginPath(); x.moveTo(143, 235); x.quadraticCurveTo(207, 270, 261, 233); x.stroke();
+    grano(x, 15);
+  });
+  const hoja = new THREE.PlaneGeometry(.85, .85, 8, 8).rotateX(-Math.PI / 2), p = hoja.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const doblez = Math.max(0, p.getZ(i) * 1.5 + p.getX(i) * .64 - .47);
+    p.setY(i, .46 * doblez * doblez);
+  }
+  hoja.computeVertexNormals();
+  notaAdh = malla(hoja, mat('#ffffff', .88, 0, { map: t, side: THREE.DoubleSide })); g.add(notaAdh);
+  fusiona(g);
+  return decora(g);
+}
+const OB = {
+  portatil: portatil(), movil: movil(), teclado: teclado(), tocadiscos: tocadiscos(), lampara: lampara(), auriculares: auriculares(), arcade: arcade(),
+  libreta: libreta(), boli: boli(), sobre: sobre(), funda: funda(), taza: taza(), planta: planta(), nota: nota()
+};
+pintaPantalla(quieto ? TOTAL : 0, true);
+pintaArcade(0);
+pintaOled('Danielux');
+
+/* ---------- distribución: horizontal y vertical ---------- */
+const LAYOUT = {
+  h: {
+    W: 15, D: 8.6, pitch: .64, yaw: .5,
+    portatil: [-1.15, -1.3, 0], movil: [1.65, -.45, -.22], teclado: [-.35, 2.4, 0], tocadiscos: [4.35, -1.5, -.07],
+    lampara: [-6.4, -3.2, 0], auriculares: [-5.7, .2, .5], arcade: [1.95, -3.2, -.3], libreta: [-6.4, 2.7, .07], boli: [-6.35, 3.985, .045],
+    sobre: [-4.62, 3.1, -.065], funda: [5.4, 2.35, .15], taza: [-3.5, .25, 0], planta: [6.6, -3.25, 0], nota: [-.55, .5, .14],
+    alfombra: [-.35, 2.4, 6.65, 2.75], luzA: [-3.31, -.34]
+  },
+  v: {
+    W: 8.8, D: 12.8, pitch: 1.0, yaw: .14,
+    portatil: [.3, -4.3, 0], movil: [-1.04, -1.35, -.2], teclado: [0, 1.75, 0], tocadiscos: [2.4, -1.45, -.06],
+    lampara: [-3.5, -5.55, 0], auriculares: [-2.75, -1.75, .45], arcade: [2.75, -3.95, -.3], libreta: [-2.8, 4.45, .14], boli: [-2.7, 5.8, .06],
+    sobre: [-.15, 5.45, -.08], funda: [2.55, 4.35, .14], taza: [-.35, 3.65, 0], planta: [3.45, -5.6, 0], nota: null,
+    alfombra: [0, 1.75, 7.3, 2.75], luzA: [-1.2, -2.7]
+  }
+};
+let disposicion = null, L = LAYOUT.h;
+function aplicaLayout(n) {
+  if (disposicion === n) return;
+  disposicion = n; L = LAYOUT[n];
+  mesa.geometry.dispose(); mesa.geometry = new RoundedBoxGeometry(L.W, .45, L.D, 4, .18); mesa.position.y = -.225;
+  madera.repeat.set(1, L.D > L.W ? 1.4 : 1); poro.repeat.copy(madera.repeat);
+  pintaContactos(L);
+  const [ax, az, aw, ad] = L.alfombra;
+  alfombra.geometry.dispose(); alfombra.geometry = placa(aw, .03, ad, .11, fieltro, .011).geometry; alfombra.position.set(ax, .015, az);
+  for (const [id, o] of Object.entries(OB)) {
+    const p = L[id];
+    o.visible = !!p; if (!p) continue;
+    const y = ['portatil', 'movil', 'teclado', 'tocadiscos', 'libreta', 'boli', 'sobre', 'funda', 'taza', 'planta', 'nota'].includes(id) && inAlfombra(p[0], p[1]) ? .03 : 0;
+    if (id === 'movil') o.userData.ancla.position.x = n === 'v' ? -.41 : 0;
+    if (id === 'libreta') o.userData.ancla.position.set(n === 'v' ? -.18 : -.67, .27, n === 'v' ? 1.72 : -.98);
+    if (id === 'lampara') o.userData.ancla.position.z = n === 'v' ? .55 : 0;
+    if (id === 'funda') o.userData.ancla.position.z = n === 'v' ? 1.33 : -1.1;
+    if (id === 'sobre') o.userData.ancla.position.z = n === 'v' ? -.49 : -.7;
+    o.position.set(p[0], y + (id === 'nota' ? .003 : 0), p[1]); o.rotation.y = p[2]; o.userData.y0 = o.position.y;
+  }
+  // la lámpara apunta a su zona de luz
+  const lp = OB.lampara.position, [tx, tz] = L.luzA;
+  OB.lampara.rotation.y = Math.atan2(-(tz - lp.z), tx - lp.x);
+  focoObjetivo.position.set(tx, 0, tz);
+  montaHabitacion(L);
+  OB.lampara.updateMatrixWorld(true);
+  lamparaCab.lookAt(focoObjetivo.position);
+  renderer.shadowMap.needsUpdate = true;
+}
+function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs(x - ax) < aw / 2 && Math.abs(z - az) < ad / 2; }
+
+/* ---------- etiquetas ---------- */
+const ETQ = [
+  { id: 'teclado', txt: 'Música', panel: 'musica' },
+  { id: 'tocadiscos', txt: 'Poner música', accion: 'musica' },
+  { id: 'portatil', txt: 'Proyectos', panel: 'proyectos' },
+  { id: 'movil', txt: 'Webs', panel: 'webs' },
+  { id: 'funda', txt: 'Gestión musical', panel: 'legado' },
+  { id: 'libreta', txt: 'Sobre mí', panel: 'sobre-mi' },
+  { id: 'sobre', txt: 'Contacto', panel: 'contacto' },
+  { id: 'arcade', txt: 'Juegos', panel: 'juegos' },
+  { id: 'lampara', txt: 'Modo día', accion: 'tema' }
+];
+const capa = document.getElementById('etiquetas');
+for (const e of ETQ) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tag';
+  b.innerHTML = '<i></i><span></span>'; b.querySelector('span').textContent = e.txt;
+  b.addEventListener('click', () => accion(e.id, b));
+  b.addEventListener('pointerenter', () => { etiquetaSobre = e.id; });
+  b.addEventListener('pointerleave', () => { etiquetaSobre = null; });
+  b.addEventListener('focus', () => { etiquetaSobre = e.id; });
+  b.addEventListener('blur', () => { etiquetaSobre = null; });
+  capa.appendChild(b); e.el = b;
+}
+const etq = id => ETQ.find(e => e.id === id);
+function textosEtiquetas() {
+  etq('lampara').el.querySelector('span').textContent = UI.noche ? 'Modo día' : 'Modo noche';
+  const t = etq('tocadiscos').el;
+  t.querySelector('span').textContent = AUDIO.on ? 'Parar música' : 'Poner música';
+  t.classList.toggle('suena', AUDIO.on);
+}
+function accion(id, desde) {
+  const e = etq(id);
+  if (!e) return;
+  OB[id].userData.salto = 1;
+  if (e.panel) UI.abrir(e.panel, desde);
+  else if (e.accion === 'musica') AUDIO.alternar();
+  else if (e.accion === 'tema') UI.ponTema(!UI.noche);
+}
+
+/* ---------- temas día y noche ---------- */
+const TEMAS = {
+  dia: { solColor: new THREE.Color('#ffd6a8'), bg: new THREE.Color('#f3eee8'), hemi: .95, sol: 4.2, env: .44, foco: 0, bombilla: .25, interior: 0, pantalla: .8, pantallaLuz: 0, bloom: .1, pads: .18, sombraSuelo: .28, pared: new THREE.Color('#f5efe7'), fondo: new THREE.Color('#e8e2f4'), tSuelo: new THREE.Color('#ffffff'), tAlf: new THREE.Color('#ffffff'), hemiSuelo: new THREE.Color('#c9b49a'), hemiCielo: new THREE.Color('#fff2e2'), neon: .72, led: 0, luzNeon: 0, ledLuz: 0, dia: 1 },
+  noche: { solColor: new THREE.Color('#7f9fff'), bg: new THREE.Color('#080d1a'), hemi: .22, sol: .55, env: .27, foco: 25, bombilla: 7, interior: 1.4, pantalla: 1.2, pantallaLuz: 2.4, bloom: .85, pads: .7, sombraSuelo: .6, pared: new THREE.Color('#2b3452'), fondo: new THREE.Color('#29304d'), tSuelo: new THREE.Color('#8d8596'), tAlf: new THREE.Color('#5d5f86'), hemiSuelo: new THREE.Color('#5b4636'), hemiCielo: new THREE.Color('#dde8ff'), neon: 1, led: .85, luzNeon: 3, ledLuz: 4, dia: 0 }
+};
+const COLORES_TEMA = ['bg', 'solColor', 'pared', 'fondo', 'tSuelo', 'tAlf', 'hemiSuelo', 'hemiCielo'];
+const actual = { ...TEMAS.noche }; for (const c of COLORES_TEMA) actual[c] = TEMAS.noche[c].clone();
+let objetivoTema = TEMAS.noche;
+function fijaTema(noche, inmediato) {
+  objetivoTema = noche ? TEMAS.noche : TEMAS.dia;
+  if (inmediato) { Object.assign(actual, objetivoTema); for (const c of COLORES_TEMA) actual[c] = objetivoTema[c].clone(); }
+  textosEtiquetas();
+}
+fijaTema(UI.noche, true);
+addEventListener('tema', e => { fijaTema(e.detail); OB.lampara.userData.salto = 1; });
+addEventListener('musica', textosEtiquetas);
+
+/* ---------- posprocesado ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .8, .55, .82);
+composer.addPass(bloom);
+const salida = new OutputPass();
+// La salida siempre va a pantalla. Mantén un único búfer multisample para la escena.
+salida.needsSwap = false;
+composer.addPass(salida);
+composer.readBuffer.resolveDepthBuffer = false;
+const gl = renderer.getContext();
+const muestrasMSAA = Math.max(0, ...Array.from(gl.getInternalformatParameter(
+  gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES
+) ?? []).filter(n => n === 2 || n === 4));
+
+/* ---------- cámara y encuadre ---------- */
+const lado = document.getElementById('lado'), intro = document.getElementById('intro');
+let W = 1, H = 1, region = { x: 0, y: 0, w: 1, h: 1 };
+const CAMP = ['d', 'dx', 'dy', 'tx', 'ty', 'tz', 'yaw', 'pit', 'z'];
+const cam = { d: 40, dx: 0, dy: 0, tx: 0, ty: 0, tz: 0, yaw: .5, pit: .6, z: 1 };
+const camObj = { ...cam }, base = { tx: 0, ty: 0, tz: 0 };
+const velo = document.getElementById('velo');
+const camPrueba = new THREE.PerspectiveCamera(28, 1, .1, 500), vp = new THREE.Vector3();
+function situa(c, d, yaw, pit, t) {
+  c.position.set(t.x + Math.sin(yaw) * Math.cos(pit) * d, t.y + Math.sin(pit) * d, t.z + Math.cos(yaw) * Math.cos(pit) * d);
+  c.lookAt(t);
+}
+function encuadra(puntos, yaw, pit, t) {
+  camPrueba.aspect = W / H;
+  const mx = Math.max(10, region.w * .03), my = Math.max(10, region.h * .03);
+  const limites = (d, dx, dy) => {
+    situa(camPrueba, d, yaw, pit, t); camPrueba.setViewOffset(W, H, -dx, -dy, W, H); camPrueba.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ok = true;
+    for (const p of puntos) {
+      vp.copy(p).applyMatrix4(camPrueba.matrixWorldInverse); if (vp.z > -.5) ok = false;
+      vp.copy(p).project(camPrueba);
+      const px = (vp.x * .5 + .5) * W, py = (-vp.y * .5 + .5) * H;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { x0, x1, y0, y1, ok };
+  };
+  let d = 40, dx = region.x + region.w / 2 - W / 2, dy = region.y + region.h / 2 - H / 2;
+  for (let pasada = 0; pasada < 3; pasada++) {
+    let lo = 3, hi = 600;
+    for (let i = 0; i < 30; i++) {
+      const mid = (lo + hi) / 2, b = limites(mid, dx, dy);
+      const cabe = b.ok && b.x1 - b.x0 <= region.w - 2 * mx && b.y1 - b.y0 <= region.h - 2 * my;
+      if (cabe) hi = mid; else lo = mid;
+    }
+    d = hi;
+    const b = limites(d, dx, dy);
+    dx += region.x + region.w / 2 - (b.x0 + b.x1) / 2;
+    dy += region.y + region.h / 2 - (b.y0 + b.y1) / 2;
+  }
+  return { d, dx, dy };
+}
+// La nitidez de la escena depende de la pantalla, nunca de los fps.
+let margenX = 0, margenY = 0;
+function ajustaResolucion() {
+  const dpr = densidadPantalla();
+  // Después de la entrada, omite solo el área totalmente tapada por el velo.
+  const recorta = !INTRO.activa && (quieto || getComputedStyle(velo).opacity === '1');
+  margenX = recorta ? Math.max(0, Math.floor(region.x - 164)) : 0;
+  margenY = recorta ? Math.max(0, Math.floor(region.y - 64)) : 0;
+  const w = W - margenX, h = H - margenY;
+  Object.assign(canvas.style, {
+    left: margenX + 'px', top: margenY + 'px', width: w + 'px', height: h + 'px'
+  });
+  // El suavizado se aplica al búfer de escena. En alta densidad ya hay
+  // suficientes píxeles para prescindir de las muestras adicionales.
+  const muestras = dpr < 1.5 ? muestrasMSAA : 0;
+  if (composer.readBuffer.samples !== muestras) {
+    composer.readBuffer.dispose();
+    composer.readBuffer.samples = muestras;
+  }
+  if (renderer.getPixelRatio() !== dpr) {
+    renderer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr);
+  }
+  renderer.setSize(w, h, false);
+  composer.setSize(w, h);
+  // Solo el halo se calcula a menor resolución.
+  bloom.setSize(Math.ceil(w * dpr / 2), Math.ceil(h * dpr / 2));
+}
+let primeraVez = true;
+function calculaRegion() {
+  W = innerWidth; H = innerHeight;
+  const horizontal = W >= 760 && W / H > 1.02;
+  if (horizontal) {
+    const r = lado.getBoundingClientRect();
+    const x = r.right + Math.max(16, W * .02);
+    region = { x, y: 64, w: W - x - 16, h: H - 64 - 36 };
+  } else {
+    const r = intro.getBoundingClientRect();
+    const y = Math.max(r.bottom, 200) + 6;
+    region = { x: 8, y, w: W - 16, h: H - y - 30 };
+  }
+  aplicaLayout(region.w / region.h > 1.12 ? 'h' : 'v');
+  ajustaResolucion();
+  camera.aspect = W / H;
+  const R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
+  let pts = [];
+  if (disposicion === 'h') {
+    // encuadre centrado en la mesa: el resto del cuarto se sale por los bordes
+    for (const x of [-L.W / 2, L.W / 2]) for (const z of [-L.D / 2, L.D / 2]) pts.push(V(x, 0, z));
+    pts.push(V(-L.W / 2 + .6, -2.4, L.D / 2), V(L.W / 2 - .6, -2.4, L.D / 2));
+    // con poco alto, la mesa manda: el cuarto se sale por arriba
+    if (region.h > 440) pts.push(V(R.neonX, R.neonTop, R.zb), V(R.xl, R.winY1, R.winZ1), V(R.estX, R.estTop, R.zb));
+  } else {
+    for (const x of [-L.W / 2, L.W / 2]) for (const z of [-L.D / 2, L.D / 2]) pts.push(V(x, 0, z));
+    pts.push(V(-L.W / 2 + .5, -1.2, L.D / 2), V(L.W / 2 - .5, -1.2, L.D / 2), V(R.neonX, R.neonTop - .4, R.zb));
+  }
+  const caja3 = new THREE.Box3().setFromPoints(pts), centro = caja3.getCenter(new THREE.Vector3());
+  Object.assign(base, { tx: centro.x, ty: centro.y, tz: centro.z });
+  const f = encuadra(pts, L.yaw, L.pitch, centro);
+  Object.assign(camObj, { d: f.d, dx: f.dx, dy: f.dy, tx: centro.x, ty: centro.y, tz: centro.z, yaw: L.yaw, pit: L.pitch });
+  velo.style.background = horizontal
+    ? `linear-gradient(90deg, var(--bg) ${Math.max(0, region.x - 150)}px, transparent ${Math.max(1, region.x - 20)}px)`
+    : `linear-gradient(180deg, var(--bg) ${Math.max(0, region.y - 46)}px, transparent ${region.y + 4}px)`;
+  if (primeraVez) { Object.assign(cam, camObj); primeraVez = false; }
+}
+let pendiente = true;
+addEventListener('resize', () => { pendiente = true; });
+velo.addEventListener('transitionend', e => {
+  if (e.propertyName === 'opacity' && !INTRO.activa) ajustaResolucion();
+});
+new ResizeObserver(() => { pendiente = true; }).observe(intro);
+
+let enfoque = null;
+
+const INTRO = { activa: !quieto, t: 0, dur: 5.6, prisa: false };
+const suave = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+const tramo = (u, a, b) => suave((u - a) / (b - a));
+let encNeon = INTRO.activa ? 0 : 1, encLampara = INTRO.activa ? 0 : 1, encLed = INTRO.activa ? 0 : 1;
+function terminaIntro() { INTRO.activa = false; encNeon = encLampara = encLed = 1; document.body.classList.remove('intro'); }
+document.getElementById('saltar').addEventListener('click', () => { INTRO.prisa = true; });
+for (const ev of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, () => { if (INTRO.activa && INTRO.t > .04) INTRO.prisa = true; }, { passive: true });
+addEventListener('panel', e => {
+  const id = e.detail ? ETQ.find(x => x.panel === e.detail)?.id : null;
+  enfoque = id ? OB[id] : null;
+});
+
+/* ---------- puntero ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(9, 9);
+let sobreObj = null, sobreTecla = null, etiquetaSobre = null, puntero = { x: 0, y: 0 }, abajo = null, hayPuntero = false;
+function prueba(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObjects(tocables, false).find(i => i.object.parent && objVisible(i.object));
+  if (!h) return null;
+  return h.object.userData.controles?.[h.instanceId] ?? h.object;
+}
+function objVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+canvas.addEventListener('pointermove', e => {
+  hayPuntero = true;
+  puntero.x = e.clientX / W * 2 - 1; puntero.y = e.clientY / H * 2 - 1;
+  const m = prueba(e.clientX, e.clientY);
+  sobreTecla = m && (m.userData.nota !== undefined || m.userData.pad !== undefined) ? m : null;
+  sobreObj = m ? m.userData.obj : null;
+  canvas.style.cursor = m ? 'pointer' : 'default';
+});
+canvas.addEventListener('pointerleave', () => { sobreObj = sobreTecla = null; hayPuntero = false; });
+canvas.addEventListener('pointerdown', e => {
+  if (INTRO.activa) return;
+  const m = prueba(e.clientX, e.clientY);
+  abajo = { x: e.clientX, y: e.clientY, t: performance.now(), m };
+  if (m && m.userData.nota !== undefined) { AUDIO.tocar(m.userData.nota); abajo.tocado = true; }
+  else if (m && m.userData.pad !== undefined) { AUDIO.pad(m.userData.pad); abajo.tocado = true; }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!abajo) return;
+  const quieto2 = Math.hypot(e.clientX - abajo.x, e.clientY - abajo.y) < 10 && performance.now() - abajo.t < 700;
+  if (quieto2 && !abajo.tocado && abajo.m) accion(abajo.m.userData.obj, null);
+  abajo = null;
+});
+const NOTAS_TECLADO = 'awsedftgyhujkolpñ';
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  const k = e.key.toLowerCase(), i = NOTAS_TECLADO.indexOf(k);
+  if (i >= 0) AUDIO.tocar(48 + i);
+  else if (k >= '1' && k <= '8') AUDIO.pad(+k - 1);
+});
+
+/* ---------- reacción a la música ---------- */
+let pulso = 0, media = 0;
+addEventListener('golpe', e => {
+  const d = e.detail;
+  if (d.pad !== undefined && pads[d.pad]) pads[d.pad].userData.golpe = 1;
+  if (d.pad === 0) pulso = 1;
+  if (d.notas) for (const n of d.notas) { const k = teclas.find(t => t.userData.nota === n); if (k) { k.userData.pulsa = 1; k.userData.hasta = performance.now() + d.dur * 1000; } }
+});
+let oledDesde = 0;
+addEventListener('musica', e => { oledDesde = performance.now(); pintaOled(e.detail ? '▶ ' + AUDIO.nombreDisco : 'Danielux'); });
+addEventListener('disco', () => { if (AUDIO.on) { oledDesde = performance.now(); pintaOled('▶ ' + AUDIO.nombreDisco); } });
+addEventListener('golpe', e => { if (e.detail.acorde && AUDIO.on && performance.now() - oledDesde > 3500) pintaOled('♪ ' + e.detail.acorde); });
+
+/* ---------- bucle ---------- */
+const reloj = new THREE.Clock();
+const v3 = new THREE.Vector3(), v3b = new THREE.Vector3();
+let giro = 0, anguloBrazo = 0, tipeo = 0, tipeoT = 0, pausaTipeo = 0, cursorT = 0, visible = true, ultimoParpadeo = null;
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(canvas);
+const lerp = (a, b, k) => a + (b - a) * k;
+const colorPiloto = new THREE.Color();
+const LED_DIA = new THREE.Color('#e9e6e1'), colLed = new THREE.Color(), LED_A = new THREE.Color('#00c8ff'), LED_B = new THREE.Color('#8b5cf6');
+
+function frame() {
+  requestAnimationFrame(frame);
+  if (!visible || document.hidden) { reloj.getDelta(); return; }
+  const dtReal = reloj.getDelta(), dt = Math.min(dtReal, .05), t = reloj.elapsedTime;
+  if (pendiente) { calculaRegion(); pendiente = false; }
+
+  // tema
+  const k = 1 - Math.exp(-dt * 3.2), ob = objetivoTema;
+  for (const p of ['hemi', 'sol', 'env', 'foco', 'bombilla', 'interior', 'pantalla', 'pantallaLuz', 'bloom', 'pads', 'sombraSuelo', 'neon', 'led', 'luzNeon', 'ledLuz', 'dia']) actual[p] = lerp(actual[p], ob[p], k);
+  paredMat.color.copy(actual.pared); fondoMat.color.copy(actual.fondo);
+  paredMat.emissive.copy(actual.pared).multiplyScalar(.24 + .18 * actual.dia);
+  fondoMat.emissive.copy(actual.fondo).multiplyScalar(.29 + .14 * actual.dia);
+  for (const c of COLORES_TEMA) actual[c].lerp(ob[c], k);
+  sol.color.copy(actual.solColor); tablasMat.color.copy(actual.tSuelo); alfMat.color.copy(actual.tAlf); hemi.groundColor.copy(actual.hemiSuelo); hemi.color.copy(actual.hemiCielo);
+  scene.background = actual.bg;
+  hemi.intensity = actual.hemi; sol.intensity = actual.sol; scene.environmentIntensity = actual.env;
+  foco.intensity = actual.foco * encLampara * (1 + pulso * .07);
+  bombilla.material.emissiveIntensity = actual.bombilla * Math.max(.04, encLampara) + (sobreObj === 'lampara' || etiquetaSobre === 'lampara' ? 1.2 : 0);
+  interior.material.emissiveIntensity = actual.interior * encLampara;
+  pantallaMat.emissiveIntensity = actual.pantalla; luzPantalla.intensity = actual.pantallaLuz;
+  bloom.strength = actual.bloom; suelo.material.opacity = actual.sombraSuelo;
+
+  // audio
+  const niv = AUDIO.niveles();
+  let bandas = null;
+  if (niv && AUDIO.on) {
+    let b = 0; for (let i = 1; i < 5; i++) b += niv[i]; b /= 4 * 255;
+    media = lerp(media, b, .05);
+    const R = [[1, 2], [3, 4], [5, 7], [8, 11], [12, 17], [18, 26], [27, 40], [41, 62]];
+    bandas = R.map(([a, z]) => { let s = 0; for (let i = a; i <= z; i++) s += niv[i]; return s / ((z - a + 1) * 255); });
+  }
+  pulso *= Math.exp(-dt * 7);
+  pads.forEach((p, i) => {
+    p.userData.golpe *= Math.exp(-dt * 6);
+    const sobre = sobreTecla === p ? .5 : 0;
+    p.material.emissiveIntensity = actual.pads * .5 + p.userData.golpe * 2.6 + (bandas ? bandas[i] * 1.4 : 0) + sobre;
+  });
+  const ahora = performance.now();
+  for (const tk of teclas) {
+    const ud = tk.userData;
+    if (ud.hasta && ahora > ud.hasta) { ud.hasta = 0; }
+    const objetivo = ud.hasta ? 1 : 0;
+    ud.pulsa = lerp(ud.pulsa, objetivo, 1 - Math.exp(-dt * (objetivo ? 40 : 14)));
+    // El eje de cada tecla queda bajo el panel posterior.
+    tk.rotation.x = (ud.negra ? .075 : .048) * ud.pulsa;
+    tk.position.y = ud.y0 - .24 * tk.rotation.x;
+    const em = ud.negra ? '#8b5cf6' : '#00c8ff';
+    tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.negra ? 1.4 : .5) + (sobreTecla === tk ? .12 : 0);
+  }
+
+  actualizaControles();
+
+  // neón, tira LED y rack
+  neonMat.color.setScalar(Math.max(.22, actual.neon * encNeon * (1 + pulso * .05)));
+  luzNeon.intensity = actual.luzNeon * encNeon;
+  const golpeLed = bandas ? bandas[0] * .9 + bandas[1] * .5 : 0;
+  colLed.copy(LED_A).lerp(LED_B, .5 + .5 * Math.sin(t * .35));
+  const nivelLed = actual.led * encLed * (1 + golpeLed * .8 + pulso * .3);
+  ledMat.color.copy(colLed).multiplyScalar(Math.max(.1, nivelLed)).lerp(LED_DIA, actual.dia);
+  for (const l of ledLuces) { l.color.copy(colLed); l.intensity = actual.ledLuz * encLed * (1 + golpeLed); }
+  for (const [i, l] of rackLeds.entries()) {
+    if (!quieto && Math.random() < dt * (AUDIO.on ? 7 : 1.4)) l.on = !l.on;
+    pilotos.setColorAt(i, colorPiloto.copy(l.col).multiplyScalar(l.on ? 3.8 : .24));
+  }
+  pilotos.instanceColor.needsUpdate = true;
+  // tocadiscos
+  const velObj = AUDIO.on ? 3.49 : 0;
+  giro = lerp(giro, velObj, 1 - Math.exp(-dt * (AUDIO.on ? 1.6 : .9)));
+  vinilo.rotation.y -= giro * dt;
+  anguloBrazo = lerp(anguloBrazo, AUDIO.on ? -.47 : 0, 1 - Math.exp(-dt * 2.5));
+  brazo.rotation.y = anguloBrazo + (AUDIO.on ? Math.sin(t * .8) * .004 : 0);
+  // Al salir de la cuna se levanta la aguja y solo baja al alcanzar el surco.
+  const avance = -anguloBrazo / .47;
+  if ((!brazo.userData.enDisco && avance > .95) || (brazo.userData.enDisco && avance < .05)) {
+    brazo.userData.enDisco = !brazo.userData.enDisco;
+    renderer.shadowMap.needsUpdate = true;
+  }
+  brazo.rotation.x = -.008 * (1 - avance) - .07 * Math.sin(Math.PI * avance);
+  OB.tocadiscos.userData.led.material.emissiveIntensity = AUDIO.on ? 3 : .2;
+
+  // pantalla que se escribe sola
+  if (!quieto) {
+    cursorT += dt;
+    if (tipeo < TOTAL) {
+      tipeoT += dt;
+      if (tipeoT > .055) { tipeoT = 0; tipeo = Math.min(TOTAL, tipeo + 1 + (Math.random() < .3 ? 1 : 0)); pintaPantalla(tipeo, true); if (tipeo >= TOTAL) pausaTipeo = 6; }
+    } else {
+      pausaTipeo -= dt;
+      const parpadeo = Math.floor(cursorT * 2) % 2 === 0;
+      if (parpadeo !== ultimoParpadeo) { ultimoParpadeo = parpadeo; pintaPantalla(TOTAL, parpadeo); }
+      if (pausaTipeo <= 0) tipeo = 0;
+    }
+  }
+
+  // máquina recreativa
+  arcadeT += dt;
+  if (arcadeT > 1 / 24 && (!quieto || AUDIO.on)) { pintaArcade(quieto ? 0 : arcadeT); arcadeT = 0; }
+  OB.arcade.userData.botones.forEach((b, i) => { b.material.emissiveIntensity = .25 + ARC.destellos[i * 2 + 1] * 1.1 + ARC.destellos[i * 2] * .6; });
+
+  // hover, saltos y latido
+  for (const [id, o] of Object.entries(OB)) {
+    const ud = o.userData;
+    const marcado = (sobreObj === id && !sobreTecla) || etiquetaSobre === id || (enfoque === o);
+    ud.hov = lerp(ud.hov || 0, marcado && id !== 'lampara' && id !== 'teclado' ? 1 : 0, 1 - Math.exp(-dt * 10));
+    ud.salto = (ud.salto || 0) * Math.exp(-dt * 5);
+    const bote = quieto ? 0 : Math.sin((1 - ud.salto) * Math.PI * 3) * ud.salto * .08;
+    o.position.y = (ud.y0 || 0) + ud.hov * .14 + Math.abs(bote);
+    // Una sola actualización al llegar al nuevo apoyo, sin recalcular por cada nota.
+    if ((!ud.elevado && ud.hov > .96) || (ud.elevado && ud.hov < .04)) {
+      ud.elevado = !ud.elevado;
+      renderer.shadowMap.needsUpdate = true;
+    }
+    if (id === 'taza' || id === 'planta' || id === 'boli') o.scale.y = 1 + (quieto ? 0 : pulso * .035);
+  }
+  for (const e of ETQ) e.el.classList.toggle('on', sobreObj === e.id && !sobreTecla || enfoque === OB[e.id]);
+
+  // cámara
+  const kc = 1 - Math.exp(-dt * 3);
+  const par = !quieto && !tactil && hayPuntero && !INTRO.activa;
+  camObj.yaw = L.yaw + (par ? -puntero.x * .04 : 0);
+  camObj.pit = L.pitch + (par ? puntero.y * .022 : 0);
+  const enfocando = enfoque && !quieto;
+  camObj.tx = base.tx + (enfocando ? (enfoque.position.x - base.tx) * .16 : 0);
+  camObj.ty = base.ty + (enfocando ? (enfoque.position.y + .6 - base.ty) * .16 : 0);
+  camObj.tz = base.tz + (enfocando ? (enfoque.position.z - base.tz) * .16 : 0);
+  camObj.z = enfocando ? .92 : 1;
+  if (INTRO.activa) Object.assign(cam, camObj); else for (const p of CAMP) cam[p] = lerp(cam[p], camObj[p], kc);
+  const dist = cam.d * cam.z;
+  v3.set(cam.tx, cam.ty, cam.tz);
+  situa(camera, dist, cam.yaw, cam.pit, v3);
+  let fov = 28, ox = cam.dx, oy = cam.dy, cerca = Math.max(1, dist - 24), lejos = dist + 45;
+  if (INTRO.activa) {
+    INTRO.t = Math.min(1, INTRO.t + Math.min(dtReal, .25) / INTRO.dur * (INTRO.prisa ? 5 : 1));
+    const u = INTRO.t, R = hab.userData, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const vx = R.xl - GROSOR / 2, vy = R.winYc + 1.45, vz = R.winZc + 1.35;   // cruza por el cristal de arriba
+    const P0 = V(vx - 8.5, vy + .9, vz + 2.8), P1 = V(vx - 2.2, vy + .1, vz + .3), P2 = V(R.xl + 2.6, vy - .35, vz - .3);
+    const fin = camera.position.clone(), objFin = v3.clone();
+    const T0 = V(R.xl + 6.5, .9, R.winZc - .6), T1 = V(-L.W * .12, .6, -L.D * .08);
+    const uA = tramo(u, 0, .42), uB = tramo(u, .42, 1);
+    if (u < .42) camera.position.copy(new THREE.CatmullRomCurve3([P0, P1, P2]).getPointAt(uA));
+    else { const P3 = P2.clone().lerp(fin, .45); P3.y += 3; camera.position.copy(new THREE.CatmullRomCurve3([P2, P3, fin]).getPointAt(uB)); }
+    v3.copy(u < .42 ? T0.lerp(T1, uA) : T1.lerp(objFin, uB));
+    camera.lookAt(v3);
+    fov = lerp(52, 28, uB); ox = cam.dx * uB; oy = cam.dy * uB; cerca = .12; lejos = 140;
+    const fn = (u - .2) / .2;
+    encNeon = fn <= 0 ? 0 : fn >= 1 ? 1 : (Math.random() < .3 + fn * .55 ? 1 : .08);
+    encLampara = tramo(u, .3, .4); encLed = tramo(u, .38, .72);
+    if (u >= 1) terminaIntro();
+  }
+  if (camera.fov !== fov) camera.fov = fov;
+  camera.near = cerca; camera.far = lejos;
+  camera.setViewOffset(W, H, margenX - ox, margenY - oy, W - margenX, H - margenY);
+  if (vista) {
+    const R = hab.userData;
+    vista.visible = camera.position.x > R.xl - GROSOR + .02;
+    // el ojo virtual mira a la altura de la ventana: así se ve el horizonte
+    const ox = camera.position.x, oz = camera.position.z;
+    marU.uOjo.value.set(ox, R.winYc + .4 + (camera.position.y - R.winYc) * .03, oz);
+    const az = Math.atan2(R.winZc - oz, ox - (R.xl - GROSOR));
+    const el = lerp(.022, .024, actual.dia), aL = az - .028;
+    marU.uAz.value = az;
+    marU.uLuz.value.set(-Math.cos(el) * Math.cos(aL), Math.sin(el), Math.cos(el) * Math.sin(aL));
+    marU.uDia.value = actual.dia;
+    if (!quieto) marU.uT.value = t;
+  }
+
+  // etiquetas sobre los objetos
+  for (const e of ETQ) {
+    const o = OB[e.id];
+    if (!o.visible) { e.el.style.display = 'none'; continue; }
+    e.el.style.display = '';
+    o.userData.ancla.getWorldPosition(v3b).project(camera);
+    const x = margenX + (v3b.x * .5 + .5) * (W - margenX);
+    const y = margenY + (-v3b.y * .5 + .5) * (H - margenY);
+    // Deja el borde del teclado libre también para el área táctil de las etiquetas.
+    const debajo = disposicion === 'v' && (e.id === 'libreta' || e.id === 'funda');
+    e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${debajo ? 0 : -100}%)`;
+  }
+
+  composer.render();
+}
+
+calculaRegion();
+pendiente = false;
+if (INTRO.activa) document.body.classList.add('intro');
+document.body.classList.add('listo');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
