@@ -1312,46 +1312,113 @@ let arcadeTex, arcadeT = 0;
 const ARC = { notas: [], destellos: [0, 0, 0, 0], combo: 0, demo: 0 };
 function arcade() {
   const g = new THREE.Group();
-  const A = 1.05, perfil = new THREE.Shape();
-  [[0, 0], [1, 0], [1, .9], [1.15, 1.05], [.8, 1.22], [.65, 1.95], [.95, 2.05], [.95, 2.3], [0, 2.3]].forEach(([d, h], i) => i ? perfil.lineTo(d, h) : perfil.moveTo(d, h));
-  const geo = new THREE.ExtrudeGeometry(perfil, { depth: A, bevelEnabled: true, bevelThickness: .025, bevelSize: .025, bevelSegments: 2 });
-  geo.rotateY(-Math.PI / 2); geo.translate(A / 2, 0, -.575);
-  const cuerpo = malla(geo, mat('#171c2e', .5, .15)); g.add(cuerpo);
-  const capa = (w, h, m, d, y, rx, n) => { const me = new THREE.Mesh(new THREE.PlaneGeometry(w, h), encima(m, n)); me.position.set(0, y, d - .575); me.rotation.x = rx; g.add(me); return me; };
-  // pantalla inclinada
+  const cajaM = mat('#252940', .42, .16), goma = mat('#090c17', .55), metal = mat('#d5dce7', .24, .82);
+  const filo = mat('#14c5ed', .36, .12, { emissive: '#00c8ff', emissiveIntensity: .95 });
+  // Las dos mejillas del mueble sobresalen del frontal. El perfil en T rodea todo el canto.
+  const borde = [[.01, .05], [.97, .05], [1, .1], [1, .89], [1.145, .99], [1.15, 1.05],
+    [.8, 1.22], [.65, 1.95], [.882, 2.047], [.882, 2.26], [.842, 2.3], [.05, 2.3], [.01, 2.26]];
+  const perfil = new THREE.Shape(borde.map(([d, y]) => new THREE.Vector2(d, y)));
+  function pieza(ancho, bisel, m) {
+    const geo = new THREE.ExtrudeGeometry(perfil, { depth: ancho, bevelThickness: .005, bevelSize: bisel, bevelSegments: 2 });
+    geo.rotateY(-Math.PI / 2); geo.translate(ancho / 2, 0, -.575);
+    return malla(geo, m);
+  }
+  g.add(pieza(.95, .006, cajaM));
+  pon(g, caja(1.02, .06, .94, .012, goma, 1), 0, .03, -.066);
+  // Un único atlas para las ilustraciones de los costados, la marquesina y la botonera.
+  const arte = lienzo(1024, 1024, x => {
+    const gr = x.createLinearGradient(0, 0, 0, 1024);
+    gr.addColorStop(0, '#0f1226'); gr.addColorStop(.52, '#412182'); gr.addColorStop(1, '#101127');
+    x.fillStyle = gr; x.fillRect(0, 0, 512, 1024);
+    x.fillStyle = '#aaa0ec';
+    for (let i = 1; i < 95; i++) x.fillRect((i * 193) % 508, (i * i * 271) % 670, 3, 3);
+    const sol = x.createLinearGradient(0, 336, 0, 646);
+    sol.addColorStop(0, '#ffcb79'); sol.addColorStop(.48, '#ff629b'); sol.addColorStop(1, '#902af7');
+    x.save(); x.beginPath(); x.arc(291, 491, 155, 0, 7); x.clip(); x.fillStyle = sol;
+    x.fillRect(0, 330, 512, 134);
+    for (let i = 0; i < 9; i++) x.fillRect(0, 468 + i * 21, 512, 18 - i * 1.6);
+    x.restore();
+    x.fillStyle = '#0e1028'; x.fillRect(0, 652, 512, 372);
+    x.lineWidth = 3; x.strokeStyle = '#5931a6'; x.beginPath();
+    for (let i = -7; i <= 7; i++) { x.moveTo(256 + i * 40, 652); x.lineTo(256 + i * 210, 1024); }
+    for (let i = 0; i < 9; i++) { x.moveTo(0, 652 + i * i * 6); x.lineTo(512, 652 + i * i * 6); }
+    x.stroke();
+    x.lineJoin = 'round'; x.beginPath(); x.moveTo(0, 652);
+    for (const [a, b] of [[115, 652], [172, 570], [212, 724], [284, 399], [324, 667], [367, 548], [396, 652], [512, 652]]) x.lineTo(a, b);
+    x.strokeStyle = '#0c1030'; x.lineWidth = 36; x.stroke();
+    x.strokeStyle = '#0af0ff'; x.lineWidth = 17; x.stroke();
+    x.strokeStyle = '#d1ffff'; x.lineWidth = 4; x.stroke();
+    const luz = x.createLinearGradient(528, 0, 1008, 0);
+    luz.addColorStop(0, '#00dafa'); luz.addColorStop(.5, '#a2f6ff'); luz.addColorStop(1, '#a46aff');
+    x.fillStyle = '#0b0e1e'; x.fillRect(528, 8, 480, 320);
+    x.fillStyle = luz; x.fillRect(528, 14, 480, 5); x.fillRect(528, 120, 480, 5);
+    x.font = '800 80px Montserrat'; x.textAlign = 'center'; x.fillText('ARCADE', 768, 98);
+    for (const i of [-1, 1]) for (let k = -1; k <= 1; k++) x.fillRect(768 + i * 191, 64 + k * 14, i * (46 - 10 * Math.abs(k)), 7);
+    x.strokeStyle = luz; x.lineWidth = 3;
+    for (const [cx, cy, r] of [[638, 236, 68], [824, 252, 47], [926, 220, 47]]) {
+      x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+    }
+    x.fillRect(528, 316, 480, 3);
+    x.fillStyle = '#ff873b'; x.fillRect(528, 344, 96, 142);
+  });
+  const tinta = mat('#fff', .63, 0, { map: arte, emissive: '#fff', emissiveMap: arte, emissiveIntensity: .68 });
+  function vinilo(geo, u, v, w, h) {
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (u + uv.getX(i) * w) / 1024, 1 - (v + (1 - uv.getY(i)) * h) / 1024);
+    return malla(geo, tinta, false);
+  }
+  for (const s of [-1, 1]) {
+    pon(g, pieza(.046, .01, cajaM), s * .505, 0, 0);
+    pon(g, pieza(.012, .018, filo), s * .505, 0, 0);
+    const cara = new THREE.ShapeGeometry(new THREE.Shape(borde.map(([d, y]) => new THREE.Vector2(-s * (d - .575), y))));
+    const uv = cara.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, .5 + uv.getX(i) / 1.15, uv.getY(i) / 2.3);
+    pon(g, vinilo(cara, 1, 1, 510, 1022), s * .534, 0, 0).rotation.y = s * Math.PI / 2;
+  }
+  // Marquesina, respiraderos y puerta de monedas con pulsadores de devolución.
+  pon(g, caja(.96, .212, .022, .009, goma, 1), 0, 2.153, .321);
+  pon(g, vinilo(new THREE.PlaneGeometry(.936, .198), 528, 8, 480, 124), 0, 2.153, .334);
+  for (let i = -4; i <= 4; i++) pon(g, malla(new THREE.BoxGeometry(.035, .006, .31), goma), i * .067, 2.306, -.15);
+  pon(g, caja(.53, .59, .043, .016, goma, 1), 0, .485, .449);
+  const remache = new THREE.CylinderGeometry(.013, .013, .007, 8);
+  for (const s of [-1, 1]) {
+    for (const y of [.23, .74]) pon(g, malla(remache, metal), s * .225, y, .472).rotation.x = Math.PI / 2;
+    pon(g, caja(.167, .195, .036, .015, cajaM, 1), s * .114, .591, .483);
+    pon(g, vinilo(new THREE.BoxGeometry(.095, .137, .019), 532, 348, 88, 134), s * .114, .591, .504);
+    pon(g, malla(new THREE.BoxGeometry(.02, .1, .008), goma), s * .114, .591, .514);
+    pon(g, caja(.139, .094, .023, .008, cajaM, 1), s * .114, .339, .477);
+    pon(g, malla(new THREE.BoxGeometry(.111, .024, .008), goma), s * .114, .353, .488);
+  }
+  // El cristal curvo conserva las UV de la pantalla en directo.
+  const crt = pon(g, new THREE.Group(), 0, 1.569, .1533); crt.rotation.x = -Math.atan(.15 / .73);
+  pon(crt, caja(.967, .722, .054, .023, goma, 2), 0, 0, .027);
   arcadeTex = lienzo(160, 112, () => { });
   arcadeTex.magFilter = THREE.NearestFilter; arcadeTex.minFilter = THREE.LinearFilter; arcadeTex.generateMipmaps = false;
-  const nx = .9795, ny = .2013;
-  capa(A - .14, .62, new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: arcadeTex, roughness: .25 }), .725 + nx * .03, 1.585 + ny * .03, -Math.asin(ny), -6).userData.pantalla = true;
-  // marquesina
-  const marq = lienzo(512, 96, (x, w, h) => {
-    x.fillStyle = '#0a0e1c'; x.fillRect(0, 0, w, h);
-    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#00c8ff'); gr.addColorStop(1, '#8b5cf6');
-    x.fillStyle = gr; x.font = '800 58px Montserrat'; x.textAlign = 'center'; x.fillText('ARCADE', w / 2, 70);
-    x.fillRect(16, 10, w - 32, 4); x.fillRect(16, h - 14, w - 32, 4);
-  });
-  const marqMat = new THREE.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: marq, roughness: .4 });
-  capa(A - .06, .22, marqMat, .95 + .028, 2.175, 0, -4);
-  // puerta de monedas con ranuras encendidas
-  const puerta = lienzo(128, 128, (x) => {
-    x.fillStyle = '#0d1120'; x.fillRect(0, 0, 128, 128); x.strokeStyle = '#2b3350'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 116);
-    [[30, 34], [76, 34]].forEach(([a, b]) => { x.fillStyle = '#ff7a3d'; x.fillRect(a, b, 22, 34); x.fillStyle = '#0d1120'; x.fillRect(a + 9, b + 6, 4, 22); });
-    x.fillStyle = '#4b5578'; x.fillRect(40, 92, 48, 8);
-  });
-  capa(.42, .42, new THREE.MeshStandardMaterial({ color: '#fff', map: puerta, emissive: '#fff', emissiveMap: puerta, emissiveIntensity: .35, roughness: .5 }), 1 + .028, .5, 0, -4);
-  // tiras de luz en los cantos
-  const tira = new THREE.MeshStandardMaterial({ color: '#00c8ff', emissive: '#00c8ff', emissiveIntensity: 1.2 });
-  for (const lx of [-1, 1]) { const t = caja(.03, .9, .03, .01, tira); t.position.set(lx * (A / 2 + .02), .45, 1 - .575 + .02); g.add(t); }
-  // mandos: palanca y botones en el panel inclinado
-  const panel = new THREE.Group(); panel.position.set(0, 1.135 + .9 * .03, .975 - .575 + .437 * .03); panel.rotation.x = Math.asin(.437); g.add(panel);
-  const base = malla(new THREE.CylinderGeometry(.07, .08, .03, 20), mat('#0b0d14', .4)); base.position.set(-.26, .015, 0); panel.add(base);
-  const palo = malla(new THREE.CylinderGeometry(.018, .018, .2, 10), mat('#c9ccd2', .25, .85)); palo.position.set(-.26, .1, 0); palo.rotation.x = -.18; panel.add(palo);
-  const bola = malla(new THREE.SphereGeometry(.065, 18, 12), mat('#ff4d6d', .3)); bola.position.set(-.26, .2, -.018); panel.add(bola);
-  [['#00c8ff', .06], ['#8b5cf6', .26]].forEach(([c, x]) => {
-    const b = malla(new THREE.CylinderGeometry(.06, .06, .05, 20), mat(c, .35, 0, { emissive: c, emissiveIntensity: .5 })); b.position.set(x, .02, 0); panel.add(b); g.userData.botones = (g.userData.botones || []).concat(b);
+  const tubo = new THREE.PlaneGeometry(.858, .594, 16, 10), pos = tubo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const a = pos.getX(i) / .429, b = pos.getY(i) / .297;
+    const r = Math.pow(a * b, 16);
+    pos.setXYZ(i, pos.getX(i) - .025 * a * r, pos.getY(i) - .025 * b * r, .029 * (1 - a * a) * (1 - b * b));
+  }
+  tubo.computeVertexNormals();
+  const cristal = mat('#000', .21, 0, { emissive: '#fff', emissiveMap: arcadeTex });
+  pon(crt, malla(tubo, cristal, false), 0, 0, .056).userData.pantalla = true;
+  // Palanca con fuelle de goma, vástago cromado y bola lacada.
+  const panel = pon(g, new THREE.Group(), 0, 1.147, .406); panel.rotation.x = Math.atan(.17 / .35);
+  panel.add(caja(.954, .026, .383, .009, goma, 1));
+  pon(panel, vinilo(new THREE.PlaneGeometry(.932, .357), 528, 144, 480, 184), 0, .014, 0).rotation.x = -Math.PI / 2;
+  pon(panel, torno([[.101, 0], [.101, .011], [.084, .019], [.081, .027], [.058, .03], [.05, .044], [.021, .046]], goma, 20), -.252, .014, 0);
+  pon(panel, malla(new THREE.CylinderGeometry(.019, .022, .19, 12), metal), -.252, .122, -.011).rotation.x = -.12;
+  pon(panel, malla(new THREE.SphereGeometry(.077, 20, 12), fisico('#fa2857', .21, .03, { clearcoat: 1, clearcoatRoughness: .12 })), -.252, .218, -.023);
+  g.userData.botones = ['#00c8ff', '#8b5cf6'].map((color, i) => {
+    const x = .109 + i * .198, z = .031 - i * .062;
+    pon(panel, torno([[.083, 0], [.083, .012], [.078, .019], [.062, .019], [.061, 0]], goma, 20), x, .014, z);
+    const resina = fisico(color, .28, 0, { emissive: color, emissiveIntensity: .5, clearcoat: .65 });
+    return pon(panel, torno([[.059, 0], [.059, .027], [.053, .033], [.042, .032], [.023, .025], [0, .023]], resina, 24), x, .022, z);
   });
   g.scale.setScalar(1.2);
   g.userData.ancla = ancla(g, 0, 2.55, 0);
+  fusiona(g, g.userData.botones);
   return registra(g, 'arcade');
 }
 addEventListener('golpe', e => {
@@ -1376,8 +1443,8 @@ function pintaArcade(dt) {
   }
   for (const n of ARC.notas) { x.fillStyle = COL[n.c]; x.fillRect(x0 + n.c * ancho + 3, Math.round(n.y), ancho - 6, 7); x.fillStyle = 'rgba(255,255,255,.7)'; x.fillRect(x0 + n.c * ancho + 4, Math.round(n.y), ancho - 8, 1); }
   x.fillStyle = '#060912'; x.fillRect(0, 0, w, 12);
-  x.font = '700 9px ui-monospace, Consolas, monospace'; x.fillStyle = '#7fe3ff'; x.fillText('BEAT STRIKER', 4, 9);
-  x.fillStyle = '#ffd36b'; x.textAlign = 'right'; x.fillText('COMBO ' + String(ARC.combo % 1000).padStart(3, '0'), w - 4, 9); x.textAlign = 'left';
+  x.font = '700 9px ui-monospace, Consolas, monospace'; x.fillStyle = '#7fe3ff'; x.fillText('BEAT STRIKER', 9, 10);
+  x.fillStyle = '#ffd36b'; x.textAlign = 'right'; x.fillText('COMBO ' + String(ARC.combo % 1000).padStart(3, '0'), w - 9, 10); x.textAlign = 'left';
   arcadeTex.needsUpdate = true;
 }
 
