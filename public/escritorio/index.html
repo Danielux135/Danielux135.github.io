@@ -87,6 +87,7 @@ body.listo #cargando{opacity:0;pointer-events:none}
 
 #velo{position:fixed;inset:0;pointer-events:none;z-index:2;transition:opacity .9s}
 .lado,.nota{transition:opacity .9s}
+body.intro #etiquetas{visibility:hidden}
 body.intro .lado,body.intro #etiquetas,body.intro .nota,body.intro #velo{opacity:0!important;pointer-events:none}
 .saltar{position:fixed;right:16px;bottom:16px;z-index:7;display:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:600 14px Montserrat,sans-serif;color:var(--ink);cursor:pointer}
 body.intro .saltar{display:inline-flex}
@@ -2227,6 +2228,12 @@ function aplicaLayout(n) {
   montaHabitacion(L);
   OB.lampara.updateMatrixWorld(true);
   lamparaCab.lookAt(focoObjetivo.position);
+  // Guarda las anclas en reposo antes de que el puntero eleve los objetos.
+  for (const e of ETQ) {
+    const o = OB[e.id];
+    e.el.style.display = o.visible ? '' : 'none';
+    o.userData.ancla.getWorldPosition(e.posicion);
+  }
   renderer.shadowMap.needsUpdate = true;
 }
 function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs(x - ax) < aw / 2 && Math.abs(z - az) < ad / 2; }
@@ -2252,7 +2259,31 @@ for (const e of ETQ) {
   b.addEventListener('pointerleave', () => { etiquetaSobre = null; });
   b.addEventListener('focus', () => { etiquetaSobre = e.id; });
   b.addEventListener('blur', () => { etiquetaSobre = null; });
-  capa.appendChild(b); e.el = b;
+  capa.appendChild(b); e.el = b; e.posicion = new THREE.Vector3();
+}
+function colocaEtiquetas() {
+  // Conserva el encuadre y el zoom de los paneles sin el giro del ratón.
+  // Al salir del sintetizador sigue la transición de la cámara real.
+  const vista = cambioCamara ? camera : camPrueba;
+  if (!cambioCamara) {
+    situa(vista, cam.d * cam.z, L.yaw, L.pitch, v3.set(cam.tx, cam.ty, cam.tz));
+    vista.projectionMatrix.copy(camera.projectionMatrix);
+  }
+  vista.updateMatrixWorld();
+  for (const e of ETQ) {
+    if (!OB[e.id].visible) continue;
+    v3b.copy(e.posicion).project(vista);
+    let x = margenX + (v3b.x * .5 + .5) * (W - margenX);
+    if (e.id==='tocadiscos') x=Math.min(x+5,W-(disposicion==='v'?61:70));
+    if (e.id==='movil') x-=disposicion==='v' ? 15 : 8;
+    if (disposicion==='v' && e.id==='lampara') x-=16;
+    const y = margenY + (-v3b.y * .5 + .5) * (H - margenY)
+      - (disposicion==='v' && e.id==='portatil' && W<=375 ? 10 : 0);
+    // Deja el borde del teclado libre también para el área táctil de las etiquetas.
+    const debajo = disposicion === 'v' && (e.id === 'libreta' || e.id === 'funda');
+    const transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${debajo ? 0 : -100}%)`;
+    if (transform !== e.transform) e.el.style.transform = e.transform = transform;
+  }
 }
 const etq = id => ETQ.find(e => e.id === id);
 function textosEtiquetas() {
@@ -2469,15 +2500,24 @@ function prueba(cx, cy) {
   return h.object.userData.controles?.[h.instanceId] ?? h.object;
 }
 function objVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
-canvas.addEventListener('pointermove', e => {
+// El lienzo y sus carteles comparten el mismo movimiento de cámara.
+function muevePuntero(e) {
   hayPuntero = true;
   puntero.x = e.clientX / W * 2 - 1; puntero.y = e.clientY / H * 2 - 1;
+}
+capa.addEventListener('pointermove', muevePuntero);
+capa.addEventListener('pointerleave', () => { hayPuntero = false; });
+canvas.addEventListener('pointermove', e => {
+  muevePuntero(e);
   const m = prueba(e.clientX, e.clientY);
   sobreTecla = m && (m.userData.nota !== undefined || m.userData.pad !== undefined) ? m : null;
   sobreObj = m ? m.userData.obj : null;
   canvas.style.cursor = m ? 'pointer' : 'default';
 });
-canvas.addEventListener('pointerleave', () => { sobreObj = sobreTecla = null; hayPuntero = false; });
+canvas.addEventListener('pointerleave', e => {
+  sobreObj = sobreTecla = null;
+  if (!capa.contains(e.relatedTarget)) hayPuntero = false;
+});
 canvas.addEventListener('pointerdown', e => {
   if (INTRO.activa) return;
   const m = prueba(e.clientX, e.clientY);
@@ -2706,25 +2746,8 @@ function frame() {
       v3b.set(x,y,z).applyMatrix4(OB.teclado.matrixWorld).project(camera);
       return [(v3b.x*.5+.5)*W,(-v3b.y*.5+.5)*H];
     }, !!cambioCamara);
-  }
+  } else if (!INTRO.activa) colocaEtiquetas();
   actualizaControles();
-
-  // etiquetas sobre los objetos
-  for (const e of ETQ) {
-    const o = OB[e.id];
-    if (!o.visible) { e.el.style.display = 'none'; continue; }
-    e.el.style.display = '';
-    o.userData.ancla.getWorldPosition(v3b).project(camera);
-    let x = margenX + (v3b.x * .5 + .5) * (W - margenX);
-    if (e.id==='tocadiscos') x=Math.min(x+5,W-(disposicion==='v'?61:70));
-    if (e.id==='movil') x-=disposicion==='v' ? 15 : 8;
-    if (disposicion==='v' && e.id==='lampara') x-=16;
-    const y = margenY + (-v3b.y * .5 + .5) * (H - margenY)
-      - (disposicion==='v' && e.id==='portatil' && W<=375 ? 10 : 0);
-    // Deja el borde del teclado libre también para el área táctil de las etiquetas.
-    const debajo = disposicion === 'v' && (e.id === 'libreta' || e.id === 'funda');
-    e.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,${debajo ? 0 : -100}%)`;
-  }
 
   composer.render();
 }
