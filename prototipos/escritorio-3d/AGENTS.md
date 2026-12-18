@@ -31,22 +31,23 @@ Vite reescribe el HTML y la demo no está probada con él.
 - `sinte.js` y `sinte.css` gestionan el diálogo completo, controles, puntero, atajos y accesibilidad. `SINTE.coloca()` proyecta las zonas interactivas sobre los objetos del teclado.
 - `capturas/index.html` permite comparar las vistas con el deslizador o las flechas. Funciona incluso sin servidor.
 - `capturas/antes/` y `capturas/despues/` guardan las comparaciones de Playwright en escritorio (1440 × 900), móvil (390 × 844) y primeros planos. `movil.png` muestra el encuadre vertical. `telefono.png` es el primer plano del dispositivo.
-- `discos/passion.json` contiene la interpretación de «Passion» de Hikaru Utada para piano. La etiqueta y la funda se dibujan en `portadaPassion()`.
+- `discos/passion.json` y `discos/bloody-tears.json` contienen los dos arreglos para piano. La etiqueta y la funda se dibujan en `portadaPassion()` y `portadaBloodyTears()`.
 - `SINTETIZADOR.md`: catálogo de sonidos, ritmos y discos. **Cada sonido, ritmo o disco nuevo se apunta ahí.**
-- `partitura_passion.py` regenera la partitura desde el MIDI de Andy Nguyen. Consulta `SINTETIZADOR.md`.
+- `partituras.py` regenera cada partitura desde el MIDI de Andy Nguyen o de Sebastien Skaf. Consulta `SINTETIZADOR.md`.
 - `transcribe.py` y `compara.py` son herramientas independientes para analizar stems. Su formato de salida es anterior al reproductor de piano.
 
 ## Cómo se comunican el audio y la escena
 
 `AUDIO` lanza eventos en `window` y la escena 3D los escucha:
 
-- `golpe` con `{notas:[midi...], dur, pista}` enciende teclas y con `{pad:n}` enciende un pad.
+- `golpe` con `{notas:[midi...], dur, pista, velocidad}` enciende teclas y con `{pad:n}` enciende un pad.
 - `musica` con `detail` true o false, al poner o quitar la música.
-- `disco` al cambiar de disco: repinta la etiqueta del vinilo y el panel de Música.
+- `catalogo` cuando termina de cargar cada partitura, incluso si se está escuchando otra.
+- `disco` al cambiar de disco, repinta la etiqueta del vinilo y el panel de Música.
 
-API pública: `AUDIO.play()`, `pausar()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `ponDisco('passion'|'lofi'|'ritmo')`, `buscar(segundo)`, `cargaCancion(json)`, y `on`, `disco`, `nombreDisco`, `hayCancion`.
+API pública: `AUDIO.play()`, `pausar()`, `stop()`, `alternar()`, `tocar(m)`, `pad(n)`, `ponDisco('passion'|'bloody-tears'|'lofi'|'ritmo')`, `buscar(segundo)`, `cargaCancion(json)`, y `on`, `disco`, `nombreDisco`, `hayCancion`.
 
-El tocadiscos arranca en `passion` con piano de cola. Comprueba los dos colores de las manos, el silencio independiente de cada una y la reanudación hacia 235 s sobre las notas largas. Pasados 241 s vuelve a empezar.
+El tocadiscos arranca en `passion` con piano de cola o en `bloody-tears` con `?disco=bloody-tears`. En Notas, comprueba los matices de ambos discos al 0, 70 y 100 % y el cambio de canción mientras suena. Con Passion reanuda cerca del final. Comprueba los dos colores de las manos, el silencio independiente de cada una y la reanudación hacia 235 s sobre las notas largas. Pasados 241 s vuelve a empezar.
 
 ## Comprobaciones de la escena
 

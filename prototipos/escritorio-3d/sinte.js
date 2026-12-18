@@ -4,9 +4,9 @@ window.SINTE = (() => {
   const a = AUDIO, e = a.estado, sonidos = Object.keys(a.sonidos);
   const teclas = 'awsedftgyhujkolpñzxcvbnm,';
   const nombres = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
-  const menus = ['Sonidos','Ritmos','Mezcla','Efectos'];
+  const menus = ['Sonidos','Ritmos','Mezcla','Efectos','Notas'];
   const fx = {filtro:'Filtro', reverb:'Reverb', eco:'Eco', chorus:'Chorus'};
-  const etiquetas = {...fx,...a.pistas, tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
+  const etiquetas = {...fx,...a.pistas, dinamica:'Dinámica', tono:'Transporte', octava:'Octava', afinacion:'Afinación', bend:'Pitch bend', volumen:'Volumen', swing:'Swing', bpm:'Tempo'};
   const manosPiano = {melodia:'Derecha', piano:'Izquierda', teclas:'Teclado', pads:'Pads'};
   const canales = () => a.esCancion ? manosPiano : a.disco==='ritmo'
     ? {bateria:'Batería',teclas:'Teclado',pads:'Pads'} : a.pistas;
@@ -24,7 +24,8 @@ window.SINTE = (() => {
   const pantalla = document.createElement('dialog');
   pantalla.id = 'sinte';
   pantalla.setAttribute('aria-label','Sintetizador Danielux');
-  const menu = (i) => `<button role="tab" id="s-tab${i}" aria-controls="s-panel${i}" data-tab="${i}">${icono(['wave-square','drum','sliders','wand-magic-sparkles'][i])}${menus[i]}</button>`;
+  const numMenus = () => a.esCancion ? menus.length : menus.length-1;
+  const menu = (i) => `<button role="tab" id="s-tab${i}" aria-controls="s-panel${i}" data-tab="${i}">${icono(['wave-square','drum','sliders','wand-magic-sparkles','music'][i])}${menus[i]}</button>`;
   function onda(i) {
     let puntos = '';
     for (let x=0;x<=100;x++) {
@@ -54,7 +55,7 @@ window.SINTE = (() => {
         <section id="s-transporte" aria-label="Reproducción">
           <div class="s-track">
             <label><span id="s-fuente">Kingdom Hearts II</span><select id="s-disco" aria-label="Acompañamiento">
-              <option value="passion">Passion</option><option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
+              ${Object.entries(a.discos).map(([id,d])=>`<option value="${id}">${d.titulo}</option>`).join('')}<option value="lofi">Lo-fi</option><option value="ritmo">Mi ritmo</option>
             </select></label>
           </div>
           <div id="s-display">
@@ -88,6 +89,13 @@ window.SINTE = (() => {
             <div class="s-afinacion">${pasos('tono')}${rotulo('afinacion')}
               ${boton('reset',icono('rotate-left')+' Restablecer','Restablecer efectos y afinación')}</div>
           </section>
+          <section role="tabpanel" aria-labelledby="s-tab4" id="s-panel4" hidden>
+            <div class="s-expresion">
+              <label>Dinámica ${rueda('dinamica')}${valor('dinamica')}</label>
+              <span>Más brillo, más fuerza</span>
+            </div>
+            <div class="s-partitura"><canvas aria-label="Notas del piano por mano, duración e intensidad"></canvas></div>
+          </section>
         </div>
       </div>
       <div id="s-banda">
@@ -116,6 +124,8 @@ window.SINTE = (() => {
       <p><kbd>Tab</kbd> Recorrer controles · <kbd>← →</kbd> Ajustar</p>
       <p><kbd>Espacio</kbd> Pausa / reanudar · <kbd>0</kbd> Parar y volver al inicio</p>
       <p><kbd>Intro</kbd> Activar control · <kbd>Esc</kbd> Volver</p>
+      <p>En Notas, el brillo indica la fuerza de cada pulsación. Con Dinámica al 70 % suenan los matices de la partitura. Al 0 % todas las notas se pulsan con la misma fuerza y al 100 % el contraste es mayor.</p>
+      <p>Bloody Tears · Kenichi Matsubara · Castlevania II. Arreglo de piano de <a href="https://ichigos.com/sheets/c#s3040" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">Sebastien Skaf</a> para uso no comercial.</p>
       <p>Passion · Hikaru Utada · Kingdom Hearts II. Transcripción de piano de <a href="https://ichigos.com/sheets/165" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">Andy Nguyen</a> para uso no comercial.</p>
       <p>Piano de cola · Salamander Grand Piano de Alexander Holm, vía Tone.js. Grabaciones ajustadas en tono, duración y dinámica bajo <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer" style="color:var(--hielo)">CC BY 3.0</a>.</p>
     </div>`;
@@ -145,6 +155,7 @@ window.SINTE = (() => {
     dispatchEvent(new Event('oled'));
   }
   function pestaña(i, foco = false) {
+    if (i>=numMenus()) i=0;
     seccion = i;
     todos('[role=tab]').forEach((el,j)=>{
       el.setAttribute('aria-selected',j===i); el.tabIndex = j===i?0:-1;
@@ -175,7 +186,10 @@ window.SINTE = (() => {
       const nombres = canales();
       Object.assign(etiquetas,nombres);
       $('#s-posicion').hidden=!a.esCancion;
-      $('#s-fuente').textContent=a.esCancion?'Kingdom Hearts II':a.disco==='ritmo'?a.nombreDisco:'Acompañamiento';
+      $('#s-tab4').hidden=!a.esCancion;
+      if (seccion>=numMenus()) pestaña(0);
+      cursor.setAttribute('aria-label','Posición en '+a.nombreDisco);
+      $('#s-fuente').textContent=a.esCancion?a.discos[a.disco].obra:a.disco==='ritmo'?a.nombreDisco:'Acompañamiento';
       $('#s-panel2').classList.toggle('s-piano',a.esCancion);
       $('#s-melodia').hidden=!a.esCancion;
       for (const el of todos('[data-pista]')) {
@@ -206,7 +220,9 @@ window.SINTE = (() => {
       play.title=accion+' (Espacio)';
       play.setAttribute('aria-keyshortcuts','Space');
       $('#s-stop').setAttribute('aria-keyshortcuts','0');
-      $('#s-disco').querySelector('[value=passion]').disabled = !a.hayCancion;
+      for (const id of Object.keys(a.discos)) {
+        $('#s-disco').querySelector('[value="'+id+'"]').disabled = !a.disponible(id);
+      }
       $('#s-disco').value = a.disco;
       $('#s-usar').innerHTML = a.disco==='ritmo' && a.on ? icono('pause')+' Pausar ritmo' : icono('play')+(a.disco==='ritmo' && a.pausado?' Reanudar ritmo':' Tocar ritmo');
       todos('[data-ritmo]').forEach((el,i)=>el.setAttribute('aria-pressed',a.disco==='ritmo' && i===a.ritmo));
@@ -266,6 +282,7 @@ window.SINTE = (() => {
   addEventListener('muestras',informaPiano);
   addEventListener('musica',()=>refresca());
   addEventListener('disco',()=>refresca());
+  addEventListener('catalogo',()=>refresca());
   addEventListener('avisoAudio',()=>refresca());
   addEventListener('ajuste',ev=>refresca(ev.detail));
   const nota = m => nombres[(m+120)%12]+(Math.floor(m/12)-1);
@@ -274,11 +291,16 @@ window.SINTE = (() => {
   function ilumina(n) {
     const el = teclado.get(n);
     if (!el) return;
-    const franjas = [...(luces.get(n)?.values() || [])].map(l => l.color);
+    const activas = [...(luces.get(n)?.values() || [])];
+    const franjas = activas.map(l => l.color);
+    const fuerza = a.mantenida(n) ? 1 : Math.max(0,...activas.map(l=>l.velocidad));
     if (a.mantenida(n)) franjas.push(a.colores?.teclas || '#fff478');
     el.classList.toggle('s-tocada', franjas.length>0);
     if (!franjas.length) return;
     el.style.setProperty('--luz',franjas.at(-1));
+    el.style.setProperty('--fuerza',Math.min(1,.22 + fuerza*.97));
+    el.style.setProperty('--barra',(2+fuerza*13)+'%');
+    el.style.setProperty('--halo',(3+fuerza*19)+'px');
     const tramo=100/franjas.length;
     const colores=franjas.map((c,i)=>`${c} ${tramo*i}% ${tramo*(i+1)}%`);
     el.style.setProperty('--led',`linear-gradient(90deg,${colores.join(',')})`);
@@ -302,7 +324,7 @@ window.SINTE = (() => {
         if (!pila.size) luces.delete(m);
         ilumina(m);
       },(d.dur||.16)*1000);
-      pila.set(pista,{timer,color:a.colores?.[pista] || '#00dcff'});
+      pila.set(pista,{timer,velocidad:d.velocidad ?? .75,color:a.colores?.[pista] || '#00dcff'});
     }
     ilumina(m);
   }
@@ -323,7 +345,11 @@ window.SINTE = (() => {
       $(`[data-paso="${d.paso}"]`).classList.add('s-ahora');
     }
     if (d.mano && d.notas) $('#s-nota').textContent=nota(d.notas[0]+e.octava*12+e.tono);
-    else if (d.pista==='melodia') $('#s-nota').textContent=nota(d.notas[0]+e.tono);
+    else if (d.notas && a.esCancion) {
+      const texto=$('#s-nota');
+      texto.textContent=nota(d.notas[0]+e.tono)+' · '+Math.round(d.velocidad*127);
+      texto.style.color=a.colores[d.pista];
+    } else if (d.pista==='melodia') $('#s-nota').textContent=nota(d.notas[0]+e.tono);
     d.notas?.forEach(n=>enciende(n,d));
     if (d.pad!==undefined) {
       const el=$(`[data-pad="${d.pad}"]`);
@@ -549,7 +575,7 @@ window.SINTE = (() => {
   };
   modo.onchange=()=>{rotulaPads(); status('Pads · '+modo.selectedOptions[0].textContent)};
   fila.onchange=actualizaPatron;
-  $('#s-oled').onclick=()=>pestaña((seccion+1)%4);
+  $('#s-oled').onclick=()=>pestaña((seccion+1)%numMenus());
   pantalla.addEventListener('input',ev=>{
     const el=ev.target;
     if(el.dataset.param) a.ajusta(el.dataset.param,+el.value);
@@ -589,10 +615,84 @@ window.SINTE = (() => {
   }
   $('#s-salir').onclick=cerrar;
   pantalla.oncancel=ev=>{ev.preventDefault();cerrar()};
+  // Las dos manos conservan la altura escrita, incluso fuera del teclado
+  // manual. La barra llega a la línea al atacar y acaba al levantar el dedo.
+  const rollo = $('.s-partitura canvas');
+  const columnas = new Map();
+  let blancas=0;
+  for (let n=24; n<=96; n++) {
+    const negra = nombres[n%12].includes('♯');
+    columnas.set(n,{negra,centro:negra?blancas:blancas+.5});
+    if (!negra) blancas++;
+  }
+  function dibujaNotas() {
+    const w=rollo.clientWidth, h=rollo.clientHeight;
+    if (!w || !h) return;
+    const px=Math.min(2,window.devicePixelRatio || 1);
+    if (rollo.width!==Math.round(w*px) || rollo.height!==Math.round(h*px)) {
+      rollo.width=Math.round(w*px); rollo.height=Math.round(h*px);
+    }
+    const ctx=rollo.getContext('2d');
+    ctx.setTransform(px,0,0,px,0,0);
+    ctx.clearRect(0,0,w,h);
+    const tecla=w/blancas, base=h-Math.min(42,h*.21);
+    const ahora=buscando ? +cursor.value : a.segundo;
+    const ventana=h<155?1.9:3.1;
+    const escala=base/ventana;
+    const nivel=new Map();
+    const caja=(x,y,ancho,alto,r)=>{ctx.beginPath();ctx.roundRect(x,y,ancho,alto,r);ctx.fill()};
+    // Referencias de octava y de tiempo.
+    for (const [m,{centro,negra}] of columnas) {
+      ctx.fillStyle=negra?'#0002':'#91c7ff26';
+      if (negra || m%12===0) ctx.fillRect((centro-(negra?.3:.5))*tecla,0,negra?.6*tecla:1,base);
+    }
+    ctx.fillStyle='#87abdc22';
+    for (let t=Math.ceil(ahora*2)/2;t<ahora+ventana;t+=.5) ctx.fillRect(0,base-(t-ahora)*escala,w,1);
+    for (const ev of a.notas) {
+      const dt=ev.inicio-ahora;
+      if (dt>ventana) break;
+      if (dt+ev.dedo<=0 || a.silencios.has(ev.k)) continue;
+      const {negra,centro}=columnas.get(ev.n);
+      const fuerza=a.fuerza(ev.v), color=a.colores[ev.k];
+      const ancho=tecla*(negra?.53:.79);
+      const x=centro*tecla-ancho/2, y=Math.max(0,base-(dt+ev.dedo)*escala);
+      const alto=Math.min(base-y,Math.max(3,base-dt*escala-y-1.6));
+      ctx.globalAlpha=Math.min(1,.17+fuerza);
+      ctx.fillStyle=color;
+      caja(x,y,ancho,alto,Math.min(3,ancho*.35));
+      ctx.fillStyle='#ffffff63';
+      caja(x,y,ancho,Math.min(1.5,alto),1);
+      if (dt<=0) nivel.set(ev.n,{color,fuerza});
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#72b5da';
+    ctx.fillRect(0,base-1,w,1);
+    for (const negra of [false,true]) {
+      for (const [n,col] of columnas) {
+        if (negra!==col.negra) continue;
+        const x=col.centro*tecla, ancho=(negra?.59:1)*tecla;
+        const alto=(h-base)*(negra?.62:1), encendida=nivel.get(n);
+        ctx.fillStyle=negra?'#101b33':'#d6e5f7';
+        caja(x-ancho/2+.5,base,ancho-1,alto,1.3);
+        if (encendida) {
+          ctx.fillStyle=ctx.shadowColor=encendida.color;
+          ctx.shadowBlur=18*px*encendida.fuerza;
+          ctx.globalAlpha=Math.min(1,.4+encendida.fuerza);
+          caja(x-ancho/2+.5,base,ancho-1,alto,1.3);
+          ctx.shadowBlur=0;ctx.globalAlpha=1;
+        }
+        if (n%12===0 && tecla>12 && alto>23) {
+          ctx.fillStyle='#233853';ctx.font='bold 9px Inter,sans-serif';ctx.textAlign='center';
+          ctx.fillText('C'+(n/12-1),x,h-3);
+        }
+      }
+    }
+  }
   function dibuja(t) {
     grafico=requestAnimationFrame(dibuja);
-    if(t-ultimaToma<45) return;
+    if(t-ultimaToma<(seccion===4?16:45)) return;
     ultimaToma=t;
+    if (seccion===4) dibujaNotas();
     const c=$('#s-display canvas'),ctx=c.getContext('2d'),niv=a.niveles();
     ctx.clearRect(0,0,c.width,c.height);
     const grad=ctx.createLinearGradient(0,0,840,0);
@@ -612,7 +712,7 @@ window.SINTE = (() => {
     if (e.sonido==='cola') a.preparaPiano();
     informaPiano();
     pantalla.showModal(); zona.classList.remove('s-lista');
-    pestaña(seccion,true); refresca(); recoloca();
+    pestaña(a.on && a.esCancion ? 4 : seccion,true); refresca(); recoloca();
     dispatchEvent(new Event('estudio')); grafico=requestAnimationFrame(dibuja);
   }
   document.addEventListener('click',ev=>{
@@ -628,7 +728,7 @@ window.SINTE = (() => {
         return;
       }
       if(ev.target.matches('[role=tab]') && ['ArrowLeft','ArrowRight','Home','End'].includes(k)) {
-        ev.preventDefault(); pestaña(k==='Home'?0:k==='End'?3:(seccion+(k==='ArrowLeft'?3:1))%4,true);return;
+        ev.preventDefault(); pestaña(k==='Home'?0:k==='End'?numMenus()-1:(seccion+(k==='ArrowLeft'?-1:1)+numMenus())%numMenus(),true);return;
       }
       if(ev.target.dataset.param==='bend' && k.startsWith('Arrow')) {
         ev.preventDefault(); a.ajusta('bend',e.bend+(k==='ArrowUp'||k==='ArrowRight'?25:-25));return;
@@ -654,6 +754,6 @@ window.SINTE = (() => {
   return {
     abrir,cerrar,zona,coloca,
     get abierto(){return pantalla.open},
-    get pantalla(){return [menus[seccion],ultimoValor || [a.sonidos[e.sonido],a.nombreDisco,'Vol. '+e.volumen+'%', 'Reverb '+e.reverb+'%'][seccion]]}
+    get pantalla(){return [menus[seccion],ultimoValor || [a.sonidos[e.sonido],a.nombreDisco,'Vol. '+e.volumen+'%', 'Reverb '+e.reverb+'%',a.nombreDisco][seccion]]}
   };
 })();

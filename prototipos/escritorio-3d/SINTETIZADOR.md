@@ -14,18 +14,33 @@ El tocadiscos abre con «Passion» de Hikaru Utada. La [transcripción de piano 
 
 El piano de cola toca ambas manos en tiempo real. La derecha tiene luz cian y la izquierda rosa. En Mezcla se puede silenciar cada mano y controlar su nivel. «Sonido del disco» cambia el instrumento de las dos manos a partir de la próxima pulsación. El sonido de tus teclas se controla aparte en Sonidos.
 
-#### Regenerar el disco
-
-Descarga el MIDI de «Passion» para piano de Andy Nguyen desde la ficha enlazada. Con Python y `mido` instalado, ejecuta `python partitura_passion.py ruta/al/Passion.mid` en la carpeta del prototipo. El script comprueba la huella SHA-256, respeta los cambios de tempo del archivo y genera `discos/passion.json`.
-
 - Los 2.089 ataques escritos se reducen a 2.072 pulsaciones de piano. Si una tecla aparece a la vez en ambas manos se conserva el ataque más fuerte y la duración más larga.
 - La introducción se toca suave. Se ha reducido el salto de intensidad de los 30 s y ajustado la dinámica del acompañamiento y de la despedida.
 - El pedal se renueva en cada marca, incluso si el MIDI repite el mensaje de pedal bajado. La resonancia añadida termina antes de volver a pulsar la misma tecla. El tiempo de la luz corresponde al dedo.
 - Los acordes desplegados a los 175 s conservan los pequeños desfases entre ataques. El último sol♯5 se mantiene hasta los 240,15 s con el re♯4 y el sol♯4 de la izquierda. Se deja un segundo para apagar las cuerdas antes de repetir.
 
+### Bloody Tears · Castlevania II
+
+La pieza de Kenichi Matsubara se toca a partir del [arreglo para piano de Sebastien Skaf](https://ichigos.com/sheets/c#s3040), con las mismas condiciones de uso no comercial de Ichigo’s. El enlace `?disco=bloody-tears` selecciona este disco desde el principio. El botón contiguo a Reproducir permite pasar de una pieza a otra. También se puede elegir en Música o en el selector del sinte.
+
+- La partitura empieza a 226 bpm, baja en las cadencias y se frena hasta 137,5 bpm al final. El bucle dura aproximadamente 94 segundos con la resonancia del último acorde.
+- El MIDI viene en una sola pista. El conversor distingue las dos manos según los pentagramas, incluidos los cruces de registro.
+- En el compás impreso 62 se recuperan ocho ataques de la derecha del compás idéntico 26. Se unen las ligaduras de mi y si de los compases impresos 32 y 60 y se anticipan las dos apoyaturas. El resultado tiene 1.022 pulsaciones.
+- Se conserva el pedal al soltar los dedos y el contraste entre el arranque en mezzo piano, la parte central en forte y el final más suave.
+
+### Dinámica y vista Notas
+
+Al abrir el sinte con un disco en marcha aparece Notas. También se puede abrir desde la pestaña, con el ratón o con las flechas. Las barras descienden hasta un teclado de do1 a do7 y duran lo que el dedo permanece sobre la tecla. El color identifica la mano y el brillo expresa la fuerza. Al lado del nombre de la nota aparece la velocidad MIDI.
+
+El control Dinámica modifica la fuerza de las pulsaciones del disco, el brillo del timbre y la iluminación. Al 0 % la velocidad es 64 para todas las teclas. Al 70 % coincide con el arreglo. Al 100 % se amplía la diferencia entre notas suaves y acentuadas. Los controles de volumen y las notas manuales siguen siendo independientes.
+
+### Regenerar las dos partituras
+
+Descarga los MIDI de piano originales de las fichas enlazadas. Con Python y `mido` instalado, ejecuta `python partituras.py ruta/Passion.mid ruta/BloodyTears.mid` en la carpeta del prototipo. También se puede pasar un archivo individual. El script identifica las fuentes por SHA-256, conserva el mapa de tempo y escribe los JSON en `discos/`.
+
 #### Datos
 
-`tiempos` contiene las marcas de semicorchea en milisegundos, incluido el límite final. `bpm` es el tempo de referencia (120). Cada fila de `notas` contiene `[inicio_ms, nota_MIDI, duración_con_pedal_ms, velocidad_MIDI, mano, duración_dedo_ms]`. La mano 0 es la derecha y la 1 la izquierda. El reproductor agrupa las notas por paso sin redondear el inicio a la rejilla.
+`tiempos` contiene las marcas de semicorchea en milisegundos, incluido el límite final. `bpm` es el tempo de referencia (120 o 226). Cada fila de `notas` contiene `[inicio_ms, nota_MIDI, duración_con_pedal_ms, velocidad_MIDI, mano, duración_dedo_ms]`. La mano 0 es la derecha y la 1 la izquierda. El reproductor agrupa las notas por paso sin redondear el inicio a la rejilla.
 
 ### Lo-fi (función `lofi`)
 - 84 bpm, swing del 18 % en las semicorcheas pares.
@@ -43,7 +58,7 @@ Descarga el MIDI de «Passion» para piano de Andy Nguyen desde la ficha enlazad
 - Pulsa la pantalla OLED para pasar a la siguiente sección. Los cuatro botones bajo los pads abren Sonidos, Ritmos, Mezcla y Efectos. Usa Tab y las flechas en pestañas y deslizadores. «Atajos» muestra las combinaciones.
 - Arrastra los mandos de volumen, filtro, reverb o eco en vertical o usa la rueda del ratón. La semirrueda mueve las notas tocadas hasta dos semitonos y vuelve al centro al soltarla. En Efectos se puede afinar hasta ±50 cents y transportar hasta ±12 semitonos todos los instrumentos tonales. La octava solo afecta a las teclas manuales.
 - Acompañamiento selecciona el disco o el ritmo programado. La barra del disco salta al instante elegido y recupera las cuerdas que estaban resonando.
-- Ritmos incluye House, Lo-fi, Funk, Pop y Bossa, además de un patrón vacío. Elige la pista de percusión y activa pasos del 1 al 16. Cada patrón ocupa un compás en 4/4. Cambiar de patrón sustituye las ediciones. El ritmo se puede personalizar de 45 a 200 bpm y aplicar swing de 0 a 60 %.
+- Ritmos incluye House, Lo-fi, Funk, Pop y Bossa, además de un patrón vacío. Elige la pista de percusión y activa pasos del 1 al 16. Cada patrón ocupa un compás en 4/4. Cambiar de patrón sustituye las ediciones. El ritmo se puede personalizar de 45 a 260 bpm y aplicar swing de 0 a 60 %.
 - Mezcla muestra los canales de cada acompañamiento, las teclas manuales y los pads.
 - Los valores se mantienen al salir y volver a entrar mientras la página siga abierta.
 

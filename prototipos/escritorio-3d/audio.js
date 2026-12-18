@@ -11,12 +11,12 @@ window.AUDIO = (() => {
   const colores = {melodia:'#00dcff', piano:'#ff769a', bajo:'#3cfa9e', teclas:'#fff478'};
   const estado = {
     sonido: 'cola', vozDisco: 'cola', volumen: 78, filtro: 97, reverb: 23, eco: 0, chorus: 0,
-    afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 120, swing: 0,
+    afinacion: 0, tono: 0, octava: 0, bend: 0, bpm: 120, swing: 0, dinamica: 70,
     teclas: 88, melodia: 100, piano: 86, acordes: 62, bajo: 83, bateria: 76, pads: 88
   };
   const rango = {
     afinacion: [-50, 50], tono: [-12, 12], octava: [-2, 2], bend: [-200, 200],
-    bpm: [45, 200], swing: [0, 60]
+    bpm: [45, 260], swing: [0, 60]
   };
   const ritmos = [
     ['House', 124, ['1000100010001000', '', '0010001000100010', '0000000000000010', '0000100000001000']],
@@ -30,7 +30,15 @@ window.AUDIO = (() => {
   const evento = (tipo, detail) => dispatchEvent(new CustomEvent(tipo, {detail}));
   let ac, motor, salida, filtro, mezcla, reverb, eco, chorus, delay, analizador, datos;
   let tono, rueda, acento, buses = {}, pistasDisco, siseo, sonando = false;
-  let disco = 'passion', cancion, paso, siguiente, reloj, sesion = 0, ritmo = 0;
+  const discos = {
+    passion: {titulo:'Passion', obra:'Kingdom Hearts II'},
+    'bloody-tears': {titulo:'Bloody Tears', obra:'Castlevania II'}
+  };
+  const canciones = new Map();
+  const solicitado = new URLSearchParams(location.search).get('disco');
+  let disco = Object.hasOwn(discos, solicitado) ? solicitado : 'passion';
+  const esPiano = () => Object.hasOwn(discos, disco);
+  let cancion, paso, siguiente, reloj, sesion = 0, ritmo = 0;
   let entrada = 0, segundoActual = 0;
   let mensaje = '', pausa = false, posicion = 0, relojPaso = 0, resto = 0;
   let cargando = false, primerCompas;
@@ -142,7 +150,7 @@ window.AUDIO = (() => {
     if (estado.sonido==='cola' && !motor.muestras) preparaPiano();
     if (manos.size >= 24) suelta(manos.keys().next().value);
     const n = motor.nota(buses.teclas, estado.sonido, m + 12 * estado.octava, ac.currentTime, vel, null, acento);
-    manos.set(id, {nota:n, m}); evento('golpe', {notas:[m], pista:'teclas', mano:true, sostenida:true});
+    manos.set(id, {nota:n, m}); evento('golpe', {notas:[m], pista:'teclas', mano:true, sostenida:true, velocidad:vel});
   }
   function avisa(d, t) {
     const vez = sesion;
@@ -161,6 +169,7 @@ window.AUDIO = (() => {
   function preparaCancion(d) {
     const tiempos = d.tiempos.map(ms => ms / 1000);
     const pasos = tiempos.length - 1;
+    const notas = [];
     const por = Array.from({length:pasos}, () => []);
     // La rejilla solo sirve para planificar. Los ataques conservan su tiempo
     // dentro del paso y cada tecla se ilumina hasta que el dedo la suelta.
@@ -168,16 +177,24 @@ window.AUDIO = (() => {
     for (const [ms,n,l,v,mano,dedo] of d.notas) {
       const inicio = ms / 1000;
       while (s < pasos-1 && tiempos[s+1] <= inicio) s++;
-      por[s].push({inicio,n,dur:l/1000,v:v/127,k:mano?'piano':'melodia',dedo:dedo/1000});
+      const ev = {inicio,n,dur:l/1000,v,k:mano?'piano':'melodia',dedo:dedo/1000};
+      por[s].push(ev);
+      notas.push(ev);
       maxima = Math.max(maxima,l/1000);
     }
-    return {titulo:d.titulo, bpm:d.bpm, tiempos, por, pasos, maxima};
+    return {bpm:d.bpm, tiempos, por, pasos, maxima, notas};
+  }
+  // 0 % iguala el ataque, 70 % reproduce las velocidades de la partitura.
+  // El mismo valor alimenta el macillo, el filtro y la luz de cada tecla.
+  function fuerza(v) {
+    return Math.max(16, Math.min(120, 64 + (v-64)*estado.dinamica/70)) / 127;
   }
   function interpreta(ev, t, escala, transcurrido=0) {
     const {n,k,v,dur,dedo} = ev;
-    motor.nota(pistasDisco[k],estado.vozDisco,n,t,v,(dur-transcurrido)*escala,tono,transcurrido/dur);
+    const velocidad = fuerza(v);
+    motor.nota(pistasDisco[k],estado.vozDisco,n,t,velocidad,(dur-transcurrido)*escala,tono,transcurrido/dur);
     if (dedo>transcurrido) {
-      avisa({pista:k,notas:[n],dur:Math.max(.06,(dedo-transcurrido)*escala)},t);
+      avisa({pista:k,notas:[n],velocidad,dur:Math.max(.06,(dedo-transcurrido)*escala)},t);
     }
   }
   function programaCancion(s, t, desde=cancion.tiempos[s]) {
@@ -214,7 +231,7 @@ window.AUDIO = (() => {
     // Si la pestaña se ha dormido, omite los pasos perdidos en lugar de dispararlos juntos.
     if (siguiente < ac.currentTime - .2) siguiente = ac.currentTime + .025;
     while (siguiente < ac.currentTime + .12) {
-      if (disco === 'passion') {
+      if (esPiano()) {
         siguiente += programaCancion(paso,siguiente);
         paso = (paso + 1) % cancion.pasos;
         continue;
@@ -237,11 +254,11 @@ window.AUDIO = (() => {
     return inicio;
   }
   function play() {
-    if (sonando || (disco==='passion' && !cancion && mensaje) || !inicia()) return;
+    if (sonando || (esPiano() && !cancion && mensaje) || !inicia()) return;
     mensaje = ''; evento('avisoAudio','');
     sonando = true; pausa=false; sesion++;
     evento('musica',true);
-    if (disco === 'passion') {
+    if (esPiano()) {
       // Un clic durante la carga de la partitura queda pendiente hasta que llegue.
       if (!cancion) return;
       arrancaPiano(sesion);
@@ -260,7 +277,7 @@ window.AUDIO = (() => {
   }
   function arranca() {
     pistasDisco = {};
-    const nivel = disco==='passion' ? 1.5 : 1;
+    const nivel = esPiano() ? 1.5 : 1;
     for (const k of Object.keys(pistas)) pistasDisco[k]=ganancia(nivel,buses[k]);
     if (disco === 'lofi') {
       siseo = ac.createBufferSource();
@@ -270,10 +287,10 @@ window.AUDIO = (() => {
       const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3200;
       siseo.loop=true; siseo.connect(f); f.connect(ganancia(.007,pistasDisco.acordes)); siseo.start();
     }
-    paso = disco==='passion' ? pasoEn(entrada) : posicion;
+    paso = esPiano() ? pasoEn(entrada) : posicion;
     segundoActual = entrada; entrada = 0; siguiente = ac.currentTime + .045;
     posicion = paso; relojPaso = siguiente;
-    if (disco==='passion' && segundoActual>0) {
+    if (esPiano() && segundoActual>0) {
       // Reanudar desde el cuerpo de cada cuerda que sigue resonando.
       const escala = cancion.bpm / estado.bpm;
       for (let s=pasoEn(segundoActual-cancion.maxima); s<=paso; s++) {
@@ -291,7 +308,7 @@ window.AUDIO = (() => {
   }
   function ahora() {
     if (!sonando || !pistasDisco) return entrada;
-    if (disco!=='passion') return 0;
+    if (!esPiano()) return 0;
     return Math.min(cancion.tiempos.at(-1)-.001,
       segundoActual+Math.max(0,ac.currentTime-relojPaso)*estado.bpm/cancion.bpm);
   }
@@ -299,7 +316,7 @@ window.AUDIO = (() => {
     if (conservar && !sonando) return;
     entrada = conservar ? ahora() : 0;
     if (!conservar) posicion=resto=0;
-    else if (disco!=='passion') {
+    else if (!esPiano()) {
       // Conserva cuánto falta hasta el siguiente paso de la rejilla.
       // El bucle vuelve a aplicar el swing al programar ese paso.
       const semi=15/estado.bpm;
@@ -323,12 +340,12 @@ window.AUDIO = (() => {
   function stop() { deten(false); }
   function pausar() { deten(true); }
   function ponDisco(id) {
-    if (!['passion','lofi','ritmo'].includes(id) || (id==='passion' && !cancion)) return;
+    if (!canciones.has(id) && id!=='lofi' && id!=='ritmo') return;
     if (id===disco && id!=='ritmo') return;
     const iba = sonando;
-    stop(); disco = id;
+    stop(); disco = id; cancion = canciones.get(id);
     mensaje=''; evento('avisoAudio','');
-    ajusta('bpm', id==='passion' ? cancion.bpm : id==='lofi' ? 84 : ritmos[ritmo][1]);
+    ajusta('bpm', cancion ? cancion.bpm : id==='lofi' ? 84 : ritmos[ritmo][1]);
     ajusta('swing', id==='lofi' || (id==='ritmo' && ritmo===1) ? 18 : 0);
     evento('disco',id); if (iba) play();
   }
@@ -338,13 +355,15 @@ window.AUDIO = (() => {
   }
   cargaRitmo(0);
   return {
+    discos, fuerza, disponible: id => canciones.has(id),
+    get notas() { return cancion?.notas || []; },
     sonidos, pads, pistas, colores, estado, pausar, preparaPiano, preparaDisco, patron, ritmos, rango, silencios, ajusta, play, stop, pulsar, suelta, ponDisco,
     alternar() { sonando ? pausar() : play(); },
     get pausado() { return pausa; }, get segundo() { return ahora(); },
     get muestras() { return motor?.muestras || 0; }, get cargando() { return !!cargando; },
     get duracion() { return cancion?.tiempos.at(-1) || 0; },
     get aviso() { return mensaje; },
-    get esCancion() { return disco==='passion'; },
+    get esCancion() { return esPiano(); },
     buscar(segundo) {
       if (!this.esCancion || !cancion || !Number.isFinite(segundo)) return;
       const pos = Math.max(0,Math.min(segundo,this.duracion-.05));
@@ -366,21 +385,25 @@ window.AUDIO = (() => {
     },
     ponRitmo(i) { if (!ritmos[i]) return; cargaRitmo(i); ponDisco('ritmo'); },
     cargaCancion(d) {
-      cancion=preparaCancion(d);
-      if (disco==='passion') {
+      if (!Object.hasOwn(discos,d.id) || d.titulo!==discos[d.id].titulo || !d.notas?.length) {
+        throw new Error('Partitura incorrecta');
+      }
+      canciones.set(d.id,preparaCancion(d));
+      if (disco===d.id) {
+        cancion=canciones.get(disco);
         ajusta('bpm',cancion.bpm);
         if (sonando && !pistasDisco) arrancaPiano(sesion);
       }
-      evento('disco',disco);
+      evento('catalogo',d.id);
     },
-    errorCancion() {
-      if (disco!=='passion') return;
+    errorCancion(id) {
+      if (disco!==id) return;
       stop();
-      mensaje='No se ha podido cargar Passion. Recarga la página o elige Lo-fi.';
+      mensaje='No se ha podido cargar '+discos[id].titulo+'. Recarga la página o elige otro disco.';
       evento('avisoAudio',mensaje);
     },
     get disco() { return disco; }, get on() { return sonando; },
-    get nombreDisco() { return disco==='passion' ? cancion?.titulo || 'Passion' : disco==='lofi' ? 'Lo-fi' : ritmos[ritmo][0]; },
+    get nombreDisco() { return esPiano() ? discos[disco].titulo : disco==='lofi' ? 'Lo-fi' : ritmos[ritmo][0]; },
     get ritmo() { return ritmo; }, get hayCancion() { return !!cancion; },
     niveles() { if (!analizador) return null; analizador.getByteFrequencyData(datos); return datos; }
   };
