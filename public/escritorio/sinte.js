@@ -365,15 +365,20 @@ window.SINTE = (() => {
     posiciones.push({el:zona.lastElementChild,x,y,z,w,h});
   }
   const mandos = ['volumen','filtro','reverb','eco'];
-  zona.insertAdjacentHTML('beforeend','<div id="s-marco" aria-hidden="true"></div>');
-  const marco=$('#s-marco');
+  // Límites del recorte de la carcasa en las coordenadas del modelo 3D.
+  const hueco = Object.freeze({izq:-1.38, der:3.04, atras:-.285, frente:.933, alto:.305});
+  const lecho=document.createElement('div');
+  lecho.id='s-lecho';
+  lecho.innerHTML='<div id="s-marco" aria-hidden="true"></div>';
+  const marco=lecho.firstElementChild;
   mandos.forEach((id,i)=>control(rueda(id,'s-mando'),-2.862+i*.377,.435,-.589,.35,.42));
-  control(rueda('bend','s-mando'),-1.08,.46,-.62,.45,.58);
+  control(rueda('bend','s-mando'),-1.08,.46,-.662,.45,.58);
   control(boton('oled','Menú','Siguiente menú del sintetizador'),.31,.346,-.615,1.66,.44);
   for (let i=0;i<8;i++)
     control(`<button data-pad="${i}">${i+1}</button>`,-2.862+i%4*.377,.39,-.013+Math.floor(i/4)*.414,.334,.36);
   for (let i=0;i<4;i++)
     control(`<button data-fn="${i}" aria-label="${menus[i]}">${['VOZ','RIT','MIX','FX'][i]}</button>`,-2.862+i*.377,.344,.756,.32,.18);
+  zona.append(lecho);
   const teclado = new Map();
   let amplio = true, seleccion = 60;
   for (let n=36; n<=96; n++) {
@@ -383,7 +388,7 @@ window.SINTE = (() => {
     el.className=negra?'s-negra':'s-blanca';
     el.innerHTML=`<span>${letra}</span><small></small>`;
     el.tabIndex=n===seleccion?0:-1;
-    zona.append(el);
+    lecho.append(el);
     teclado.set(n,el);
   }
   function rotulaNotas() {
@@ -455,11 +460,13 @@ window.SINTE = (() => {
       situar(el,cx-rect.left-ancho/2,cy-rect.top-(y1-y0)/2,ancho,y1-y0);
     }
     for (const {el,x,y,z,w,h} of posiciones) proyectado(el,x,y,z,w,h);
-    const x=proyecta(-1.36,.33,.94)[0]-rect.left;
-    const y=proyecta(0,.41,-.285)[1]-rect.top;
-    const w=proyecta(3.025,.33,.94)[0]-rect.left-x;
-    const h=proyecta(0,.28,.934)[1]-rect.top-y;
-    const compacto=amplio && w<680;
+    const {izq,der,atras,frente,alto}=hueco;
+    const [x0,y0]=proyecta(izq,alto,atras);
+    const [x1]=proyecta(der,alto,atras);
+    const [x2,y2]=proyecta(izq,alto,frente);
+    const [x3]=proyecta(der,alto,frente);
+    const y=y0-rect.top, w=x1-x0, h=y2-y0, delante=x3-x2;
+    const compacto=amplio && delante<680;
     zona.classList.toggle('s-compacto',compacto);
     if (compacto) {
       // Pantallas estrechas: pads en una sola fila por encima de las notas.
@@ -478,8 +485,13 @@ window.SINTE = (() => {
         hilera(65,96,3,inicio+altoFila+5,ancho-6,altoFila);
       }
     } else if (amplio) {
-      situar(marco,x,y,w,h);
-      hilera(36,96,x+3,y+3,w-6,h-7);
+      // Proyecta el marco, las teclas y sus áreas de pulsación sobre el mismo
+      // plano. El borde delantero es más ancho por la perspectiva de la cámara.
+      const q=w/delante;
+      situar(lecho,x0-rect.left,y,w,h);
+      lecho.style.transform=`matrix3d(1,0,0,0,${(x2-x0)*q/h},${q},0,${(q-1)/h},0,0,1,0,0,0,0,1)`;
+      situar(marco,0,0,w,h);
+      hilera(36,96,3,3,w-6,h-7);
     } else {
       let blanca=0;
       for (let n=48;n<=72;n++) {
@@ -752,7 +764,8 @@ window.SINTE = (() => {
   addEventListener('blur',libera);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)libera()});
   return {
-    abrir,cerrar,zona,coloca,
+    abrir,cerrar,zona,coloca,hueco,
+    get teclasAmpliadas(){return pantalla.open && amplio && zona.classList.contains('s-lista')},
     get abierto(){return pantalla.open},
     get pantalla(){return [menus[seccion],ultimoValor || [a.sonidos[e.sonido],a.nombreDisco,'Vol. '+e.volumen+'%', 'Reverb '+e.reverb+'%',a.nombreDisco][seccion]]}
   };
