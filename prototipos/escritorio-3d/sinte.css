@@ -46,7 +46,7 @@ body.en-sinte > :not(#sinte,#escena,script) {visibility:hidden}
 #sinte.s-61 #s-instrumento [data-nota].s-tocada{transform:translateY(2px)}
 #sinte.s-61 #s-instrumento.s-compacto [data-pad],
 #sinte.s-61 #s-instrumento.s-compacto [data-fn] {
-  color:white;background:linear-gradient(#303e59,#1c2335);font-size:clamp(9px,1.8vw,15px);
+  z-index:1;color:white;background:linear-gradient(#303e59,#1c2335);font-size:clamp(9px,1.8vw,15px);
   border-radius:5px;border:1px solid #425376
 }
 #sinte.s-61 #s-instrumento.s-compacto [data-pad]{border-bottom:2px solid var(--hielo)}
@@ -175,7 +175,9 @@ body:not(.sin3d) #s-alternativo{display:none}
 #s-teclas-ayuda kbd{color:var(--hielo);font-weight:bold;font-size:1.07em}
 #s-instrumento{position:relative;flex:1;min-height:0;touch-action:none;overflow:hidden}
 #s-instrumento:not(.s-lista)>*{visibility:hidden}
-#sinte #s-instrumento>*{position:absolute;display:flex;margin:0;padding:0;min-height:0;border:0;background:transparent;appearance:none;border-radius:calc(3 * var(--u));cursor:pointer;font-size:clamp(9px,calc(7 * var(--u)),20px);color:white;touch-action:none}
+#s-lecho{display:contents}
+#sinte.s-61 #s-instrumento:not(.s-compacto) #s-lecho{display:block;position:absolute;transform-origin:0 0}
+#sinte #s-instrumento :where(button,input,#s-marco){position:absolute;display:flex;margin:0;padding:0;min-height:0;border:0;background:transparent;appearance:none;border-radius:calc(3 * var(--u));cursor:pointer;font-size:clamp(9px,calc(7 * var(--u)),20px);color:white;touch-action:none}
 #sinte #s-instrumento .s-mando{cursor:ns-resize}
 .s-mando::-webkit-slider-thumb{opacity:0}
 .s-mando::-moz-range-thumb{opacity:0}
@@ -188,7 +190,7 @@ body:not(.sin3d) #s-alternativo{display:none}
 #sinte #s-instrumento [data-fn]{font-size:clamp(7px,calc(6*var(--u)),18px)}
 #sinte #s-instrumento button:hover,#sinte #s-instrumento .s-mando:hover{background:#88cfff38;box-shadow:inset 0 0 0 2px var(--hielo)}
 body:not(.listo) #sinte #s-instrumento{background:#121c32}
-body:not(.listo) #sinte #s-instrumento>*{background:#263955;border:1px solid #536281}
+body:not(.listo) #sinte #s-instrumento :where(button,input,#s-marco){background:#263955;border:1px solid #536281}
 body:not(.listo) #sinte #s-instrumento .s-blanca{background:#f8f5ef}
 body:not(.listo) #sinte #s-instrumento .s-mando{border-radius:50%;background:conic-gradient(var(--hielo) var(--pos),#182641 0)}
 body:not(.listo) #sinte #s-instrumento #s-oled{color:var(--hielo)}

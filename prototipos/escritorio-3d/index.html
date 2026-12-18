@@ -118,7 +118,7 @@ body.intro .saltar{display:inline-flex}
 body.sin3d #cargando{opacity:1}
 </style>
 <link rel="preconnect" href="https://tonejs.github.io" crossorigin>
-<link rel="stylesheet" href="sinte.css?v=duo1">
+<link rel="stylesheet" href="sinte.css?v=carcasa1">
 </head>
 <body class="noche">
 <canvas id="escena" aria-hidden="true"></canvas>
@@ -279,7 +279,7 @@ setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando
 }
 </script>
 
-<script src="sinte.js?v=duo1"></script>
+<script src="sinte.js?v=carcasa1"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -355,7 +355,7 @@ function torno(perfil, m, segmentos = 32) {
 }
 
 // El radio de las esquinas en planta es independiente del espesor del canto.
-function placa(w, h, d, r, m, bisel = .004, seg = 5) {
+function placa(w, h, d, r, m, bisel = .004, seg = 5, hueco = null) {
   const b = Math.min(bisel, h * .45, r * .8);
   const x = w / 2 - b, z = d / 2 - b, a = r - b;
   const forma = new THREE.Shape();
@@ -364,6 +364,7 @@ function placa(w, h, d, r, m, bisel = .004, seg = 5) {
   forma.lineTo(x, z - a); forma.quadraticCurveTo(x, z, x - a, z);
   forma.lineTo(-x + a, z); forma.quadraticCurveTo(-x, z, -x, z - a);
   forma.lineTo(-x, -z + a); forma.quadraticCurveTo(-x, -z, -x + a, -z);
+  if (hueco) forma.holes.push(hueco);
   const geo = new THREE.ExtrudeGeometry(forma, {
     depth: h - 2 * b, curveSegments: seg, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 1
   });
@@ -1126,8 +1127,12 @@ function agrupaControles(g) {
   actualizaControles();
 }
 function actualizaControles() {
+  const ampliadas = SINTE.teclasAmpliadas;
   for (const banco of bancos) {
     const controles = banco.userData.controles;
+    // Las teclas ampliadas ocupan el mismo hueco que las dos octavas.
+    banco.visible = !ampliadas || controles[0].userData.pad !== undefined;
+    if (!banco.visible) continue;
     for (let i = 0; i < controles.length; i++) {
       const t = controles[i];
       t.updateMatrix();
@@ -1178,12 +1183,20 @@ function teclado() {
   const panel = (w, h, d, r, m, x, y, z, b) => pieza(placa(w, h, d, r, m, b), x, y, z);
   for (const x of [-2.84, 2.84]) for (const z of [-.77, .77])
     pieza(malla(new THREE.CylinderGeometry(.11, .1, .032, 12), goma), x, .016, z);
-  panel(6.23, .124, 1.89, .14, grafito, 0, .094, 0, .035);
-  panel(6.3, .11, 1.95, .15, ABS, 0, .198, 0, .026);
-  panel(6.3, .053, .692, .12, ABS, 0, .278, -.628, .015);
-  panel(1.686, .055, 1.333, .116, ABS, -2.307, .277, .308, .015);
-  for (const x of [-1.43, 3.09]) panel(.115, .085, 1.31, .052, ABS, x, .294, .307, .015);
-  panel(4.427, .011, 1.218, .034, goma, .83, .257, .324);
+  // Carcasa continua. El rebaje para las teclas se corta en la misma
+  // pieza que rodea los pads, de modo que no hay tapas superpuestas.
+  const {izq, der, atras, frente, alto} = SINTE.hueco;
+  const bisel=.016, radio=.028;
+  const l=izq-bisel, r=der+bisel, a=-frente-bisel, b=-atras+bisel;
+  const recorte = new THREE.Path();
+  recorte.moveTo(l+radio,a);
+  recorte.lineTo(r-radio,a); recorte.quadraticCurveTo(r,a,r,a+radio);
+  recorte.lineTo(r,b-radio); recorte.quadraticCurveTo(r,b,r-radio,b);
+  recorte.lineTo(l+radio,b); recorte.quadraticCurveTo(l,b,l,b-radio);
+  recorte.lineTo(l,a+radio); recorte.quadraticCurveTo(l,a,l+radio,a);
+  panel(6.36, .124, 1.89, .14, grafito, 0, .094, 0, .035);
+  pieza(placa(6.42,.15,1.96,.14,ABS,bisel,8,recorte),0,alto-.075,0);
+  panel(4.46, .06, 1.25, .026, goma, .83, .194, .324);
   panel(4.407, .01, .024, .009, mat('#813c54'), .83, .266, -.258);
   // El fieltro y los flancos de las negras oscurecen ligeramente los recortes.
   const sombraTecla = (iz, de) => lienzo(64, 256, (x, w, h) => {
@@ -1233,8 +1246,8 @@ function teclado() {
     panel(.31, .035, .143, .037, grafito, x, .327, .756, .01);
   }
   // Rueda con retorno al centro, montada sobre un eje horizontal.
-  panel(.32, .018, .522, .071, goma, -1.08, .312, -.62, .006);
-  mediaRueda = new THREE.Group(); pon(g, mediaRueda, -1.08, .293, -.62);
+  panel(.32, .018, .522, .071, goma, -1.08, .312, -.662, .006);
+  mediaRueda = new THREE.Group(); pon(g, mediaRueda, -1.08, .293, -.662);
   const relieve = torno([[.227,-.101],[.236,-.088],[.236,.088],[.227,.101]], grafito, 96);
   const borde = relieve.geometry.attributes.position;
   for (let i=0;i<borde.count;i++) if (Math.floor(i/4)%2)
@@ -1268,14 +1281,18 @@ function teclado() {
     x.font = '800 18px Montserrat'; x.fillText('Danielux', 216, -62);
     x.fillStyle = '#65687a'; x.font = '600 6px Inter'; x.fillText('M I D I    C O N T R O L L E R', 217, -49);
     x.font = '800 5px Inter'; x.fillText('PITCH', -108, -34);
-    x.fillRect(-88, -62, 7, 1);
+    x.fillRect(-88, -66.2, 7, 1);
   });
   pieza(plano(6.3, 1.95, mat('#fff', .5, 0, { map: rotulos, alphaTest: .38 })), 0, .306, 0);
-  for (const x of [-3.033, 3.033]) for (const z of [-.85, .818]) {
-    const y = x > 0 && z > 0 ? .336 : .305;
-    const px = x > 0 && z > 0 ? 3.09 : x;
-    pieza(malla(new THREE.CylinderGeometry(.034, .039, .008, 12), acero), px, y, z);
-    for (const a of [.43, .43 + Math.PI / 2]) pieza(malla(new THREE.BoxGeometry(.046, .003, .008), grafito), px, y + .004, z).rotation.y = a;
+  // Los tornillos quedan centrados en los dos márgenes exteriores.
+  const asiento = new THREE.CylinderGeometry(.044, .045, .003, 28);
+  const cabeza = new THREE.CylinderGeometry(.034, .038, .006, 28);
+  const ranura = new THREE.BoxGeometry(.043, .002, .008);
+  for (const x of [-3.125, 3.125]) for (const z of [-.84, .84]) {
+    pieza(malla(asiento, grafito),x,alto+.001,z);
+    pieza(malla(cabeza, acero),x,alto+.004,z);
+    for (const angulo of [.43, .43 + Math.PI/2])
+      pieza(malla(ranura, goma),x,alto+.007,z).rotation.y=angulo;
   }
   panel(1.738, .031, .498, .062, grafito, .31, .32, -.615);
   panel(1.667, .013, .438, .035, goma, .31, .338, -.615);
@@ -2369,7 +2386,7 @@ function calculaRegion() {
     const grupo = OB.teclado;
     grupo.updateWorldMatrix(true, true);
     const centro = grupo.localToWorld(new THREE.Vector3(0,.29,0)), pts = [];
-    for (const x of [-3.15,3.15]) for (const y of [0,.38]) for (const z of [-.975,.975])
+    for (const x of [-3.21,3.21]) for (const y of [0,.38]) for (const z of [-.98,.98])
       pts.push(grupo.localToWorld(new THREE.Vector3(x,y,z)));
     const yaw = grupo.rotation.y, pit = 1.31;
     const marco = encuadra(pts, yaw, pit, centro);
@@ -2560,8 +2577,6 @@ function frame() {
     tk.material.emissive.set(em); tk.material.emissiveIntensity = ud.pulsa * (ud.brillo ?? 1) * (ud.negra ? 1.75 : 1.05) + (sobreTecla === tk ? .12 : 0);
   }
 
-  actualizaControles();
-
   // neón, tira LED y rack
   neonMat.color.setScalar(Math.max(.22, actual.neon * encNeon * (1 + pulso * .05)));
   luzNeon.intensity = actual.luzNeon * encNeon;
@@ -2683,7 +2698,7 @@ function frame() {
     if (!quieto) marU.uT.value = t;
   }
 
-  // etiquetas sobre los objetos
+  // Sincroniza el modelo y las teclas ampliadas al terminar el movimiento.
   if (SINTE.abierto) {
     camera.updateMatrixWorld();
     SINTE.coloca((x,y,z) => {
@@ -2691,6 +2706,9 @@ function frame() {
       return [(v3b.x*.5+.5)*W,(-v3b.y*.5+.5)*H];
     }, !!cambioCamara);
   }
+  actualizaControles();
+
+  // etiquetas sobre los objetos
   for (const e of ETQ) {
     const o = OB[e.id];
     if (!o.visible) { e.el.style.display = 'none'; continue; }
