@@ -104,7 +104,7 @@ body.intro .saltar{display:inline-flex}
 body.sin3d #cargando{opacity:1}
 </style>
 <link rel="preconnect" href="https://tonejs.github.io" crossorigin>
-<link rel="stylesheet" href="sinte.css?v=passion1">
+<link rel="stylesheet" href="sinte.css?v=passion2">
 </head>
 <body class="noche">
 <canvas id="escena" aria-hidden="true"></canvas>
@@ -131,7 +131,7 @@ body.sin3d #cargando{opacity:1}
     <p class="rol">Hago música como <b>Danielux</b> y desarrollo webs a medida.</p>
     <p class="estado"><span></span>Disponible · webs a medida, mantenimiento y rediseños</p>
     <div class="cta">
-      <button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button>
+      <button type="button" class="btn prim" data-musica><i class="fa-solid fa-play"></i><span>Poner Passion</span></button>
       <button type="button" class="btn" data-abrir="proyectos"><i class="fa-solid fa-code"></i>Ver proyectos</button>
       <button type="button" class="btn" id="s-alternativo" data-sinte>Sintetizador</button>
     </div>
@@ -158,8 +158,8 @@ body.sin3d #cargando{opacity:1}
 <button type="button" class="saltar" id="saltar">Saltar entrada<i class="fa-solid fa-forward"></i></button>
 
 <p id="aviso-disco" class="s-aviso" role="alert" hidden></p>
-<script src="voces.js?v=passion1"></script>
-<script src="audio.js?v=passion1"></script>
+<script src="voces.js?v=passion2"></script>
+<script src="audio.js?v=passion2"></script>
 <script>
 {
 const AUDIO = window.AUDIO;
@@ -168,7 +168,7 @@ const AUDIO = window.AUDIO;
 const SPOTIFY = 'https://open.spotify.com/intl-es/artist/5H9UaIFeXadTg5s1kN651T';
 const P = {
   'sobre-mi': { t: 'Sobre mí', h: '<p>Profesional autodidacta con experiencia real desde los 14 años en Linux, despliegue de servicios web y gestión de servidores de videojuegos y multimedia.</p><p>Ahora curso el certificado de profesionalidad IFCD0210, Desarrollo de Aplicaciones con Tecnologías Web.</p><ul class="chips"><li>Linux</li><li>Java</li><li>HTML</li><li>CSS</li><li>IA aplicada a la música</li></ul>' },
-  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos suena <b>Passion</b>, de Hikaru Utada para <i>Kingdom Hearts II</i>. En el sintetizador puedes seguir las dos manos en las teclas, silenciar una y tocar su parte.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner música</span></button><button type="button" class="btn" data-disco="passion" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Passion · Piano</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
+  musica: { t: 'Música', h: '<p>Como <b>Danielux</b> publico música producida con inteligencia artificial en las grandes plataformas. «Nobody New (Danielux Remix)» sonó en SiriusXM Chill.</p><p>En el tocadiscos suena <b>Passion</b>, de Hikaru Utada para <i>Kingdom Hearts II</i>. En el sintetizador puedes seguir las dos manos en las teclas, silenciar una y tocar su parte.</p><p class="sub">Las teclas y los pads del teclado suenan.<span class="raton"> Con el teclado del ordenador también: de la A a la Ñ para las notas y del 1 al 8 para los pads.</span></p>', extra: `<button type="button" class="btn prim" data-sinte><i class="fa-solid fa-sliders"></i>Abrir sintetizador</button><button type="button" class="btn" data-musica><i class="fa-solid fa-play"></i><span>Poner Passion</span></button><button type="button" class="btn" data-disco="passion" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Passion · Piano</button><button type="button" class="btn" data-disco="lofi" aria-pressed="false"><i class="fa-solid fa-compact-disc"></i>Lo-fi 84 bpm</button><a class="btn" href="${SPOTIFY}" target="_blank" rel="noopener"><i class="fa-brands fa-spotify"></i>Spotify</a>` },
   legado: { t: 'Gestión musical', h: '<p>Un proyecto aparte de Danielux: la gestión, coordinación y desarrollo de las producciones musicales de Eduardo Bort, y su publicación en las plataformas musicales.</p><p>Coordino los lanzamientos, organizo las producciones y llevo su presencia digital.</p>' },
   proyectos: { t: 'Proyectos', h: '<p>Este portfolio es una web fullstack hecha por mí de principio a fin, sin frameworks: tres idiomas, 18 temas visuales que reaccionan al ritmo de la música, un juego arcade integrado y un asistente con IA que conoce mi trabajo.</p>' },
   webs: { t: 'Webs', h: '<p>Webs para negocios reales y demos de concepto: un restaurante con carta y reservas, una tienda online con carrito y lista de deseos, y la landing de un estudio creativo.</p><p>Disponible para webs a medida, mantenimiento y rediseños.</p>' },
@@ -204,11 +204,15 @@ function ponTema(noche) {
   tema.setAttribute('aria-label', noche ? 'Encender la luz del día' : 'Pasar a modo noche');
   dispatchEvent(new CustomEvent('tema', { detail: noche }));
 }
+function textoTocadiscos() {
+  const accion = AUDIO.on ? 'Pausar' : AUDIO.pausado ? 'Reanudar' : 'Poner';
+  return accion + ' ' + AUDIO.nombreDisco;
+}
 function pintaMusica() {
   document.querySelectorAll('[data-disco]').forEach(b => { b.setAttribute('aria-pressed', AUDIO.disco === b.dataset.disco); b.hidden = b.dataset.disco === 'passion' && !AUDIO.hayCancion; });
   document.querySelectorAll('[data-musica]').forEach(b => {
     b.querySelector('i').className = 'fa-solid ' + (AUDIO.on ? 'fa-pause' : 'fa-play');
-    b.querySelector('span').textContent = AUDIO.on ? 'Pausar la música' : AUDIO.pausado ? 'Reanudar música' : 'Poner música';
+    b.querySelector('span').textContent = textoTocadiscos();
   });
 }
 document.addEventListener('click', e => {
@@ -224,7 +228,13 @@ addEventListener('avisoAudio', ({detail}) => {
   $('#aviso-disco').hidden = !detail;
   $('#aviso-disco').textContent = detail;
 });
-fetch('discos/passion.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(d => AUDIO.cargaCancion(d)).catch(err => { AUDIO.errorCancion(); console.warn('No se pudo cargar Passion', err); });
+fetch('discos/passion.json?v=passion2', {cache:'no-cache'})
+  .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+  .then(d => {
+    if (d.titulo !== 'Passion' || !d.notas?.length) throw new Error('Partitura incorrecta');
+    AUDIO.cargaCancion(d);
+  })
+  .catch(err => { AUDIO.errorCancion(); console.warn('No se pudo cargar Passion', err); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !window.SINTE?.abierto) cerrar(); });
 
 const raiz = document.documentElement;
@@ -232,12 +242,12 @@ const leeTema = () => raiz.dataset.theme ? raiz.dataset.theme === 'dark' : match
 ponTema(leeTema());
 new MutationObserver(() => ponTema(leeTema())).observe(raiz, { attributes: true, attributeFilter: ['data-theme'] });
 
-window.UI = { abrir, cerrar, ponTema, get noche() { return body.classList.contains('noche'); }, get abierto() { return abierto; } };
+window.UI = { abrir, cerrar, ponTema, textoTocadiscos, get noche() { return body.classList.contains('noche'); }, get abierto() { return abierto; } };
 setTimeout(() => { if (!window.__3d) { body.classList.add('sin3d'); $('#cargando').textContent = 'El escritorio en 3D no ha podido cargar. El menú y los botones siguen funcionando.'; } }, 20000);
 }
 </script>
 
-<script src="sinte.js?v=passion1"></script>
+<script src="sinte.js?v=passion2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -2049,7 +2059,7 @@ function inAlfombra(x, z) { const [ax, az, aw, ad] = L.alfombra; return Math.abs
 /* ---------- etiquetas ---------- */
 const ETQ = [
   { id: 'teclado', txt: 'Sintetizador', panel: 'musica' },
-  { id: 'tocadiscos', txt: 'Poner música', accion: 'musica' },
+  { id: 'tocadiscos', txt: UI.textoTocadiscos(), accion: 'musica' },
   { id: 'portatil', txt: 'Proyectos', panel: 'proyectos' },
   { id: 'movil', txt: 'Webs', panel: 'webs' },
   { id: 'funda', txt: 'Gestión musical', panel: 'legado' },
@@ -2073,7 +2083,7 @@ const etq = id => ETQ.find(e => e.id === id);
 function textosEtiquetas() {
   etq('lampara').el.querySelector('span').textContent = UI.noche ? 'Modo día' : 'Modo noche';
   const t = etq('tocadiscos').el;
-  t.querySelector('span').textContent = AUDIO.on ? 'Pausar música' : AUDIO.pausado ? 'Reanudar música' : 'Poner música';
+  t.querySelector('span').textContent = UI.textoTocadiscos();
   t.classList.toggle('suena', AUDIO.on);
 }
 function accion(id, desde) {
@@ -2102,6 +2112,7 @@ function fijaTema(noche, inmediato) {
 fijaTema(UI.noche, true);
 addEventListener('tema', e => { fijaTema(e.detail); OB.lampara.userData.salto = 1; });
 addEventListener('musica', textosEtiquetas);
+addEventListener('disco', textosEtiquetas);
 
 /* ---------- posprocesado ---------- */
 const composer = new EffectComposer(renderer);
