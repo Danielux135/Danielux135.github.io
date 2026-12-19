@@ -1,6 +1,31 @@
 {
   "editions": [
     {
+      "date": "2026-12-19",
+      "title": {
+        "es": "Los robos cripto superan los 10.000 millones, CISA alerta de fallos explotados y Epic regala PlateUp!",
+        "en": "Crypto theft tops $10 billion, CISA warns of exploited flaws and Epic gives away PlateUp!",
+        "val": "Els robatoris cripto superen els 10.000 milions, CISA alerta de fallades explotades i Epic regala PlateUp!"
+      },
+      "file": "2026-12-19.json",
+      "tags": [
+        "gaming",
+        "gratis",
+        "codigo",
+        "ciencia",
+        "economia",
+        "cripto",
+        "radar",
+        "ia",
+        "hardware",
+        "security",
+        "entretenimiento",
+        "curiosidades",
+        "ofertas",
+        "anime"
+      ]
+    },
+    {
       "date": "2026-12-18",
       "title": {
         "es": "El Banco de Japón eleva tipos a máximos de 31 años, Ethereum rebota y PHP corrige fallos críticos",
