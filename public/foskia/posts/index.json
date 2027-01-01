@@ -1,6 +1,31 @@
 {
   "editions": [
     {
+      "date": "2027-01-01",
+      "title": {
+        "es": "Anthropic auditará sus prácticas de datos, Wall Street cae y Epic regala PAYDAY 3",
+        "en": "Anthropic will audit its data practices, Wall Street falls and Epic gives away PAYDAY 3",
+        "val": "Anthropic auditarà les seues pràctiques amb les dades, Wall Street baixa i Epic regala PAYDAY 3"
+      },
+      "file": "2027-01-01.json",
+      "tags": [
+        "gaming",
+        "gratis",
+        "codigo",
+        "ciencia",
+        "economia",
+        "cripto",
+        "radar",
+        "ia",
+        "hardware",
+        "security",
+        "entretenimiento",
+        "curiosidades",
+        "ofertas",
+        "anime"
+      ]
+    },
+    {
       "date": "2026-12-31",
       "title": {
         "es": "Las actas de la Fed apuntan a más subidas y Epic regala Another Crab's Treasure",
