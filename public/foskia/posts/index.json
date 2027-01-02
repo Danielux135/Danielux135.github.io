@@ -1,6 +1,31 @@
 {
   "editions": [
     {
+      "date": "2027-01-02",
+      "title": {
+        "es": "Nueva York exige avisar de incidentes críticos de IA y China publica su propio borrador",
+        "en": "New York requires critical AI incident reports as China releases its own draft law",
+        "val": "Nova York exigix avisar d’incidents crítics d’IA i la Xina publica el seu esborrany"
+      },
+      "file": "2027-01-02.json",
+      "tags": [
+        "gaming",
+        "gratis",
+        "codigo",
+        "ciencia",
+        "economia",
+        "cripto",
+        "radar",
+        "ia",
+        "hardware",
+        "security",
+        "entretenimiento",
+        "curiosidades",
+        "ofertas",
+        "anime"
+      ]
+    },
+    {
       "date": "2027-01-01",
       "title": {
         "es": "Anthropic auditará sus prácticas de datos, Wall Street cae y Epic regala PAYDAY 3",
